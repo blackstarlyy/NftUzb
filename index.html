@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>PremiumUZB (@NftUzb_bot) — Telegram NFT va Username Ijarasi</title>
+  <title>NftUzb (@NftUzb_bot) — Telegram NFT va Username Ijarasi</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -36,7 +36,6 @@
     body { background: radial-gradient(circle at top, #0d1f1c 0%, #030605 100%); color: #f1f5f9; font-family: 'Inter', sans-serif; margin: 0; padding: 0; overflow-x: hidden; }
     .vip-gold-gradient { background: linear-gradient(135deg, #059669 0%, #34d399 50%, #047857 100%); }
     .uzcard-gradient { background: linear-gradient(135deg, #0f172a 0%, #064e3b 65%, #10b981 140%); border: 1px solid rgba(52, 211, 153, 0.35); }
-    .humo-gradient { background: linear-gradient(135deg, #022c22 0%, #065f46 65%, #2dd4bf 140%); border: 1px solid rgba(45, 212, 191, 0.4); }
     .no-scrollbar::-webkit-scrollbar { display: none; }
   </style>
 </head>
@@ -46,7 +45,7 @@
     <div class="bg-[#040807] px-4 py-2.5 flex items-center justify-between border-b border-tg-border/80">
       <button onclick="showToast('Telegram chatga qaytish')" class="text-emerald-400 text-sm font-medium">‹ Yopish</button>
       <div class="text-center">
-        <div class="text-xs font-extrabold text-white">👑 PremiumUZB <span class="text-[9px] font-black uppercase px-1.5 rounded vip-gold-gradient text-slate-950">VIP</span></div>
+        <div class="text-xs font-extrabold text-white">💎 NftUzb <span class="text-[9px] font-black uppercase px-1.5 rounded vip-gold-gradient text-slate-950">VIP</span></div>
         <div class="text-[10px] text-tg-muted">@NftUzb_bot • Rasmiy Market</div>
       </div>
       <span class="text-[10px] font-bold text-emerald-300 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/25">PRO</span>
@@ -54,9 +53,9 @@
 
     <header class="bg-gradient-to-r from-[#08100e] via-[#0e1b18] to-[#08100e] px-4 py-3.5 border-b border-emerald-500/15 flex items-center justify-between">
       <div class="flex items-center gap-2.5">
-        <div class="w-10 h-10 rounded-2xl bg-emerald-900/60 border border-emerald-400/50 flex items-center justify-center text-lg">👑</div>
+        <div class="w-10 h-10 rounded-2xl bg-emerald-900/60 border border-emerald-400/50 flex items-center justify-center text-lg">💎</div>
         <div>
-          <div class="text-sm font-black text-white">Premium<span class="text-emerald-400">UZB</span> <span class="text-[10px] text-emerald-300">@NftUzb_bot</span></div>
+          <div class="text-sm font-black text-white">Nft<span class="text-emerald-400">Uzb</span> <span class="text-[10px] text-emerald-300">@NftUzb_bot</span></div>
           <div class="text-[11px] text-tg-muted">Balans: <span id="headerBalance" class="text-emerald-300 font-extrabold">0 so'm</span></div>
         </div>
       </div>
@@ -79,10 +78,10 @@
         </div>
 
         <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
-          <button onclick="setCategoryFilter('all')" data-filter="all" class="filter-pill vip-gold-gradient text-slate-950 text-xs font-extrabold px-3.5 py-2 rounded-xl">Barchasi</button>
-          <button onclick="setCategoryFilter('gift')" data-filter="gift" class="filter-pill bg-tg-card border border-tg-border text-tg-muted text-xs font-semibold px-3.5 py-2 rounded-xl">NFT Sovg'alar</button>
-          <button onclick="setCategoryFilter('username')" data-filter="username" class="filter-pill bg-tg-card border border-tg-border text-tg-muted text-xs font-semibold px-3.5 py-2 rounded-xl">@Username</button>
-          <button onclick="setCategoryFilter('number')" data-filter="number" class="filter-pill bg-tg-card border border-tg-border text-tg-muted text-xs font-semibold px-3.5 py-2 rounded-xl">+888 Raqamlar</button>
+          <button onclick="setCategoryFilter('all')" class="vip-gold-gradient text-slate-950 text-xs font-extrabold px-3.5 py-2 rounded-xl">Barchasi</button>
+          <button onclick="setCategoryFilter('gift')" class="bg-tg-card border border-tg-border text-tg-muted text-xs font-semibold px-3.5 py-2 rounded-xl">NFT Sovg'alar</button>
+          <button onclick="setCategoryFilter('username')" class="bg-tg-card border border-tg-border text-tg-muted text-xs font-semibold px-3.5 py-2 rounded-xl">@Username</button>
+          <button onclick="setCategoryFilter('number')" class="bg-tg-card border border-tg-border text-tg-muted text-xs font-semibold px-3.5 py-2 rounded-xl">+888 Raqamlar</button>
         </div>
 
         <div id="marketGrid" class="grid grid-cols-2 gap-3"></div>
