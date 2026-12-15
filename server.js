@@ -11,13 +11,13 @@ app.use(express.static(__dirname));
 const PORT = process.env.PORT || 3000;
 const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN || '9040909241:AAGXv1UQfqmedHzdFu0C9tRv0NIeQptZiuc';
 const BOT_USERNAME = 'NftUzb_bot';
-const WEBHOOK_SECRET = process.env.SMS_WEBHOOK_SECRET || 'premiumuzb_secret_key_2026';
+const WEBHOOK_SECRET = process.env.SMS_WEBHOOK_SECRET || 'nftuzb_secret_key_2026';
 
 app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, 'index.html'));
 });
 
-const db = new Database('premiumuzb.db');
+const db = new Database('nftuzb.db');
 db.pragma('journal_mode = WAL');
 
 db.exec(`
@@ -162,9 +162,9 @@ async function pollTelegramUpdates() {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               chat_id: msg.chat.id,
-              text: `👑 <b>PremiumUZB (@${BOT_USERNAME})</b> rasmiy NFT va Username ijara platformasiga xush kelibsiz!\n\nPastdagi tugma orqali bozorni oching:`,
+              text: `💎 <b>NftUzb (@${BOT_USERNAME})</b> rasmiy NFT va Username ijara platformasiga xush kelibsiz!\n\n✨ Telegram sovg‘alari, qisqa @username va +888 raqamlarni bir zumda ijaraga oling.\n\nPastdagi tugma orqali bozorni oching:`,
               parse_mode: 'HTML',
-              reply_markup: { inline_keyboard: [[{ text: '💎 PremiumUZB Bozorini Ochish', web_app: { url: appUrl } }]] }
+              reply_markup: { inline_keyboard: [[{ text: '💎 NftUzb Bozorini Ochish', web_app: { url: appUrl } }]] }
             })
           });
         }
@@ -175,4 +175,4 @@ async function pollTelegramUpdates() {
 }
 pollTelegramUpdates();
 
-app.listen(PORT, () => console.log(`PremiumUZB (@${BOT_USERNAME}) Backend ${PORT} portunda çalışıyor...`));
+app.listen(PORT, () => console.log(`NftUzb (@${BOT_USERNAME}) Backend ${PORT} portunda çalışıyor...`));
