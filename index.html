@@ -3,16 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>FRENT Market | Gift Arena</title>
+  <title>FRENT Market | NFT & Gift Arena</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #090e1a; color: #f8fafc; padding-bottom: 88px; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #090e1a; color: #f8fafc; padding-bottom: 92px; }
     .header { padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; background: #0f172a; border-bottom: 1px solid #1e293b; position: sticky; top: 0; z-index: 20; gap: 8px; }
     .welcome small { color: #38bdf8; font-size: 11px; font-weight: 700; display: block; }
     .welcome strong { font-size: 16px; }
     .right-group { display: flex; align-items: center; gap: 6px; }
-    .lang-btn { background: #131f38; border: 1px solid #1e3a5f; color: #e2e8f0; border-radius: 10px; padding: 6px 8px; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .lang-btn { background: #131f38; border: 1px solid #1e3a5f; color: #e2e8f0; border-radius: 10px; padding: 6px 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
     .lang-btn.active { border-color: #38bdf8; background: #0c2d48; }
     .bal-box { background: #131f38; border: 1px solid #1e3a5f; border-radius: 12px; padding: 6px 10px; display: flex; align-items: center; gap: 8px; }
     .bal-box b { font-size: 13px; color: #38bdf8; }
@@ -21,6 +21,16 @@
     .box { background: #131c31; border: 1px solid #1e293b; border-radius: 16px; padding: 14px; margin-bottom: 14px; }
     .box-title { font-size: 15px; font-weight: 800; margin-bottom: 6px; }
     .box-sub { font-size: 12px; color: #94a3b8; margin-bottom: 12px; }
+    .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
+    .tab-btn { background: #0d1526; border: 1px solid #24324d; color: #cbd5e1; border-radius: 10px; padding: 8px 4px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .tab-btn.active { background: #0284c7; border-color: #38bdf8; color: #fff; }
+    .search-input { width: 100%; background: #0d1526; border: 1px solid #24324d; color: #f8fafc; border-radius: 12px; padding: 10px 12px; font-size: 13px; margin-bottom: 12px; outline: none; }
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .nft-card { background: #0d1526; border: 1px solid #1e293b; border-radius: 14px; padding: 10px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
+    .nft-img { width: 100%; height: 92px; object-fit: cover; border-radius: 10px; background: #162238; display: flex; align-items: center; justify-content: center; font-size: 28px; }
+    .nft-name { font-size: 13px; font-weight: 700; line-height: 1.25; }
+    .nft-price { font-size: 12px; color: #38bdf8; font-weight: 700; }
+    .rent-btn { width: 100%; background: #0284c7; color: #fff; border: none; border-radius: 9px; padding: 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
     .months-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
     .m-btn { background: #0d1526; border: 1px solid #24324d; border-radius: 12px; padding: 10px 6px; color: #f8fafc; cursor: pointer; text-align: center; }
     .m-btn.active { border-color: #f59e0b; background: rgba(245, 158, 11, 0.14); }
@@ -31,7 +41,8 @@
     .warn-red { margin-top: 10px; background: rgba(239, 68, 68, 0.16); border: 1.5px solid #ef4444; color: #fecaca; border-radius: 12px; padding: 10px 12px; font-size: 12px; font-weight: 700; display: none; cursor: pointer; }
     .refund-note { margin-top: 10px; font-size: 11px; color: #94a3b8; text-align: center; }
     .nav { position: fixed; bottom: 0; left: 0; right: 0; background: #0f172a; border-top: 1px solid #1e293b; display: flex; justify-content: space-around; padding: 10px 0 18px; }
-    .nav button { background: none; border: none; color: #94a3b8; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .nav button { background: none; border: none; color: #94a3b8; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .nav button.active { color: #38bdf8; }
   </style>
 </head>
 <body>
@@ -43,9 +54,26 @@
       <div class="bal-box"><b id="userBalance">0 so'm</b><button class="plus-btn" onclick="showLowBalance(10000)">+</button></div>
     </div>
   </div>
-  <div class="section">
+
+  <div class="section" id="viewMarket">
     <div class="box">
-      <div class="box-title" id="premTitle">💎 Telegram Premium</div>
+      <div class="box-title" id="mktTitle">🎁 NFT Gift, @username & +888 Bozor</div>
+      <div class="box-sub" id="mktSub">1–30 kunga qulay ijara</div>
+      <div class="tabs">
+        <button class="tab-btn active" id="catAll" onclick="setCategory('all')">Hammasi</button>
+        <button class="tab-btn" id="catGifts" onclick="setCategory('gifts')">Gift</button>
+        <button class="tab-btn" id="catUser" onclick="setCategory('usernames')">@User</button>
+        <button class="tab-btn" id="catNum" onclick="setCategory('numbers')">+888</button>
+      </div>
+      <input type="text" id="searchInput" class="search-input" placeholder="Qidiruv..." oninput="renderCatalog()" />
+      <div class="grid" id="catalogGrid"></div>
+      <div class="warn-red" id="warnBox" onclick="showLowBalance(10000)"></div>
+    </div>
+  </div>
+
+  <div class="section" id="viewPremium" style="display:none">
+    <div class="box">
+      <div class="box-title">💎 Telegram Premium</div>
       <div class="box-sub" id="premSub">Muddatni tanlang:</div>
       <div class="months-row">
         <button class="m-btn active" id="m1" onclick="selectMonths(1, 49000)"><b id="m1Lbl">1 oy</b><span>49 000</span></button>
@@ -55,24 +83,35 @@
       </div>
       <div class="note-1m" id="note1m"></div>
       <button class="buy-btn" id="buyPremBtn" onclick="buyPremium()"></button>
-      <div class="warn-red" id="warnBox" onclick="showLowBalance(currentPrice)"></div>
+      <div class="warn-red" id="warnBoxPrem" onclick="showLowBalance(currentPrice)"></div>
       <div class="refund-note" id="refundNote"></div>
     </div>
   </div>
+
   <div class="nav">
-    <button onclick="setLang('uz')">🇺🇿 O'zbekcha</button>
-    <button onclick="setLang('ru')">🇷🇺 Русский</button>
+    <button class="active" id="navMkt" onclick="switchTab('market')">🎁 NFT Bozor</button>
+    <button id="navPrem" onclick="switchTab('premium')">💎 Premium</button>
   </div>
+
   <script>
     const tg = window.Telegram && window.Telegram.WebApp;
     if (tg) tg.ready();
     let lang = localStorage.getItem('frent_lang') || 'uz';
+    let category = 'all';
     let selectedMonths = 1, currentPrice = 49000, userBalance = 0;
+    let items = [
+      { id: '1', name: 'Plush Pepe #402', category: 'gifts', uzsPerDay: 18000, emoji: '🐸' },
+      { id: '2', name: ' Durov Cap #119', category: 'gifts', uzsPerDay: 24000, emoji: '🧢' },
+      { id: '3', name: '@frent_vip', category: 'usernames', uzsPerDay: 15000, emoji: '💎' },
+      { id: '4', name: '+888 0999 7777', category: 'numbers', uzsPerDay: 20000, emoji: '📞' }
+    ];
+
     function setLang(l) {
       lang = l; localStorage.setItem('frent_lang', l);
       document.getElementById('btnUz').classList.toggle('active', l === 'uz');
       document.getElementById('btnRu').classList.toggle('active', l === 'ru');
       document.getElementById('lblSalom').textContent = l === 'ru' ? 'ПРИВЕТ,' : 'SALOM,';
+      document.getElementById('mktSub').textContent = l === 'ru' ? 'Аренда на 1–30 дней' : '1–30 kunga qulay ijara';
       document.getElementById('premSub').textContent = l === 'ru' ? 'Выберите срок:' : 'Muddatni tanlang:';
       document.getElementById('m1Lbl').textContent = l === 'ru' ? '1 мес' : '1 oy';
       document.getElementById('m3Lbl').textContent = l === 'ru' ? '3 мес' : '3 oy';
@@ -81,37 +120,88 @@
       document.getElementById('note1m').textContent = l === 'ru' ? '⚠️ 1 месяц подключается через вход в профиль (не подарок). От 3 мес можно подарком.' : "⚠️ 1 oylik profilga kirish orqali ulanadi (hadya emas). 3 oydan boshlab sovg'a mumkin.";
       document.getElementById('refundNote').textContent = l === 'ru' ? 'Возврат средств не предусмотрен (No refund).' : "To'lovlar qaytarilmaydi (No refund).";
       updateUi();
+      renderCatalog();
     }
+
+    function switchTab(tab) {
+      document.getElementById('viewMarket').style.display = tab === 'market' ? 'block' : 'none';
+      document.getElementById('viewPremium').style.display = tab === 'premium' ? 'block' : 'none';
+      document.getElementById('navMkt').classList.toggle('active', tab === 'market');
+      document.getElementById('navPrem').classList.toggle('active', tab === 'premium');
+    }
+
+    function setCategory(cat) {
+      category = cat;
+      ['all', 'gifts', 'usernames', 'numbers'].forEach(c => {
+        const el = document.getElementById('cat' + (c === 'all' ? 'All' : c === 'gifts' ? 'Gifts' : c === 'usernames' ? 'User' : 'Num'));
+        if (el) el.classList.toggle('active', c === cat);
+      });
+      renderCatalog();
+    }
+
+    function renderCatalog() {
+      const q = (document.getElementById('searchInput').value || '').toLowerCase().trim();
+      const filtered = items.filter(x => (category === 'all' || x.category === category) && (!q || x.name.toLowerCase().includes(q)));
+      const grid = document.getElementById('catalogGrid');
+      grid.innerHTML = filtered.map(x => `
+        <div class="nft-card">
+          <div class="nft-img">${x.emoji || '🎁'}</div>
+          <div class="nft-name">${x.name}</div>
+          <div class="nft-price">${x.uzsPerDay.toLocaleString('uz-UZ')} ${lang === 'ru' ? 'сум/день' : "so'm/kun"}</div>
+          <button class="rent-btn" onclick="rentItem(${x.uzsPerDay})">${lang === 'ru' ? 'Арендовать' : 'Ijara olish'}</button>
+        </div>
+      `).join('');
+    }
+
     function selectMonths(m, price) {
       selectedMonths = m; currentPrice = price;
       [1, 3, 6, 12].forEach(k => document.getElementById('m' + k).classList.toggle('active', k === m));
       updateUi();
     }
+
     function updateUi() {
       document.getElementById('note1m').style.display = selectedMonths === 1 ? 'block' : 'none';
       const pStr = currentPrice.toLocaleString('uz-UZ');
       document.getElementById('buyPremBtn').textContent = lang === 'ru' ? `Купить Premium (${pStr} сум)` : `Premium sotib olish (${pStr} so'm)`;
       document.getElementById('userBalance').textContent = lang === 'ru' ? `${userBalance.toLocaleString('ru-RU')} сум` : `${userBalance.toLocaleString('uz-UZ')} so'm`;
     }
+
     function showLowBalance(needTotal) {
       const diff = Math.max(1000, needTotal - userBalance);
-      const w = document.getElementById('warnBox');
-      w.style.display = 'block';
-      w.textContent = lang === 'ru' ? `❌ Недостаточно средств: нужно ещё ${diff.toLocaleString('ru-RU')} сум. Нажмите, чтобы пополнить.` : `❌ Balans yetarli emas: yana ${diff.toLocaleString('uz-UZ')} so'm kerak. To'ldirish uchun bosing.`;
-    }
-    async function buyPremium() {
-      if (userBalance < currentPrice) { showLowBalance(currentPrice); return; }
-      const tgUser = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || {};
-      const uid = tgUser.id || 'guest_user';
-      const resp = await fetch('/api/order/create', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ userId: uid, type: 'premium', target: tgUser.username ? '@' + tgUser.username : String(uid), months: selectedMonths, priceUzs: currentPrice })
+      const msg = lang === 'ru'
+        ? `❌ Недостаточно средств: нужно ещё ${diff.toLocaleString('ru-RU')} сум. Пополните баланс.`
+        : `❌ Balans yetarli emas: yana ${diff.toLocaleString('uz-UZ')} so'm kerak. Balansni to'ldiring.`;
+      ['warnBox', 'warnBoxPrem'].forEach(id => {
+        const w = document.getElementById(id);
+        if (w) { w.style.display = 'block'; w.textContent = msg; }
       });
-      const data = await resp.json();
-      if (data.ok && data.user) { userBalance = data.user.balance || 0; updateUi(); } else { showLowBalance(currentPrice); }
     }
+
+    function rentItem(cost) {
+      if (userBalance < cost) { showLowBalance(cost); return; }
+      userBalance -= cost;
+      updateUi();
+    }
+
+    function buyPremium() {
+      if (userBalance < currentPrice) { showLowBalance(currentPrice); return; }
+      userBalance -= currentPrice;
+      updateUi();
+    }
+
+    async function loadLiveCatalog() {
+      try {
+        const resp = await fetch('/api/catalog');
+        const data = await resp.json();
+        if (data && data.ok && Array.isArray(data.items) && data.items.length > 0) {
+          items = data.items;
+          renderCatalog();
+        }
+      } catch (e) {}
+    }
+
     setLang(lang);
+    loadLiveCatalog();
   </script>
 </body>
 </html>
