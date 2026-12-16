@@ -84,7 +84,7 @@ let liveCache = { items: [], fetchedAt: 0 };
 async function fetchAllPagesFromEndpoint(baseUrl, cat, defCol, headers) {
   let allForCat = [];
   let offset = 0;
-  const pageSize = 100;
+  const pageSize = 30;
   while (true) {
     const sep = baseUrl.includes('?') ? '&' : '?';
     const r = await fetch(`${baseUrl}${sep}limit=${pageSize}&offset=${offset}`, { headers });
@@ -95,9 +95,10 @@ async function fetchAllPagesFromEndpoint(baseUrl, cat, defCol, headers) {
 
     const mapped = rawList.map((it, idx) => {
       const nftObj = it.nft || it.item || it.gift || it;
+      const attrName = Array.isArray(nftObj.attributes) ? (nftObj.attributes.find(a => a.trait_type === 'Model')?.value || '') : '';
       const rawTitle = nftObj.name || nftObj.title || nftObj.username || nftObj.phone || nftObj.metadata?.name || it.title || it.username || it.phone || '';
       const colName = nftObj.collection?.name || nftObj.collection_name || it.collection_name || (rawTitle.includes('#') ? rawTitle.split('#')[0].trim() : defCol);
-      const name = rawTitle || (colName !== defCol ? `${colName} #${offset + idx + 1}` : `${defCol} #${offset + idx + 1}`);
+      const name = rawTitle || (attrName ? `${colName} · ${attrName}` : `${colName} #${offset + idx + 1}`);
       let rawPrice = parseFloat(it.price_per_day || it.rent_price || it.daily_price || it.price || 0.15) || 0.15;
       const tonPerDay = rawPrice > 10000 ? Number((rawPrice / 1e9).toFixed(4)) : rawPrice;
       const uzsPerDay = Math.max(500, Math.round(tonPerDay * TON_TO_UZS_RATE));
@@ -108,11 +109,13 @@ async function fetchAllPagesFromEndpoint(baseUrl, cat, defCol, headers) {
         const num = parts[1].replace(/[^0-9]/g, '');
         if (slug && num) imgUrl = `https://nft.fragment.com/gift/${slug}-${num}.medium.jpg`;
       }
+      const rarity = tonPerDay >= 1.5 ? 'covert' : tonPerDay >= 0.5 ? 'classified' : tonPerDay >= 0.2 ? 'restricted' : 'milspec';
       return {
         id: String(nftObj.address || it.nft_address || it.address || it.id || `mapp-${cat}-${offset + idx}`),
         name,
         collection_name: colName,
         category: cat,
+        rarity,
         ton_per_day: tonPerDay,
         daily_price_uzs: uzsPerDay,
         min_days: it.min_days || 1,
@@ -124,7 +127,7 @@ async function fetchAllPagesFromEndpoint(baseUrl, cat, defCol, headers) {
     allForCat = allForCat.concat(mapped);
     if (rawList.length < pageSize) break;
     offset += pageSize;
-    if (offset >= 10000) break;
+    if (offset >= 3000) break;
   }
   return allForCat;
 }
@@ -157,9 +160,9 @@ async function fetchLiveMarketappRentals() {
   }
 
   return [
-    { id: 'mapp-snoop-231127', name: 'Snoop Dogg #231127', collection_name: 'Snoop Dogg', category: 'gift', ton_per_day: 0.25, daily_price_uzs: Math.round(0.25 * TON_TO_UZS_RATE), min_days: 1, max_days: 30, real_img_url: 'https://nft.fragment.com/gift/snoopdogg-231127.medium.jpg' },
-    { id: 'mapp-snoop-84702', name: 'Snoop Dogg #84702', collection_name: 'Snoop Dogg', category: 'gift', ton_per_day: 0.15, daily_price_uzs: Math.round(0.15 * TON_TO_UZS_RATE), min_days: 1, max_days: 30, real_img_url: 'https://nft.fragment.com/gift/snoopdogg-84702.medium.jpg' },
-    { id: 'mapp-pepe-2553', name: 'Plush Pepe #2553', collection_name: 'Plush Pepe', category: 'gift', ton_per_day: 1.2, daily_price_uzs: Math.round(1.2 * TON_TO_UZS_RATE), min_days: 1, max_days: 30, real_img_url: 'https://nft.fragment.com/gift/plushpepe-2553.medium.jpg' }
+    { id: 'mapp-snoop-231127', name: 'Snoop Dogg #231127', collection_name: 'Snoop Dogg', category: 'gift', rarity: 'classified', ton_per_day: 0.25, daily_price_uzs: Math.round(0.25 * TON_TO_UZS_RATE), min_days: 1, max_days: 30, real_img_url: 'https://nft.fragment.com/gift/snoopdogg-231127.medium.jpg' },
+    { id: 'mapp-snoop-84702', name: 'Snoop Dogg #84702', collection_name: 'Snoop Dogg', category: 'gift', rarity: 'milspec', ton_per_day: 0.15, daily_price_uzs: Math.round(0.15 * TON_TO_UZS_RATE), min_days: 1, max_days: 30, real_img_url: 'https://nft.fragment.com/gift/snoopdogg-84702.medium.jpg' },
+    { id: 'mapp-pepe-2553', name: 'Plush Pepe #2553', collection_name: 'Plush Pepe', category: 'gift', rarity: 'covert', ton_per_day: 1.8, daily_price_uzs: Math.round(1.8 * TON_TO_UZS_RATE), min_days: 1, max_days: 30, real_img_url: 'https://nft.fragment.com/gift/plushpepe-2553.medium.jpg' }
   ];
 }
 
