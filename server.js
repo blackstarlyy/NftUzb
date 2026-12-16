@@ -333,6 +333,59 @@ app.post('/api/deposits/upload-receipt', async (req, res) => {
     try {
       const base64Data = receiptBase64.split('base64,')[1];
       const buffer = Buffer.from(base64Data, 'base64');
+      const form = new FormData();
+      form.append('chat_id', ADMIN_CHAT_ID);
+      form.append('photo', new Blob([buffer], { type: 'image/jpeg' }), 'chek.jpg');
+      form.append('caption', `🧾 <b>Yangi to'lov cheki!</b>\n\n👤 Foydalanuvchi: <b>${firstName || telegramId}</b> (<code>${telegramId}</code>)\n💰 Summa: <b>${dep.exact_amount.toLocaleString('ru-RU')} so'm</b>`);
+      form.append('parse_mode', 'HTML');
+      form.append('reply_markup', JSON.stringify({
+        inline_keyboard: [[
+          { text: `✅ Tasdiqlash (${dep.exact_amount.toLocaleString('ru-RU')} so'm)`, callback_data: `approve_dep_${dep.id}` }
+        ]]
+      }));
+      await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendPhoto`, { method: 'POST', body: form });
+    } catch (e) {}
+  }
+  res.json({ ok: true });
+});
+
+app.get('/api/deposits/status/:id', (req, res) => {
+  const dep = db.prepare('SELECT * FROM pending_deposits WHERE id = ?').get(Number(req.params.id));
+  if (!dep) return res.status(404).json({ ok: false });
+  res.json({ ok: true, status: dep.status, exactAmount: dep.exact_amount });
+});
+
+app.post('/api/rentals/rent', (req, res) => {
+  const { telegramId, nftId, days } = req.body;
+  const user = db.prepare('SELECT * FROM users WHERE telegram_id = ?').get(String(telegramId));
+  const item = db.prepare('SELECT * FROM nft_items WHERE id = ?').get(String(nftId));
+  if (!user || !item) return res.status(404).json({ ok: false, error: 'Topilmadi' });
+  if (item.is_rented === 1) return res.status(400).json({ ok: false, error: 'Band qilingan!' });
+
+  const d = Math.min(34, Math.max(1, Number(days) || 1));
+  const rentSubtotal = item.daily_price_uzs * d;
+  const totalCost = rentSubtotal + SERVICE_FEE_UZS;
+  if (user.balance_uzs < totalCost) return res.status(400).json({ ok: false, error: `Yetmaydi: ${(totalCost - user.balance_uzs).toLocaleString('ru-RU')} so'm` });
+
+  const rentalId = 'RENT-' + Date.now(), expiresAt = Date.now() + d * 24 * 60 * 60 * 1000;
+
+  db.transaction(() => {
+    db.prepare('UPDATE users SET balance_uzs = balance_uzs - ?, total_spent_uzs = total_spent_uzs + ?, rental_count = rental_count + 1 WHERE telegram_id = ?')
+      .run(totalCost, totalCost, user.telegram_id);
+    db.prepare('UPDATE nft_items SET is_rented = 1 WHERE id = ?').run(item.id);
+    db.prepare(`INSERT INTO rentals (id, telegram_id, nft_id, days, total_paid_uzs, expires_at) VALUES (?, ?, ?, ?, ?, ?)`)
+      .run(rentalId, user.telegram_id, item.id, d, totalCost, expiresAt);
+    db.prepare("INSERT INTO transactions (id, telegram_id, title, subtitle, amount, type) VALUES (?, ?, ?, ?, ?, 'debit')")
+      .run('TX-' + Date.now(), user.telegram_id, `Ijara: ${item.name}`, `${d} kun + 2 000 so'm xizmat haqi`, totalCost);
+  })();
+
+  if (ADMIN_CHAT_ID) {
+    sendTelegramBotMessage(ADMIN_CHAT_ID, `💎 <b>Yangi NFT Ijara!</b>\n\n👤 Foydalanuvchi: <b>${user.first_name || user.telegram_id}</b>\n🎁 Aktiv: <b>${item.name}</b> (${d} kun)\n💰 To'lov: <b>${totalCost.toLocaleString('ru-RU')} so'm</b>`);
+  }
+
+  res.json({ ok: true, rentalId });
+});
+
 app.post('/api/rentals/connect-ton', async (req, res) => {
   const { rentalId, tonConnectUrl } = req.body;
   const r = db.prepare('SELECT * FROM rentals WHERE id = ?').get(String(rentalId));
@@ -344,7 +397,7 @@ app.post('/api/rentals/connect-ton', async (req, res) => {
   let bridgeConnected = false;
 
   try {
-    const normalized = cleanUrl.replace(/^tc:///i, 'https://tonconnect.local/');
+    const normalized = cleanUrl.replace(/^tc:\/\//i, 'https://tonconnect.local/');
     const parsed = new URL(normalized);
     sessionId = parsed.searchParams.get('id') || '';
     const rParam = parsed.searchParams.get('r');
@@ -354,7 +407,6 @@ app.post('/api/rentals/connect-ton', async (req, res) => {
       if (proofItem?.payload) proofPayload = proofItem.payload;
     }
 
-    // Fragment TonConnect bridge oturumuna baglanti bildirimi gonder
     if (sessionId) {
       const bridgeRes = await fetch(`https://connect.tonapi.io/bridge/message?client_id=${encodeURIComponent(sessionId)}&to=${encodeURIComponent(sessionId)}&ttl=300`, {
         method: 'POST',
