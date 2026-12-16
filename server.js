@@ -1,6 +1,7 @@
 const express = require('express');
 const fs = require('fs');
 const path = require('path');
+const zlib = require('zlib');
 
 const app = express();
 app.use(express.json());
@@ -11,10 +12,14 @@ const BOT_TOKEN = (process.env.BOT_TOKEN || process.env.TELEGRAM_BOT_TOKEN || ''
 const MARKETAPP_TOKEN = (process.env.MARKETAPP_TOKEN || '').trim();
 const APP_URL = (process.env.APP_URL || process.env.RENDER_EXTERNAL_URL || 'https://nftuzb.onrender.com').trim();
 const ADMIN_CHAT_ID = (process.env.ADMIN_CHAT_ID || '').trim();
+const WELCOME_GIF_URL = (process.env.WELCOME_GIF_URL || 'https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExaG5wYnB6b2l4a3B6d3F2b2R2eGZ6Y3F4Y3F4Y3F4Y3F4Y3F4/3o7TKSjRrfIPjeiVyM/giphy.gif').trim();
 const UPSTASH_URL = (process.env.UPSTASH_REDIS_REST_URL || '').trim().replace(/\/+$/, '');
 const UPSTASH_TOKEN = (process.env.UPSTASH_REDIS_REST_TOKEN || '').trim();
 const DB_FILE = path.join(__dirname, 'db.json');
-const REDIS_KEY = 'frent_market_db_v1';
+const REDIS_DB_KEY = 'frent_market_db_v1';
+
+let isDbReady = false;
+let saveQueue = Promise.resolve();
 
 let db = {
   users: {},
@@ -22,60 +27,97 @@ let db = {
   rentals: [],
   orders: [],
   rateUzs: 55000,
-  serviceFeeUzs: 2200
+  serviceFeeUzs: 2200,
+  cardNumber: '5614 6820 0349 5852',
+  cardHolder: 'Sindarov Tölqin'
 };
 
-function loadDisk() {
+function loadDbFromDisk() {
   try {
     if (fs.existsSync(DB_FILE)) {
       const parsed = JSON.parse(fs.readFileSync(DB_FILE, 'utf8'));
-      if (parsed && typeof parsed === 'object') db = { ...db, ...parsed };
-    }
-  } catch (e) {}
-}
-
-function saveDisk() {
-  try { fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 2)); } catch (e) {}
-}
-
-async function loadRedis() {
-  if (!UPSTASH_URL || !UPSTASH_TOKEN) return;
-  try {
-    const resp = await fetch(UPSTASH_URL + '/get/' + encodeURIComponent(REDIS_KEY), {
-      headers: { Authorization: 'Bearer ' + UPSTASH_TOKEN }
-    });
-    if (!resp.ok) return;
-    const data = await resp.json();
-    if (data && data.result) {
-      let parsed = typeof data.result === 'string' ? JSON.parse(data.result) : data.result;
-      if (typeof parsed === 'string') parsed = JSON.parse(parsed);
       if (parsed && typeof parsed === 'object') {
         db = { ...db, ...parsed };
-        saveDisk();
       }
     }
-  } catch (e) {}
+  } catch (err) {
+    console.error('DB yuklash xatosi:', err.message);
+  }
 }
 
-async function saveRedis() {
-  if (!UPSTASH_URL || !UPSTASH_TOKEN) return;
+function saveDbToDisk() {
   try {
-    await fetch(UPSTASH_URL + '/set/' + encodeURIComponent(REDIS_KEY), {
-      method: 'POST',
-      headers: { Authorization: 'Bearer ' + UPSTASH_TOKEN, 'Content-Type': 'application/json' },
-      body: JSON.stringify(JSON.stringify(db))
+    fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 2));
+  } catch (err) {
+    console.error('DB saqlash xatosi:', err.message);
+  }
+}
+
+async function loadDbFromRedis() {
+  if (!UPSTASH_URL || !UPSTASH_TOKEN) {
+    console.warn('DIQQAT: Upstash Redis sozlanmagan! Render qayta ishga tushganda malumotlar ochishi mumkin.');
+    isDbReady = true;
+    return false;
+  }
+  try {
+    const resp = await fetch(UPSTASH_URL + '/get/' + encodeURIComponent(REDIS_DB_KEY), {
+      headers: { Authorization: 'Bearer ' + UPSTASH_TOKEN }
     });
-  } catch (e) {}
+    if (!resp.ok) {
+      console.error('Redis ulanish xatosi HTTP:', resp.status);
+      return false;
+    }
+    const data = await resp.json();
+    if (data && data.result) {
+      const parsed = typeof data.result === 'string' ? JSON.parse(data.result) : data.result;
+      if (parsed && typeof parsed === 'object') {
+        db = {
+          ...db,
+          ...parsed,
+          users: { ...(db.users || {}), ...(parsed.users || {}) }
+        };
+        saveDbToDisk();
+        console.log('Redisdan muvaffaqiyatli yuklandi. Foydalanuvchilar soni:', Object.keys(db.users).length);
+      }
+    } else {
+      console.log('Redisda eski baza topilmadi, yangi baza yaratiladi.');
+    }
+    isDbReady = true;
+    return true;
+  } catch (err) {
+    console.error('Redis oqish xatosi:', err.message);
+    return false;
+  }
+}
+
+function saveDbToRedis() {
+  if (!UPSTASH_URL || !UPSTASH_TOKEN || !isDbReady) return Promise.resolve();
+  saveQueue = saveQueue.then(async () => {
+    try {
+      await fetch(UPSTASH_URL + '/set/' + encodeURIComponent(REDIS_DB_KEY), {
+        method: 'POST',
+        headers: {
+          Authorization: 'Bearer ' + UPSTASH_TOKEN,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(JSON.stringify(db))
+      });
+    } catch (err) {
+      console.error('Redis yozish xatosi:', err.message);
+    }
+  });
+  return saveQueue;
 }
 
 function saveDb() {
-  saveDisk();
-  saveRedis();
+  saveDbToDisk();
+  return saveDbToRedis();
 }
 
 function getUser(id, name = '', username = '', ref = '') {
   const uid = String(id || 'guest_user');
   let changed = false;
+
   if (!db.users[uid]) {
     let referredBy = '';
     if (ref && String(ref).startsWith('ref_')) {
@@ -84,41 +126,48 @@ function getUser(id, name = '', username = '', ref = '') {
         referredBy = refId;
         if (!db.users[refId]) {
           db.users[refId] = {
-            id: refId, name: 'Foydalanuvchi ' + refId, username: '',
-            balance: 0, totalSpent: 0, rentCount: 0, refCount: 0, refEarned: 0, referredBy: ''
+            id: refId,
+            name: 'Foydalanuvchi ' + refId,
+            username: '',
+            balance: 0,
+            totalSpent: 0,
+            rentCount: 0,
+            refCount: 0,
+            refEarned: 0,
+            referredBy: '',
+            joinedAt: Date.now()
           };
         }
         db.users[refId].refCount = (db.users[refId].refCount || 0) + 1;
       }
     }
     db.users[uid] = {
-      id: uid, name: name || 'Foydalanuvchi', username: username || '',
-      balance: 0, totalSpent: 0, rentCount: 0, refCount: 0, refEarned: 0, referredBy
+      id: uid,
+      name: name || 'Foydalanuvchi',
+      username: username || '',
+      balance: 0,
+      totalSpent: 0,
+      rentCount: 0,
+      refCount: 0,
+      refEarned: 0,
+      referredBy,
+      joinedAt: Date.now()
     };
     changed = true;
   } else {
-    if (name && db.users[uid].name === 'Foydalanuvchi') { db.users[uid].name = name; changed = true; }
-    if (username && db.users[uid].username !== username) { db.users[uid].username = username; changed = true; }
-    if (!db.users[uid].referredBy && ref && String(ref).startsWith('ref_')) {
-      const refId = String(ref).slice(4);
-      if (refId && refId !== uid) {
-        db.users[uid].referredBy = refId;
-        if (!db.users[refId]) {
-          db.users[refId] = {
-            id: refId, name: 'Foydalanuvchi ' + refId, username: '',
-            balance: 0, totalSpent: 0, rentCount: 0, refCount: 0, refEarned: 0, referredBy: ''
-          };
-        }
-        db.users[refId].refCount = (db.users[refId].refCount || 0) + 1;
-        changed = true;
-      }
+    if (name && (db.users[uid].name === 'Foydalanuvchi' || db.users[uid].name.startsWith('Foydalanuvchi '))) {
+      db.users[uid].name = name;
+      changed = true;
+    }
+    if (username && db.users[uid].username !== username) {
+      db.users[uid].username = username;
+      changed = true;
     }
   }
+
   if (changed) saveDb();
   return db.users[uid];
 }
-
-loadDisk();
 
 let BOT_USERNAME = '';
 async function fetchBotUsername() {
@@ -126,7 +175,9 @@ async function fetchBotUsername() {
   try {
     const resp = await fetch('https://api.telegram.org/bot' + BOT_TOKEN + '/getMe');
     const data = await resp.json();
-    if (data && data.ok && data.result && data.result.username) BOT_USERNAME = data.result.username;
+    if (data && data.ok && data.result && data.result.username) {
+      BOT_USERNAME = data.result.username;
+    }
   } catch (e) {}
   return BOT_USERNAME;
 }
@@ -134,156 +185,545 @@ async function fetchBotUsername() {
 async function sendTg(chatId, text, replyMarkup = null) {
   if (!BOT_TOKEN || !chatId) return null;
   try {
-    const payload = { chat_id: chatId, text, parse_mode: 'HTML' };
+    const payload = {
+      chat_id: chatId,
+      text,
+      parse_mode: 'HTML'
+    };
     if (replyMarkup) payload.reply_markup = replyMarkup;
     const resp = await fetch('https://api.telegram.org/bot' + BOT_TOKEN + '/sendMessage', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
     });
     return await resp.json();
-  } catch (e) { return null; }
-}
-
-async function notifyAdmin(html) {
-  const targets = [ADMIN_CHAT_ID, '@frentmarket'].filter(Boolean);
-  for (const t of targets) {
-    const r = await sendTg(t, html);
-    if (r && r.ok) break;
+  } catch (err) {
+    return null;
   }
 }
 
-async function setupWebhook() {
-  if (!BOT_TOKEN || !APP_URL) return;
+async function notifyAdmin(htmlText) {
+  const targets = [ADMIN_CHAT_ID, '@frentmarket'].filter(Boolean);
+  for (const target of targets) {
+    try {
+      const res = await sendTg(target, htmlText);
+      if (res && res.ok) break;
+    } catch (e) {}
+  }
+}
+
+async function sendTgAnimation(chatId, animationUrl, caption, replyMarkup = null) {
+  if (!BOT_TOKEN || !chatId || !animationUrl) return null;
+  try {
+    const payload = {
+      chat_id: chatId,
+      animation: animationUrl,
+      caption,
+      parse_mode: 'HTML'
+    };
+    if (replyMarkup) payload.reply_markup = replyMarkup;
+    const resp = await fetch('https://api.telegram.org/bot' + BOT_TOKEN + '/sendAnimation', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    return await resp.json();
+  } catch (err) {
+    return null;
+  }
+}
+
+async function setupBotWebhook() {
+  if (!BOT_TOKEN || !APP_URL) return { ok: false };
   try {
     const base = APP_URL.replace(/\/+$/, '');
-    await fetch('https://api.telegram.org/bot' + BOT_TOKEN + '/setWebhook?url=' + encodeURIComponent(base + '/bot/webhook'));
+    const cleanUrl = base + '/bot/webhook';
+    const resp = await fetch('https://api.telegram.org/bot' + BOT_TOKEN + '/setWebhook?url=' + encodeURIComponent(cleanUrl));
     await fetch('https://api.telegram.org/bot' + BOT_TOKEN + '/setChatMenuButton', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ menu_button: { type: 'web_app', text: 'Bozor', web_app: { url: base } } })
+      body: JSON.stringify({
+        menu_button: {
+          type: 'web_app',
+          text: 'Bozor',
+          web_app: { url: base }
+        }
+      })
     }).catch(() => {});
-  } catch (e) {}
+    await fetch('https://api.telegram.org/bot' + BOT_TOKEN + '/setMyCommands', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        commands: [
+          { command: 'start', description: '💎 FRENT Marketni ochish' }
+        ]
+      })
+    }).catch(() => {});
+    return await resp.json();
+  } catch (err) {
+    return { ok: false, error: err.message };
+  }
 }
 
 app.post('/bot/webhook', async (req, res) => {
   try {
-    const msg = req.body && (req.body.message || req.body.edited_message);
+    const update = req.body || {};
+    const msg = update.message || update.edited_message;
     if (msg && msg.text && msg.chat) {
       const chatId = msg.chat.id;
       const text = msg.text.trim();
       if (text.startsWith('/start')) {
-        const startParam = text.split(' ')[1] || '';
+        const parts = text.split(' ');
+        const startParam = parts[1] || '';
         const from = msg.from || {};
         const fullName = [from.first_name, from.last_name].filter(Boolean).join(' ') || 'Foydalanuvchi';
         getUser(from.id || chatId, fullName, from.username || '', startParam);
+
         const baseApp = APP_URL ? APP_URL.replace(/\/+$/, '') : '';
-        const webAppUrl = baseApp ? (baseApp + (startParam ? ('?startapp=' + encodeURIComponent(startParam)) : '')) : '';
-        const markup = webAppUrl ? {
-          inline_keyboard: [[{ text: '💎 FRENT Marketni Ochish', web_app: { url: webAppUrl } }]]
-        } : null;
-        await sendTg(chatId, '👋 <b>Salom, ' + fullName + '!</b>\n\n💎 <b>FRENT Market</b> — NFT Gift, @username va +888 ijara bozori.', markup);
+        const qSuffix = startParam ? ('?startapp=' + encodeURIComponent(startParam)) : '';
+        const webAppUrl = baseApp ? (baseApp + qSuffix) : '';
+        const starsUrl = baseApp ? (baseApp + '?tab=services' + (startParam ? '&startapp=' + encodeURIComponent(startParam) : '')) : '';
+        const refUrl = baseApp ? (baseApp + '?tab=friends' + (startParam ? '&startapp=' + encodeURIComponent(startParam) : '')) : '';
+
+        const markup = webAppUrl
+          ? {
+              inline_keyboard: [
+                [{ text: '💎 FRENT Marketni Ochish', web_app: { url: webAppUrl } }],
+                [
+                  { text: '⭐ Stars & Premium', web_app: { url: starsUrl } },
+                  { text: "👥 Do'stlar (10%)", web_app: { url: refUrl } }
+                ]
+              ]
+            }
+          : null;
+
+        const welcomeText =
+          '👋 <b>Salom, ' + fullName + '!</b>\n\n' +
+          '💎 <b>FRENT Market</b> — O\'zbekistondagi #1 Telegram NFT ijara bozori!\n\n' +
+          '🎁 <b>Gift Arenda</b> (1–30 kunlik ijara)\n' +
+          '🔹 <b>@Username va +888 raqamlar</b> bir bosishda\n' +
+          '⭐ <b>Telegram Stars & Premium</b> arzon narxlarda\n' +
+          '💳 <b>To\'lov:</b> Uzcard / Humo orqali so\'mda (to\'lovlar qaytarilmaydi)\n' +
+          '🤝 <b>Referal:</b> Har bir do\'stingizdan <b>10% keshbek</b>\n\n' +
+          '👇 <i>Bozorni ochish uchun pastdagi tugmani bosing:</i>';
+
+        const animRes = await sendTgAnimation(chatId, WELCOME_GIF_URL, welcomeText, markup);
+        if (!animRes || !animRes.ok) {
+          await sendTg(chatId, welcomeText, markup);
+        }
       }
     }
     res.json({ ok: true });
-  } catch (e) { res.status(500).json({ ok: false }); }
+  } catch (err) {
+    res.status(500).json({ ok: false });
+  }
+});
+
+app.get('/api/set-webhook', async (req, res) => {
+  const result = await setupBotWebhook();
+  res.json({ appUrl: APP_URL, webhook: result });
+});
+
+app.get('/api/db-status', (req, res) => {
+  res.json({
+    ok: true,
+    persistentStorage: Boolean(UPSTASH_URL && UPSTASH_TOKEN),
+    isDbReady,
+    totalUsers: Object.keys(db.users).length,
+    totalOrders: db.orders.length,
+    totalRentals: db.rentals.length
+  });
+});
+
+const lottieCache = new Map();
+app.get('/api/nft-lottie', async (req, res) => {
+  const slug = String(req.query.slug || '').trim().toLowerCase().replace(/[^a-z0-9-]/g, '');
+  if (!slug) return res.status(400).json({ ok: false });
+  if (lottieCache.has(slug)) {
+    res.setHeader('Content-Type', 'application/json');
+    return res.send(lottieCache.get(slug));
+  }
+  const urls = [
+    'https://nft.fragment.com/gift/' + slug + '.lottie.json',
+    'https://nft.fragment.com/gift/' + slug + '.tgs'
+  ];
+  for (const u of urls) {
+    try {
+      const resp = await fetch(u);
+      if (!resp.ok) continue;
+      const buf = Buffer.from(await resp.arrayBuffer());
+      let jsonStr = '';
+      if (buf[0] === 0x1f && buf[1] === 0x8b) {
+        jsonStr = zlib.gunzipSync(buf).toString('utf8');
+      } else {
+        jsonStr = buf.toString('utf8');
+      }
+      const parsed = JSON.parse(jsonStr);
+      const cleanStr = JSON.stringify(parsed);
+      if (lottieCache.size > 400) lottieCache.clear();
+      lottieCache.set(slug, cleanStr);
+      res.setHeader('Content-Type', 'application/json');
+      return res.send(cleanStr);
+    } catch (e) {}
+  }
+  res.status(404).json({ ok: false });
 });
 
 let cachedCatalog = [];
 let isFetching = false;
+let lastMarketappDebug = { status: null, error: '', count: 0 };
 
-function normalizeItem(raw, category, idx) {
+function buildMediaInfo(raw, category, name) {
   const nft = raw.nft || raw.item || raw.asset || raw;
   const meta = nft.metadata || raw.metadata || {};
-  const addr = nft.nft_address || nft.address || raw.nft_address || raw.address || '';
+  const direct = raw.image_url || raw.preview_url || nft.image || meta.image || '';
+
+  if (category === 'gifts') {
+    const cleanName = String(name || '');
+    const m = cleanName.match(/^(.+?)\s*#(\d+)$/);
+    if (m) {
+      const slug = m[1].toLowerCase().replace(/[^a-z0-9]/g, '') + '-' + m[2];
+      return {
+        img: direct || ('https://nft.fragment.com/gift/' + slug + '.medium.jpg'),
+        largeImg: 'https://nft.fragment.com/gift/' + slug + '.large.jpg',
+        lottieSlug: slug,
+        fallbackImg: 'https://nft.fragment.com/gift/' + slug + '.webp'
+      };
+    }
+  }
+  if (category === 'usernames') {
+    const uname = String(name || '').replace(/^@+/, '').trim().toLowerCase();
+    return {
+      img: direct || (uname ? ('https://nft.fragment.com/username/' + uname + '.webp') : ''),
+      largeImg: '',
+      lottieSlug: '',
+      fallbackImg: ''
+    };
+  }
+  return { img: direct, largeImg: '', lottieSlug: '', fallbackImg: '' };
+}
+
+function normalizeMarketappItem(raw, category, idx) {
+  const nft = raw.nft || raw.item || raw.asset || raw;
+  const meta = nft.metadata || raw.metadata || {};
+  const addr = nft.nft_address || nft.address || raw.nft_address || raw.address || raw.item_address || '';
   const name = raw.nft_name || nft.name || raw.name || meta.name || ('Gift #' + (raw.id || idx + 1));
-  const rawPrice = raw.price_per_day ?? raw.daily_price ?? raw.min_price ?? raw.price ?? 0;
+  const rawPrice = raw.price_per_day ?? raw.daily_price ?? raw.min_price ?? raw.price ?? raw.rent_price ?? 0;
   let tonPerDay = Number(rawPrice) || 0;
   if (tonPerDay > 10000) tonPerDay = tonPerDay / 1e9;
   if (tonPerDay <= 0) tonPerDay = 0.005;
-  const img = raw.image_url || raw.preview_url || nft.image || meta.image || '';
+
+  const minSec = Number(raw.min_duration || raw.min_days || 86400);
+  const maxSec = Number(raw.max_duration || raw.max_days || 2592000);
+  const minDays = Math.max(1, minSec > 1000 ? Math.round(minSec / 86400) : minSec);
+  const maxDays = Math.min(30, Math.max(minDays, maxSec > 1000 ? Math.round(maxSec / 86400) : maxSec));
+
+  const attrs = Array.isArray(raw.attributes) ? raw.attributes : (Array.isArray(meta.attributes) ? meta.attributes : []);
+  let model = '', backdrop = '', symbol = '';
+  attrs.forEach(a => {
+    const t = String(a.trait_type || '').toLowerCase();
+    if (t === 'model') model = a.value || '';
+    if (t === 'backdrop') backdrop = a.value || '';
+    if (t === 'symbol') symbol = a.value || '';
+  });
+
+  const collection = String(name).replace(/\s*#\d+$/, '').trim();
+  const media = buildMediaInfo(raw, category, name);
   return {
     id: String(addr || raw.id || (category + '_' + idx)),
-    name, category, tonPerDay,
+    address: addr,
+    name,
+    collection,
+    category,
+    tonPerDay,
     uzsPerDay: Math.round(tonPerDay * db.rateUzs),
-    img
+    minDays,
+    maxDays,
+    model,
+    backdrop,
+    symbol,
+    img: media.img,
+    largeImg: media.largeImg,
+    lottieSlug: media.lottieSlug,
+    fallbackImg: media.fallbackImg
   };
 }
 
-async function refreshCatalog() {
+async function requestMarketappUrl(targetUrl) {
+  const cleanToken = MARKETAPP_TOKEN.replace(/^Bearer\s+/i, '').trim();
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 8000);
+  try {
+    return await fetch(targetUrl, {
+      signal: controller.signal,
+      headers: {
+        Authorization: cleanToken,
+        Accept: 'application/json'
+      }
+    });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function fetchAllPagesForCategory(endpoint, category) {
+  const results = [];
+  const seen = new Set();
+  let cursor = '';
+  let pageCount = 0;
+
+  while (pageCount < 45) {
+    try {
+      const url = new URL('https://api.marketapp.org' + endpoint);
+      url.searchParams.set('limit', '100');
+      if (cursor) url.searchParams.set('cursor', cursor);
+
+      const resp = await requestMarketappUrl(url.toString());
+      if (pageCount === 0) lastMarketappDebug.status = resp.status;
+      if (!resp.ok) {
+        if (pageCount === 0) lastMarketappDebug.error = 'HTTP ' + resp.status;
+        break;
+      }
+
+      const data = await resp.json();
+      const list = Array.isArray(data) ? data : (data.items || data.results || data.data || data.nfts || []);
+      if (!Array.isArray(list) || list.length === 0) break;
+
+      let added = 0;
+      list.forEach((raw, idx) => {
+        const item = normalizeMarketappItem(raw, category, results.length + idx);
+        if (!seen.has(item.id)) {
+          seen.add(item.id);
+          results.push(item);
+          added++;
+        }
+      });
+
+      const nextCursor = (!Array.isArray(data) && data && typeof data.cursor === 'string') ? data.cursor : '';
+      if (added === 0 || !nextCursor || nextCursor === 'string' || nextCursor === cursor) break;
+      cursor = nextCursor;
+      pageCount++;
+    } catch (err) {
+      if (pageCount === 0) lastMarketappDebug.error = err.message;
+      break;
+    }
+  }
+  return results;
+}
+
+async function refreshMarketappCatalog() {
   if (isFetching || !MARKETAPP_TOKEN) return;
   isFetching = true;
   try {
-    const cleanToken = MARKETAPP_TOKEN.replace(/^Bearer\s+/i, '').trim();
-    const endpoints = [
-      ['/v1/rent/gifts/', 'gifts'],
-      ['/v1/rent/usernames/', 'usernames'],
-      ['/v1/rent/numbers/', 'numbers']
-    ];
-    const all = [];
-    for (const [ep, cat] of endpoints) {
-      try {
-        const resp = await fetch('https://api.marketapp.org' + ep + '?limit=100', {
-          headers: { Authorization: cleanToken, Accept: 'application/json' }
-        });
-        if (!resp.ok) continue;
-        const data = await resp.json();
-        const list = Array.isArray(data) ? data : (data.items || data.results || data.data || []);
-        list.forEach((raw, i) => all.push(normalizeItem(raw, cat, all.length + i)));
-      } catch (e) {}
+    const [gifts, usernames, numbers] = await Promise.all([
+      fetchAllPagesForCategory('/v1/rent/gifts/', 'gifts'),
+      fetchAllPagesForCategory('/v1/rent/usernames/', 'usernames'),
+      fetchAllPagesForCategory('/v1/rent/numbers/', 'numbers')
+    ]);
+    const merged = [...gifts, ...usernames, ...numbers];
+    if (merged.length > 0) {
+      cachedCatalog = merged;
+      lastMarketappDebug.count = merged.length;
+      lastMarketappDebug.error = '';
     }
-    if (all.length > 0) cachedCatalog = all;
-  } finally { isFetching = false; }
+  } catch (err) {
+    lastMarketappDebug.error = err.message;
+  } finally {
+    isFetching = false;
+  }
 }
 
 app.get('/api/catalog', async (req, res) => {
-  if (cachedCatalog.length === 0 && !isFetching) refreshCatalog();
-  res.json({ ok: true, items: cachedCatalog, total: cachedCatalog.length });
+  if (cachedCatalog.length === 0 && !isFetching) {
+    refreshMarketappCatalog();
+  }
+  res.json({
+    ok: true,
+    items: cachedCatalog,
+    total: cachedCatalog.length,
+    isFetching,
+    rateUzs: db.rateUzs,
+    serviceFeeUzs: db.serviceFeeUzs
+  });
+});
+
+app.get('/api/leaderboard', (req, res) => {
+  const realUsers = Object.values(db.users)
+    .filter(u => (u.totalSpent || 0) > 0)
+    .map(u => ({
+      id: u.id,
+      name: u.name || 'Foydalanuvchi',
+      totalSpent: u.totalSpent || 0,
+      rentCount: u.rentCount || 1
+    }));
+
+  realUsers.sort((a, b) => b.totalSpent - a.totalSpent);
+  res.json({ ok: true, top: realUsers.slice(0, 10) });
 });
 
 app.get('/api/user/:id', async (req, res) => {
-  if (!BOT_USERNAME && BOT_TOKEN) await fetchBotUsername();
+  if (!BOT_USERNAME && BOT_TOKEN) {
+    await fetchBotUsername();
+  }
   const u = getUser(req.params.id, req.query.name || '', req.query.username || '', req.query.ref || '');
-  const rentals = db.rentals.filter(r => r.userId === u.id);
-  res.json({ ok: true, user: u, rentals, botUsername: BOT_USERNAME });
+  const referrals = Object.values(db.users)
+    .filter(x => x.referredBy === u.id)
+    .map(x => ({
+      id: x.id,
+      name: x.name,
+      username: x.username,
+      totalSpent: x.totalSpent || 0,
+      earnedFromUser: Math.round((x.totalSpent || 0) * 0.10),
+      joinedAt: x.joinedAt || Date.now()
+    }));
+  const myRentals = db.rentals.filter(r => r.userId === u.id);
+  const myOrders = db.orders.filter(o => o.userId === u.id);
+
+  res.json({
+    ok: true,
+    user: u,
+    referrals,
+    rentals: myRentals,
+    orders: myOrders,
+    botUsername: BOT_USERNAME,
+    appUrl: APP_URL,
+    cardNumber: db.cardNumber,
+    cardHolder: db.cardHolder,
+    rateUzs: db.rateUzs,
+    serviceFeeUzs: db.serviceFeeUzs,
+    persistentStorage: Boolean(UPSTASH_URL && UPSTASH_TOKEN)
+  });
 });
 
 app.post('/api/topup/request', async (req, res) => {
-  const { userId, amountUzs } = req.body || {};
-  const amount = Number(amountUzs || 0);
-  if (!userId || amount < 10000) return res.status(400).json({ ok: false, error: "Minimal summa 10 000 so'm" });
-  const u = getUser(userId);
-  const orderId = 'TOP_' + Date.now();
-  db.topups.unshift({ id: orderId, userId: u.id, amountUzs: amount, status: 'pending', createdAt: Date.now() });
-  saveDb();
-  await notifyAdmin('💳 <b>Balans so\'rovi</b>\nID: <code>' + orderId + '</code>\nUser: <b>' + u.name + '</b>\nSumma: <b>' + amount.toLocaleString('uz-UZ') + " so'm</b>");
-  res.json({ ok: true, orderId });
+  try {
+    const { userId, amountUzs } = req.body || {};
+    const amount = Number(amountUzs || 0);
+    if (!userId || amount < 10000) {
+      return res.status(400).json({ ok: false, error: "Minimal summa 10 000 so'm" });
+    }
+    const u = getUser(userId);
+    const orderId = 'TOP_' + Date.now();
+    db.topups.unshift({ id: orderId, userId: u.id, amountUzs: amount, status: 'pending', createdAt: Date.now() });
+    await saveDb();
+    await notifyAdmin(
+      '💳 <b>Yangi Balans To\'ldirish So\'rovi</b>\n' +
+      'ID: <code>' + orderId + '</code>\n' +
+      'Foydalanuvchi: <b>' + u.name + '</b> (' + (u.username ? '@' + u.username : u.id) + ')\n' +
+      'Summa: <b>' + amount.toLocaleString('uz-UZ') + " so'm</b>"
+    );
+    res.json({ ok: true, orderId, amountUzs: amount });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+app.post('/api/service-order', async (req, res) => {
+  try {
+    const { userId, type, target, amountLabel, costUzs } = req.body || {};
+    const u = getUser(userId);
+    const cost = Number(costUzs || 0);
+    if (cost <= 0) return res.status(400).json({ ok: false, error: 'Miqdorni tanlang' });
+    if (u.balance < cost) {
+      return res.status(400).json({ ok: false, error: 'Balans yetarli emas: yana ' + (cost - u.balance).toLocaleString('uz-UZ') + " so'm kerak" });
+    }
+    u.balance -= cost;
+    u.totalSpent += cost;
+    u.rentCount += 1;
+    if (u.referredBy && db.users[u.referredBy]) {
+      const cb = Math.round(cost * 0.10);
+      db.users[u.referredBy].balance += cb;
+      db.users[u.referredBy].refEarned += cb;
+    }
+    const ord = {
+      id: 'ORD_' + Date.now(),
+      userId: u.id,
+      type,
+      target: target || u.name,
+      amountLabel,
+      costUzs: cost,
+      status: 'Jarayonda',
+      createdAt: Date.now()
+    };
+    db.orders.unshift(ord);
+    await saveDb();
+    const isOneMonthPrem = String(type || '').includes('Premium') && String(amountLabel || '').startsWith('1 oy');
+    await notifyAdmin(
+      (isOneMonthPrem ? '🚨 <b>1 OYLIK PREMIUM BUYURTMASI (Profilga kirish orqali)</b>' : '🛒 <b>Yangi Xizmat Buyurtmasi</b>') + '\n' +
+      'ID: <code>' + ord.id + '</code>\n' +
+      'Xaridor: <b>' + u.name + '</b> (' + (u.username ? '@' + u.username : u.id) + ')\n' +
+      'Xizmat: <b>' + type + ' — ' + amountLabel + '</b>\n' +
+      'Qabul qiluvchi: <code>' + ord.target + '</code>\n' +
+      'Summa: <b>' + cost.toLocaleString('uz-UZ') + " so'm</b>"
+    );
+    res.json({ ok: true, order: ord, user: u });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
 });
 
 app.post('/api/rent', async (req, res) => {
-  const { userId, itemId, days } = req.body || {};
-  const u = getUser(userId);
-  const d = Math.min(30, Math.max(1, Number(days || 1)));
-  const item = cachedCatalog.find(x => x.id === String(itemId));
-  if (!item) return res.status(404).json({ ok: false, error: 'NFT topilmadi' });
-  const totalCost = item.uzsPerDay * d + db.serviceFeeUzs;
-  if (u.balance < totalCost) return res.status(400).json({ ok: false, error: 'Balans yetarli emas' });
-  u.balance -= totalCost;
-  u.totalSpent += totalCost;
-  u.rentCount += 1;
-  if (u.referredBy && db.users[u.referredBy]) {
-    const cb = Math.round(totalCost * 0.10);
-    db.users[u.referredBy].balance += cb;
-    db.users[u.referredBy].refEarned += cb;
+  try {
+    const { userId, itemId, days } = req.body || {};
+    const u = getUser(userId);
+    const d = Math.min(30, Math.max(1, Number(days || 1)));
+    const item = cachedCatalog.find(x => x.id === String(itemId));
+    if (!item) return res.status(404).json({ ok: false, error: 'NFT topilmadi' });
+
+    const rentCost = item.uzsPerDay * d;
+    const totalCost = rentCost + db.serviceFeeUzs;
+    if (u.balance < totalCost) {
+      return res.status(400).json({ ok: false, error: 'Balans yetarli emas' });
+    }
+
+    u.balance -= totalCost;
+    u.totalSpent += totalCost;
+    u.rentCount += 1;
+
+    if (u.referredBy && db.users[u.referredBy]) {
+      const cashback = Math.round(totalCost * 0.10);
+      db.users[u.referredBy].balance += cashback;
+      db.users[u.referredBy].refEarned += cashback;
+    }
+
+    const rental = {
+      id: 'RNT_' + Date.now(),
+      userId: u.id,
+      itemId: item.id,
+      name: item.name,
+      img: item.img,
+      days: d,
+      totalCost,
+      expiresAt: Date.now() + d * 86400000,
+      createdAt: Date.now()
+    };
+    db.rentals.unshift(rental);
+    await saveDb();
+    await notifyAdmin(
+      '🎁 <b>Yangi NFT Ijara</b>\n' +
+      'Foydalanuvchi: <b>' + u.name + '</b> (' + (u.username ? '@' + u.username : u.id) + ')\n' +
+      'NFT: <b>' + item.name + '</b> (' + d + ' kun)\n' +
+      'Jami: <b>' + totalCost.toLocaleString('uz-UZ') + " so'm</b>"
+    );
+
+    res.json({ ok: true, rental, user: u });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
   }
-  const rental = { id: 'RNT_' + Date.now(), userId: u.id, itemId: item.id, name: item.name, days: d, totalCost };
-  db.rentals.unshift(rental);
-  saveDb();
-  res.json({ ok: true, rental, user: u });
 });
 
-app.listen(PORT, async () => {
-  console.log('FRENT Market running on port', PORT);
-  await loadRedis();
-  fetchBotUsername();
-  setupWebhook();
-  setTimeout(refreshCatalog, 1000);
-});
+async function startServer() {
+  loadDbFromDisk();
+  await loadDbFromRedis();
+
+  app.listen(PORT, () => {
+    console.log('FRENT Market Pro running on port', PORT);
+    fetchBotUsername();
+    setupBotWebhook();
+    setTimeout(() => {
+      refreshMarketappCatalog();
+    }, 1200);
+  });
+}
+
+startServer();
