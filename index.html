@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>NftUzb | Ijaraga NFT</title>
+  <title>NftUzb | Ijaraga nft</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -15,420 +15,200 @@
     .glass-dock { background: rgba(24, 25, 32, 0.85); backdrop-filter: blur(22px); border: 1px solid rgba(255, 255, 255, 0.12); box-shadow: 0 12px 40px rgba(0, 0, 0, 0.85); }
     .glass-circle { background: rgba(24, 25, 32, 0.88); backdrop-filter: blur(20px); border: 1px solid rgba(255, 196, 86, 0.45); box-shadow: 0 8px 25px rgba(0, 0, 0, 0.8); }
     .active-dock-pill { background: radial-gradient(circle at top, rgba(255, 196, 86, 0.22), rgba(255, 255, 255, 0.05)); border: 1px solid rgba(255, 196, 86, 0.45); }
-    .grid-888-bg {
-      background-color: #0b2e26;
-      background-image: linear-gradient(rgba(255,255,255,0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.06) 1px, transparent 1px);
-      background-size: 18px 18px;
-    }
-    .stripe-user-bg {
-      background: repeating-linear-gradient(-45deg, #2d1b4e, #2d1b4e 12px, #23153d 12px, #23153d 24px);
-    }
+    .grid-888-bg { background-color: #0b2e26; background-image: linear-gradient(rgba(255,255,255,0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.06) 1px, transparent 1px); background-size: 18px 18px; }
+    .stripe-user-bg { background: repeating-linear-gradient(-45deg, #2d1b4e, #2d1b4e 12px, #23153d 12px, #23153d 24px); }
+    .promo-username-bg { background: radial-gradient(circle at 80% 30%, #4f46e5 0%, #3b0764 55%, #1e1b4b 100%); }
+    .promo-gift-bg { background: radial-gradient(circle at 80% 30%, #059669 0%, #064e3b 55%, #022c22 100%); }
+    .promo-num-bg { background: radial-gradient(circle at 80% 30%, #d97706 0%, #78350f 55%, #451a03 100%); }
     @keyframes slideUp { from { transform: translateY(100%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
     .animate-sheet { animation: slideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
   </style>
 </head>
 <body class="min-h-screen flex justify-center">
-
-  <div id="liveSyncToast" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 z-[125] bg-[#16171e]/90 backdrop-blur-xl border border-white/15 px-6 py-3 rounded-2xl shadow-2xl text-center">
-    <div id="liveSyncToastText" class="text-xs font-extrabold text-white leading-snug">+18 ta yangi NFT<br>qo'shildi</div>
-  </div>
-
   <div id="bankSmsToast" class="fixed top-4 left-1/2 -translate-x-1/2 z-[120] hidden w-[92%] max-w-[400px]">
     <div class="bg-[#14151c]/95 backdrop-blur-xl border border-emerald-400/50 rounded-2xl p-3.5 shadow-2xl flex items-center gap-3">
       <div class="w-9 h-9 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-black">✓</div>
-      <div class="text-xs text-white font-semibold" id="smsBodyText">Balansingiz to'ldirildi!</div>
+      <div class="text-xs text-white font-semibold" id="smsBodyText">Balansingiz avtomatik to'ldirildi!</div>
     </div>
   </div>
-
   <div class="w-full max-w-[440px] min-h-screen bg-[#050507] flex flex-col relative pb-28">
-
     <div class="px-4 py-2.5 flex items-center justify-between sticky top-0 z-30 bg-[#050507]/90 backdrop-blur-md">
-      <button onclick="if(window.Telegram?.WebApp){window.Telegram.WebApp.close()}" class="w-8 h-8 rounded-full bg-[#16171e] flex items-center justify-center text-slate-300">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-      </button>
-      <div class="text-center">
-        <div class="text-[13px] font-extrabold text-white tracking-tight">NftUzb | Ijaraga nft</div>
-        <div class="text-[10px] text-slate-400 font-medium">mini app</div>
-      </div>
-      <button onclick="openWithdrawModal()" class="w-8 h-8 rounded-full bg-[#16171e] flex items-center justify-center text-slate-300">
-        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="18" cy="12" r="1.8"/></svg>
-      </button>
+      <button onclick="if(window.Telegram?.WebApp){window.Telegram.WebApp.close()}" class="w-8 h-8 rounded-full bg-[#16171e] flex items-center justify-center text-slate-300">✕</button>
+      <div class="text-center"><div class="text-[13px] font-extrabold text-white tracking-tight">NftUzb | Ijaraga nft</div><div class="text-[10px] text-slate-400 font-medium">mini app</div></div>
+      <button onclick="switchTab('profil')" class="w-8 h-8 rounded-full bg-[#16171e] flex items-center justify-center text-slate-300">•••</button>
     </div>
-
     <div class="px-4 pt-1 pb-3 flex items-center justify-between gap-2.5">
       <div onclick="switchTab('profil')" class="cursor-pointer flex-1 bg-[#121319] border border-white/[0.07] rounded-full p-1.5 pr-4 flex items-center gap-2.5 min-w-0">
         <img id="userAvatarImg" src="https://ui-avatars.com/api/?name=U&background=1e293b&color=fff" class="w-9 h-9 rounded-full object-cover border border-white/10 shrink-0" />
-        <div class="min-w-0">
-          <div class="text-[9px] font-bold tracking-wider text-slate-400 uppercase">SALOM,</div>
-          <div id="userFirstNameDisplay" class="text-[13px] font-extrabold text-white truncate">Foydalanuvchi</div>
-        </div>
+        <div class="min-w-0"><div class="text-[9px] font-bold tracking-wider text-slate-400 uppercase">SALOM,</div><div id="userFirstNameDisplay" class="text-[13px] font-extrabold text-white truncate">Foydalanuvchi</div></div>
       </div>
-
       <button onclick="openTopUpPage()" class="bg-[#16171f] border border-white/[0.08] rounded-full pl-3.5 pr-1.5 py-1.5 flex items-center gap-2.5 shrink-0 active:scale-95 transition-transform">
         <span id="headerBalanceNum" class="text-[13px] font-extrabold text-white">0</span>
-        <span class="w-7 h-7 rounded-full bg-gradient-to-tr from-[#7c3aed] to-[#a855f7] flex items-center justify-center text-white shadow-[0_0_15px_rgba(168,85,247,0.5)]">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m7-7H5"/></svg>
-        </span>
+        <span class="w-7 h-7 rounded-full bg-gradient-to-tr from-[#7c3aed] to-[#a855f7] flex items-center justify-center text-white font-bold">+</span>
       </button>
     </div>
-
     <main id="tab-bozor" class="px-4 space-y-3.5">
+      <div id="promoBannerBox" onclick="cyclePromoSlide()" class="cursor-pointer promo-username-bg rounded-[26px] p-5 relative overflow-hidden border border-white/10 shadow-xl transition-all duration-300">
+        <div class="flex items-center justify-between gap-3">
+          <div class="space-y-1 z-10"><h2 id="promoTitle" class="text-[26px] font-black text-white tracking-tight leading-none">Username</h2><p id="promoSubtitle" class="text-xs font-semibold text-indigo-100/90">Noyob nomni hoziroq oling</p></div>
+          <div class="relative w-20 h-16 flex items-center justify-center shrink-0">
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-blue-500 to-purple-400 border border-white/30 flex items-center justify-center text-2xl font-black text-white shadow-lg rotate-[-8deg]" id="promoIconBox">@</div>
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-600 to-sky-400 border border-white/25 flex items-center justify-center text-base font-black text-white shadow-md rotate-[12deg] -ml-2 mt-4" id="promoIconSub">@</div>
+          </div>
+        </div>
+      </div>
       <div class="grid grid-cols-5 gap-2">
-        <button onclick="setCategory('all')" data-cat="all" class="cat-btn flex flex-col items-center gap-1.5">
-          <div class="cat-box w-full aspect-square rounded-2xl bg-[#22242c] border border-white/15 flex items-center justify-center text-white">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7"/></svg>
-          </div>
-          <span class="cat-label text-[10px] font-bold text-white">Hammasi</span>
-        </button>
-
-        <button onclick="setCategory('username')" data-cat="username" class="cat-btn flex flex-col items-center gap-1.5">
-          <div class="cat-box w-full aspect-square rounded-2xl bg-[#13141a] border border-white/[0.05] flex items-center justify-center text-slate-400">
-            <span class="text-xl font-bold">@</span>
-          </div>
-          <span class="cat-label text-[10px] font-semibold text-slate-400">Username</span>
-        </button>
-
-        <button onclick="setCategory('number')" data-cat="number" class="cat-btn flex flex-col items-center gap-1.5">
-          <div class="cat-box w-full aspect-square rounded-2xl bg-[#13141a] border border-white/[0.05] flex items-center justify-center text-slate-400">
-            <span class="text-xl font-bold">#</span>
-          </div>
-          <span class="cat-label text-[10px] font-semibold text-slate-400">Raqam</span>
-        </button>
-
-        <button onclick="setCategory('gift')" data-cat="gift" class="cat-btn flex flex-col items-center gap-1.5">
-          <div class="cat-box w-full aspect-square rounded-2xl bg-[#13141a] border border-white/[0.05] flex items-center justify-center text-slate-400">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
-          </div>
-          <span class="cat-label text-[10px] font-semibold text-slate-400">Gift</span>
-        </button>
-
-        <button onclick="switchTab('xizmatlar')" class="cat-btn flex flex-col items-center gap-1.5">
-          <div class="cat-box w-full aspect-square rounded-2xl bg-[#13141a] border border-white/[0.05] flex items-center justify-center text-slate-400">
-            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="18" cy="12" r="1.7"/></svg>
-          </div>
-          <span class="cat-label text-[10px] font-semibold text-slate-400">Boshqa</span>
-        </button>
+        <button onclick="setCategory('all')" data-cat="all" class="cat-btn flex flex-col items-center gap-1.5"><div class="cat-box w-full aspect-square rounded-2xl bg-[#22242c] border border-white/15 flex items-center justify-center text-white">🎁</div><span class="cat-label text-[10px] font-bold text-white">Hammasi</span></button>
+        <button onclick="setCategory('username')" data-cat="username" class="cat-btn flex flex-col items-center gap-1.5"><div class="cat-box w-full aspect-square rounded-2xl bg-[#13141a] border border-white/[0.05] flex items-center justify-center text-slate-400 font-bold text-xl">@</div><span class="cat-label text-[10px] font-semibold text-slate-400">Username</span></button>
+        <button onclick="setCategory('number')" data-cat="number" class="cat-btn flex flex-col items-center gap-1.5"><div class="cat-box w-full aspect-square rounded-2xl bg-[#13141a] border border-white/[0.05] flex items-center justify-center text-slate-400 font-bold text-xl">#</div><span class="cat-label text-[10px] font-semibold text-slate-400">Raqam</span></button>
+        <button onclick="setCategory('gift')" data-cat="gift" class="cat-btn flex flex-col items-center gap-1.5"><div class="cat-box w-full aspect-square rounded-2xl bg-[#13141a] border border-white/[0.05] flex items-center justify-center text-slate-400">📦</div><span class="cat-label text-[10px] font-semibold text-slate-400">Gift</span></button>
+        <button onclick="switchTab('xizmatlar')" class="cat-btn flex flex-col items-center gap-1.5"><div class="cat-box w-full aspect-square rounded-2xl bg-[#13141a] border border-white/[0.05] flex items-center justify-center text-slate-400">•••</div><span class="cat-label text-[10px] font-semibold text-slate-400">Boshqa</span></button>
       </div>
-
       <div class="flex items-center gap-2">
-        <div class="relative flex-1">
-          <input type="text" id="marketSearchInput" oninput="onSearchInput()" placeholder="Qidirish (Pepe, @username, +888)..."
-            class="w-full bg-[#13141a] border border-white/[0.06] focus:border-blue-500/50 rounded-full pl-9 pr-3 py-2.5 text-xs text-white placeholder-slate-500 outline-none" />
-          <svg class="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/></svg>
-        </div>
-        <button onclick="switchTab('top')" class="w-9 h-9 rounded-full bg-[#16171f] border border-white/[0.06] flex items-center justify-center text-slate-300 shrink-0">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12h4l3-7 4 14 3-7h4"/></svg>
-        </button>
-        <button onclick="window.scrollTo({top:0,behavior:'smooth'})" class="w-9 h-9 rounded-full bg-white text-black flex items-center justify-center shrink-0 shadow">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/></svg>
-        </button>
+        <div class="relative flex-1"><input type="text" id="marketSearchInput" oninput="onSearchInput()" placeholder="Qidirish (123 kolleksiya, @user, +888)..." class="w-full bg-[#13141a] border border-white/[0.06] rounded-full pl-4 pr-3 py-2.5 text-xs text-white placeholder-slate-500 outline-none" /></div>
+        <button onclick="togglePriceSort()" class="w-9 h-9 rounded-full bg-[#16171f] border border-white/[0.06] flex items-center justify-center text-slate-300 shrink-0">⇅</button>
       </div>
-
       <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
-        <button onclick="togglePriceSort()" class="w-9 h-9 rounded-full bg-[#16171f] border border-white/[0.06] flex items-center justify-center text-slate-300 shrink-0">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"/></svg>
-        </button>
-        <div class="h-5 w-[1px] bg-white/10 shrink-0"></div>
-        <select id="collectionSelect" onchange="fetchItems(true)" class="bg-[#16171f] border border-white/[0.06] rounded-full px-3.5 py-2 text-xs font-semibold text-slate-200 outline-none">
-          <option value="all">Kolleksiya ⌄</option>
-          <option value="Plush Pepe">Plush Pepe</option>
-          <option value="Durov's Cap">Durov's Cap</option>
-          <option value="Pool Float">Pool Float</option>
-          <option value="Snoop Cigar">Snoop Cigar</option>
-        </select>
-        <select id="backdropSelect" onchange="fetchItems(true)" class="bg-[#16171f] border border-white/[0.06] rounded-full px-3.5 py-2 text-xs font-semibold text-slate-200 outline-none">
-          <option value="all">Fon ⌄</option>
-          <option value="Lavender">Lavender</option>
-          <option value="Grape">Grape</option>
-          <option value="Black">Black</option>
-          <option value="Navy Blue">Navy Blue</option>
-        </select>
+        <select id="collectionSelect" onchange="fetchItems(true)" class="bg-[#16171f] border border-white/[0.06] rounded-full px-3.5 py-2 text-xs font-semibold text-slate-200 outline-none max-w-[175px]"><option value="all">Kolleksiya (123) ⌄</option></select>
+        <select id="backdropSelect" onchange="fetchItems(true)" class="bg-[#16171f] border border-white/[0.06] rounded-full px-3.5 py-2 text-xs font-semibold text-slate-200 outline-none max-w-[155px]"><option value="all">Fon (61) ⌄</option></select>
       </div>
-
       <div id="marketGrid" class="grid grid-cols-2 gap-3"></div>
-
-      <button onclick="currentPage++; fetchItems(false);" class="w-full bg-[#13141a] border border-white/[0.07] text-xs font-bold text-slate-300 py-3 rounded-2xl">
-        Yana yuklash...
-      </button>
+      <button onclick="currentPage++; fetchItems(false);" class="w-full bg-[#13141a] border border-white/[0.07] text-xs font-bold text-slate-300 py-3 rounded-2xl">Yana yuklash...</button>
     </main>
-
     <section id="tab-topup" class="hidden px-4 space-y-4">
-      <div>
-        <h2 class="text-2xl font-black text-white">Balans to'ldirish</h2>
-        <p class="text-xs text-slate-400 mt-1">Hisobni to'ldiring va ijara hamda giftlarni bir bosishda to'lang</p>
-      </div>
-
-      <div class="bg-gradient-to-br from-[#8b5cf6] via-[#a855f7] to-[#9333ea] rounded-3xl p-5 shadow-xl relative overflow-hidden">
-        <div class="flex items-center justify-between">
-          <span class="text-sm font-extrabold text-white flex items-center gap-1.5">🎁 Gift Rent</span>
-          <span class="bg-white/20 text-[10px] font-bold px-2.5 py-1 rounded-lg">1 soniyada avto-tasdiq</span>
-        </div>
+      <div><h2 class="text-2xl font-black text-white">Balans to'ldirish</h2><p class="text-xs text-slate-400 mt-1">To'lov tushishi bilan 1 soniyada avtomatik balansga qo'shiladi</p></div>
+      <div class="bg-gradient-to-br from-[#8b5cf6] via-[#a855f7] to-[#9333ea] rounded-3xl p-5 shadow-xl">
+        <div class="flex items-center justify-between"><span class="text-sm font-extrabold text-white">🎁 NftUzb Auto-Pay</span><span class="bg-white/20 text-[10px] font-bold px-2.5 py-1 rounded-lg">1 soniyada avto-tasdiq</span></div>
         <div class="mt-3 text-xs text-purple-100">Joriy balans</div>
         <div class="text-3xl font-black text-white mt-0.5"><span id="topUpCardBal">0</span> <span class="text-base font-bold">so'm</span></div>
-        <p class="text-[11px] text-purple-100/90 mt-2">Sayt kabineti va bot bilan bitta balans. Ijara narxi shu yerdan yechiladi.</p>
       </div>
-
       <div class="bg-[#121319] border border-white/[0.07] rounded-3xl p-4 space-y-3">
-        <div class="flex items-center gap-2.5">
-          <span class="w-6 h-6 rounded-full bg-[#f59e0b] text-black text-xs font-black flex items-center justify-center">1</span>
-          <span class="text-sm font-extrabold text-white">Summani tanlang</span>
-        </div>
         <div class="grid grid-cols-3 gap-2">
           <button onclick="selectTopUpAmount(20000)" class="bg-[#181922] border border-white/[0.07] py-3 rounded-2xl text-xs font-extrabold text-white">20 000</button>
           <button onclick="selectTopUpAmount(50000)" class="bg-[#181922] border border-white/[0.07] py-3 rounded-2xl text-xs font-extrabold text-white">50 000</button>
           <button onclick="selectTopUpAmount(100000)" class="bg-[#181922] border border-white/[0.07] py-3 rounded-2xl text-xs font-extrabold text-white">100 000</button>
         </div>
-        <div class="relative">
-          <input type="number" id="customTopUpInput" value="20000" min="5000" max="200000" oninput="onCustomTopUpChange(this.value)" placeholder="Boshqa summa kiriting"
-            class="w-full bg-[#181922] border border-white/[0.07] rounded-2xl px-4 py-3 text-sm font-bold text-white outline-none pr-14" />
-          <span class="absolute right-4 top-1/2 -translate-y-1/2 text-xs text-slate-400">so'm</span>
-        </div>
-        <div class="text-[11px] text-slate-500">Eng kam 5 000 so'm, eng ko'p 200 000 so'm.</div>
-      </div>
-
-      <div class="bg-[#121319] border border-white/[0.07] rounded-3xl p-4 space-y-3">
-        <div class="flex items-center gap-2.5">
-          <span class="w-6 h-6 rounded-full bg-[#f59e0b] text-black text-xs font-black flex items-center justify-center">2</span>
-          <span class="text-sm font-extrabold text-white">To'lov usuli</span>
-        </div>
-        <div class="bg-[#181922] border border-white/[0.07] rounded-2xl p-3 flex items-center justify-between gap-2">
-          <div class="flex items-center gap-3">
-            <div class="w-11 h-11 rounded-2xl bg-[#f59e0b] text-white flex items-center justify-center text-lg font-black">🧾</div>
-            <div>
-              <div class="text-sm font-extrabold text-white">Chek / Avto-to'lov</div>
-              <div class="text-[11px] text-slate-400">Kartaga o'tkazing · 1 soniyada tushadi</div>
-            </div>
-          </div>
-          <button onclick="openChekPayModal()" class="bg-[#f59e0b] text-black text-xs font-extrabold px-4 py-2.5 rounded-full shrink-0">To'lash</button>
-        </div>
+        <input type="number" id="customTopUpInput" value="20000" min="5000" max="200000" oninput="onCustomTopUpChange(this.value)" placeholder="Boshqa summa" class="w-full bg-[#181922] border border-white/[0.07] rounded-2xl px-4 py-3 text-sm font-bold text-white outline-none" />
+        <button onclick="openChekPayModal()" class="w-full bg-[#f59e0b] text-black text-xs font-extrabold py-3.5 rounded-2xl">⚡ Avtomatik to'lovga o'tish</button>
       </div>
     </section>
-
     <section id="tab-xizmatlar" class="hidden px-4 space-y-4">
-      <div class="flex items-center gap-3">
-        <button onclick="switchTab('bozor')" class="w-9 h-9 rounded-xl bg-[#16171f] flex items-center justify-center text-white">‹</button>
-        <div>
-          <h2 class="text-xl font-black text-white">Xizmatlar</h2>
-          <p class="text-xs text-slate-400">Telegram xizmatlari bir joyda</p>
-        </div>
-      </div>
-
-      <div class="bg-[#121319] border border-white/[0.07] rounded-2xl p-3.5 flex items-center justify-between">
-        <div>
-          <div class="text-[11px] text-slate-400">Balansingiz</div>
-          <div class="text-lg font-black text-white"><span id="xizmatBal">0</span> so'm</div>
-        </div>
-        <button onclick="openTopUpPage()" class="bg-[#f59e0b] text-black text-xs font-extrabold px-4 py-2.5 rounded-xl">To'ldirish</button>
-      </div>
-
-      <div onclick="switchTab('bozor'); setCategory('gift');" class="cursor-pointer bg-gradient-to-br from-[#2b1640] to-[#1a132b] border border-purple-500/25 rounded-3xl p-5 space-y-3">
-        <h3 class="text-xl font-black text-white leading-tight">Telegram<br>giftlar</h3>
-        <p class="text-xs text-slate-300 max-w-[70%]">Katalogdan tanlang va bir bosishda yuboring. To'lov balansdan.</p>
-        <div class="flex items-center gap-2 pt-1">
-          <span class="bg-white/10 text-white text-xs font-bold px-3.5 py-1.5 rounded-full">Katalog</span>
-          <span class="bg-white/10 text-white text-xs font-bold px-3.5 py-1.5 rounded-full">Do'stga sovg'a</span>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-2 gap-3">
-        <div onclick="showToast('Telegram Stars tez kunda ulanadi!')" class="cursor-pointer bg-[#151412] border border-amber-500/20 rounded-3xl p-4 space-y-3">
-          <div class="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center text-lg">⭐</div>
-          <div>
-            <div class="text-sm font-extrabold text-white">Telegram Stars</div>
-            <div class="text-[11px] text-slate-400 mt-1">O'zingizga yoki do'stingizga</div>
-          </div>
-        </div>
-        <div onclick="showToast('Telegram Premium tez kunda ulanadi!')" class="cursor-pointer bg-[#14131c] border border-purple-500/20 rounded-3xl p-4 space-y-3">
-          <div class="w-10 h-10 rounded-xl bg-purple-500/15 text-purple-400 flex items-center justify-center text-lg">☆</div>
-          <div>
-            <div class="text-sm font-extrabold text-white">Telegram Premium</div>
-            <div class="text-[11px] text-slate-400 mt-1">Bir necha daqiqada ulanadi</div>
-          </div>
-        </div>
+      <div class="flex items-center gap-3"><button onclick="switchTab('bozor')" class="w-9 h-9 rounded-xl bg-[#16171f] flex items-center justify-center text-white">‹</button><div><h2 class="text-xl font-black text-white">Xizmatlar</h2><p class="text-xs text-slate-400">Telegram NFT'lari uchun xavfsiz ijara</p></div></div>
+      <div class="bg-[#121319] border border-white/[0.07] rounded-2xl p-3.5 flex items-center justify-between"><div><div class="text-[11px] text-slate-400">Balansingiz</div><div class="text-lg font-black text-white"><span id="xizmatBal">0</span> so'm</div></div><button onclick="openTopUpPage()" class="bg-[#f59e0b] text-black text-xs font-extrabold px-4 py-2.5 rounded-xl">To'ldirish</button></div>
+      <div class="bg-[#121319] border border-white/[0.07] rounded-3xl p-4 space-y-2.5 text-xs">
+        <div class="text-amber-400 font-extrabold uppercase">3 Qadam — Qanday ishlaydi</div>
+        <div class="bg-[#181922] p-3 rounded-2xl"><b>1. NFT'ni tanlang:</b> Katalogdan username, +888 raqam yoki 123 ta kolleksiyadagi gift va muddatni tanlang.</div>
+        <div class="bg-[#181922] p-3 rounded-2xl"><b>2. Balansdan to'lang:</b> Kunlik narx × kun + 2 000 so'm xizmat haqi.</div>
+        <div class="bg-[#181922] p-3 rounded-2xl"><b>3. Fragment Connect TON:</b> Havolani yuborasiz — NFT Telegram'da sizniki bo'lib ko'rinadi.</div>
       </div>
     </section>
-
     <section id="tab-ijaralar" class="hidden px-4 space-y-3.5">
-      <div class="flex items-center justify-between">
-        <h2 class="text-lg font-extrabold text-white">Mening ijaralarim</h2>
-        <span id="activeRentalsBadge" class="text-xs font-bold bg-[#16171f] px-3 py-1 rounded-full text-blue-400">0 ta</span>
-      </div>
+      <div class="flex items-center justify-between"><h2 class="text-lg font-extrabold text-white">Mening ijaralarim</h2><span id="activeRentalsBadge" class="text-xs font-bold bg-[#16171f] px-3 py-1 rounded-full text-blue-400">0 ta</span></div>
       <div id="activeRentalsList" class="space-y-3"></div>
     </section>
-
     <section id="tab-top" class="hidden px-4 space-y-4">
-      <div>
-        <h2 class="text-2xl font-black text-white">Top reyting</h2>
-        <p class="text-xs text-slate-400">Eng ko'p sarflaganlar: gift va NFT ijara bo'yicha</p>
-      </div>
-      <div class="grid grid-cols-2 bg-[#121319] p-1 rounded-2xl border border-white/[0.06]">
-        <button id="btnTopWeekly" onclick="setTopPeriod('weekly')" class="py-2.5 rounded-xl text-xs font-extrabold bg-[#fbbf24] text-black shadow">Haftalik</button>
-        <button id="btnTopMonthly" onclick="setTopPeriod('monthly')" class="py-2.5 rounded-xl text-xs font-bold text-slate-400">Oylik</button>
-      </div>
+      <div><h2 class="text-2xl font-black text-white">Top reyting</h2><p class="text-xs text-slate-400">Eng ko'p sarflaganlar</p></div>
       <div id="podiumGrid" class="grid grid-cols-3 gap-2 items-end pt-2"></div>
       <div id="leaderboardRestList" class="space-y-2"></div>
     </section>
-
     <section id="tab-profil" class="hidden px-4 space-y-4">
       <div class="bg-[#121319] border border-white/[0.08] rounded-3xl p-4 space-y-3">
         <div class="text-xs text-slate-400">Joriy balans</div>
         <div id="profileBalanceDisplay" class="text-2xl font-black text-white">0 so'm</div>
-        <div class="grid grid-cols-2 gap-2.5">
-          <button onclick="openTopUpPage()" class="bg-[#2563eb] text-white text-xs font-extrabold py-3 rounded-2xl">+ Balansni to'ldirish</button>
-          <button onclick="openWithdrawModal()" class="bg-[#1c1e26] text-white text-xs font-bold py-3 rounded-2xl">Kartaga yechish</button>
-        </div>
+        <button onclick="openTopUpPage()" class="w-full bg-[#2563eb] text-white text-xs font-extrabold py-3.5 rounded-2xl">+ Balansni to'ldirish</button>
       </div>
       <div id="txHistoryList" class="space-y-2"></div>
     </section>
-
     <div class="fixed bottom-4 left-1/2 -translate-x-1/2 w-full max-w-[440px] px-4 flex items-center justify-between gap-2 z-40">
-      <button onclick="switchTab('xizmatlar')" class="glass-circle w-14 h-14 rounded-full flex items-center justify-center text-white shrink-0">
-        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
-          <rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/>
-          <rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/>
-        </svg>
-      </button>
-
+      <button onclick="switchTab('xizmatlar')" class="glass-circle w-14 h-14 rounded-full flex items-center justify-center text-white shrink-0">⊞</button>
       <div class="glass-dock flex-1 rounded-full p-1.5 grid grid-cols-3 gap-1">
-        <button onclick="switchTab('bozor')" id="dock-bozor" class="active-dock-pill rounded-full py-1.5 flex flex-col items-center justify-center text-[#fbbf24]">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9l9-6 9 6v11a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/></svg>
-          <span class="text-[10px] font-extrabold mt-0.5">Bozor</span>
-        </button>
-        <button onclick="switchTab('ijaralar')" id="dock-ijaralar" class="rounded-full py-1.5 flex flex-col items-center justify-center text-slate-300">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-          <span class="text-[10px] font-bold mt-0.5">Ijaralar</span>
-        </button>
-        <button onclick="switchTab('top')" id="dock-top" class="rounded-full py-1.5 flex flex-col items-center justify-center text-slate-300">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 21h8m-4-4v4m-4.5-9.5A4.5 4.5 0 015 7V4h14v3a4.5 4.5 0 01-2.5 4.5M12 17a5 5 0 005-5V4H7v8a5 5 0 005 5z"/></svg>
-          <span class="text-[10px] font-bold mt-0.5">Top</span>
-        </button>
+        <button onclick="switchTab('bozor')" id="dock-bozor" class="active-dock-pill rounded-full py-1.5 flex flex-col items-center justify-center text-[#fbbf24]"><span class="text-xs font-extrabold">Bozor</span></button>
+        <button onclick="switchTab('ijaralar')" id="dock-ijaralar" class="rounded-full py-1.5 flex flex-col items-center justify-center text-slate-300"><span class="text-xs font-bold">Ijaralar</span></button>
+        <button onclick="switchTab('top')" id="dock-top" class="rounded-full py-1.5 flex flex-col items-center justify-center text-slate-300"><span class="text-xs font-bold">Top</span></button>
       </div>
-
-      <button onclick="switchTab('profil')" class="glass-circle w-14 h-14 rounded-full p-0.5 shrink-0 overflow-hidden">
-        <img id="dockAvatarImg" src="https://ui-avatars.com/api/?name=U&background=1e293b&color=fff" class="w-full h-full rounded-full object-cover" />
-      </button>
+      <button onclick="switchTab('profil')" class="glass-circle w-14 h-14 rounded-full p-0.5 shrink-0 overflow-hidden"><img id="dockAvatarImg" src="https://ui-avatars.com/api/?name=U&background=1e293b&color=fff" class="w-full h-full rounded-full object-cover" /></button>
     </div>
-
-    <div id="chekPayModal" class="hidden fixed inset-0 z-[90] bg-black/85 backdrop-blur-xs flex items-end justify-center">
+    <div id="chekPayModal" class="hidden fixed inset-0 z-[90] bg-black/85 flex items-end justify-center">
       <div class="animate-sheet bg-[#121319] border-t border-white/10 w-full max-w-[440px] rounded-t-[30px] p-5 space-y-4">
-        <div class="w-10 h-1 bg-white/20 rounded-full mx-auto"></div>
-        <div>
-          <h3 class="text-lg font-black text-white">Chek orqali to'lov</h3>
-          <p class="text-xs text-slate-400">Pul o'tkazilishi bilan 1 soniyada avtomatik tushadi (yoki chek yuklang)</p>
-        </div>
-
+        <h3 class="text-lg font-black text-white">Avtomatik to'lov</h3>
         <div id="chekExactAmountText" class="text-3xl font-black text-white">20 147 so'm</div>
-
         <div class="bg-[#181922] border border-white/[0.07] rounded-2xl p-3.5 flex items-center justify-between gap-2">
-          <div>
-            <div class="text-[10px] text-slate-400">Karta raqami · <span id="chekCardHolder">SINDAROV TÖLQIN</span></div>
-            <div id="chekCardNum" class="text-base font-mono font-black text-white mt-1 tracking-wider">5614 6820 0349 5852</div>
-          </div>
-          <button onclick="copyCard()" class="bg-[#252732] text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shrink-0">Nusxalash</button>
+          <div><div class="text-[10px] text-slate-400">Karta · <span id="chekCardHolder">SINDAROV TÖLQIN</span></div><div id="chekCardNum" class="text-base font-mono font-black text-white mt-1">5614 6820 0349 5852</div></div>
+          <button onclick="copyCard()" class="bg-[#252732] text-white text-xs font-bold px-3.5 py-2.5 rounded-xl">Nusxalash</button>
         </div>
-
-        <div class="text-xs text-slate-300 space-y-1.5 leading-relaxed">
-          <div>1. Kartaga <strong class="text-white" id="chekStepAmount">aynan 20 147 so'm</strong> o'tkazing (1 soniyada avtomatik tushadi).</div>
-          <div>2. Agar kechiksa, to'lov chekining skrinshotini tanlang.</div>
-          <div>3. «Chekni yuborish»ni bosing — admin tekshirib tasdiqlaydi.</div>
-        </div>
-
+        <div class="text-xs text-emerald-300">Kartaga <strong id="chekStepAmount">aynan 20 147 so'm</strong> o'tkazing — 1 soniyada avtomatik tushadi.</div>
         <input type="file" id="receiptFileInput" accept="image/*" class="hidden" onchange="onReceiptSelected(this)" />
-        <div id="receiptPreviewName" class="hidden text-xs text-emerald-400 font-bold"></div>
-
-        <div class="grid grid-cols-2 gap-2.5 pt-1">
-          <button onclick="document.getElementById('receiptFileInput').click()" class="bg-[#22242e] text-white text-xs font-extrabold py-3.5 rounded-2xl">Rasm tanlash</button>
-          <button id="sendReceiptBtn" onclick="submitReceiptToAdmin()" class="bg-[#2563eb] text-white text-xs font-extrabold py-3.5 rounded-2xl">Chekni yuborish</button>
-          <button onclick="closeChekPayModal()" class="bg-[#1c1e26] text-slate-300 text-xs font-bold py-3.5 rounded-2xl">Keyinroq yuklayman</button>
-          <button onclick="closeChekPayModal()" class="bg-[#1c1e26] text-slate-300 text-xs font-bold py-3.5 rounded-2xl">Bekor qilish</button>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button onclick="document.getElementById('receiptFileInput').click()" class="bg-[#22242e] text-white text-xs font-extrabold py-3.5 rounded-2xl">Chek yuklash</button>
+          <button onclick="submitReceiptToAdmin()" class="bg-[#2563eb] text-white text-xs font-extrabold py-3.5 rounded-2xl">Chekni yuborish</button>
+          <button onclick="closeChekPayModal()" class="col-span-2 bg-[#1c1e26] text-slate-300 text-xs font-bold py-3 rounded-2xl">Yopish</button>
         </div>
       </div>
     </div>
-
-    <div id="rentDetailModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-xs flex items-end justify-center">
+    <div id="rentDetailModal" class="hidden fixed inset-0 z-50 bg-black/85 flex items-end justify-center">
       <div class="animate-sheet bg-[#0e0f14] border-t border-white/10 w-full max-w-[440px] rounded-t-[30px] p-4 max-h-[92vh] overflow-y-auto space-y-4">
-        <div class="w-10 h-1 bg-white/20 rounded-full mx-auto"></div>
         <div id="detailModalContent" class="space-y-4"></div>
       </div>
     </div>
-
-    <div id="withdrawModal" class="hidden fixed inset-0 z-[95] bg-black/85 flex items-end justify-center">
-      <div class="animate-sheet bg-[#12131a] border-t border-white/10 w-full max-w-[440px] rounded-t-[30px] p-5 space-y-4">
-        <div class="flex justify-between items-center">
-          <h3 class="text-base font-extrabold text-white">Kartaga yechib olish</h3>
-          <button onclick="document.getElementById('withdrawModal').classList.add('hidden')" class="w-8 h-8 rounded-full bg-white/10">✕</button>
-        </div>
-        <form onsubmit="handleWithdraw(event)" class="space-y-3">
-          <input type="text" id="wdCardInput" required placeholder="8600 •••• •••• ••••" class="w-full bg-[#08090d] border border-white/10 rounded-xl px-3.5 py-3 text-sm text-white" />
-          <input type="number" id="wdAmountInput" min="10000" required placeholder="Summa (min 10 000 so'm)" class="w-full bg-[#08090d] border border-white/10 rounded-xl px-3.5 py-3 text-sm font-bold text-white" />
-          <button type="submit" class="w-full bg-[#2563eb] text-white font-extrabold text-xs py-3.5 rounded-2xl">Tasdiqlash</button>
-        </form>
+    <div id="connectTonModal" class="hidden fixed inset-0 z-[95] bg-black/85 flex items-end justify-center">
+      <div class="animate-sheet bg-[#121319] border-t border-white/10 w-full max-w-[440px] rounded-t-[30px] p-5 space-y-4">
+        <div class="flex items-center justify-between"><h3 class="text-base font-black text-white">Fragment'ga ulanish</h3><button onclick="document.getElementById('connectTonModal').classList.add('hidden')" class="w-8 h-8 rounded-full bg-white/10">✕</button></div>
+        <p class="text-xs text-slate-300">Fragment.com saytidagi <b>Connect TON</b> havolasini kiriting:</p>
+        <input type="text" id="tonConnectInput" placeholder="tc://?v=2&id=..." class="w-full bg-[#181922] border border-white/10 rounded-2xl px-3.5 py-3 text-xs text-white font-mono outline-none" />
+        <button onclick="submitConnectTon()" class="w-full bg-[#2563eb] text-white font-extrabold text-xs py-3.5 rounded-2xl">Havolani yuborish</button>
       </div>
     </div>
-
     <div id="toastBox" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 z-[130] bg-[#181920] border border-white/15 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-2xl whitespace-nowrap"></div>
-
   </div>
-
   <script>
-    const tg = window.Telegram?.WebApp;
-    if (tg) { tg.ready(); tg.expand(); }
-
-    const tgUser = tg?.initDataUnsafe?.user || { id: 'demo_user_1', first_name: 'Foydalanuvchi', username: 'user' };
-    const userId = String(tgUser.id);
-    const firstName = tgUser.first_name || 'Foydalanuvchi';
+    const tg = window.Telegram?.WebApp; if (tg) { tg.ready(); tg.expand(); }
+    const tgUser = tg?.initDataUnsafe?.user || { id: 'demo_user_1', first_name: 'Ck', username: 'user' };
+    const userId = String(tgUser.id), firstName = tgUser.first_name || 'Ck';
     const avatarUrl = tgUser.photo_url || `https://ui-avatars.com/api/?name=${encodeURIComponent(firstName)}&background=2563eb&color=fff&bold=true`;
-
     document.getElementById('userFirstNameDisplay').textContent = firstName;
     document.getElementById('userAvatarImg').src = avatarUrl;
     document.getElementById('dockAvatarImg').src = avatarUrl;
-
-    let userBalance = 0;
-    let serviceFeeUzs = 1800;
-    let serverCardNumber = '5614 6820 0349 5852';
-    let serverCardHolder = 'SINDAROV TÖLQIN';
-    let currentCategory = 'all';
-    let currentSort = 'default';
-    let currentPage = 1;
-    let marketItems = [];
-    let activeRentals = [];
-    let selectedDetailItem = null;
-    let selectedDaysCount = 3;
-    let selectedTopUpBase = 20000;
-    let exactDepositAmount = 20147;
-    let activeDepositId = null;
-    let depositPoll = null;
-    let selectedReceiptBase64 = '';
-
-    const BACKDROP_STYLES = {
-      'Lavender': 'background: radial-gradient(circle at 50% 45%, #8b68c7 0%, #6846a3 100%);',
-      'Grape': 'background: radial-gradient(circle at 50% 45%, #7d56b8 0%, #5c3894 100%);',
-      'Black': 'background: radial-gradient(circle at 50% 45%, #272830 0%, #14151a 100%);',
-      'Shamrock Green': 'background: radial-gradient(circle at 50% 45%, #6ba349 0%, #48752c 100%);',
-      'Navy Blue': 'background: radial-gradient(circle at 50% 45%, #5b78b8 0%, #374f8a 100%);',
-      'Chestnut': 'background: radial-gradient(circle at 50% 45%, #9c5b43 0%, #6e3a27 100%);'
-    };
-
+    let userBalance = 0, serviceFeeUzs = 2000, serverCardNumber = '5614 6820 0349 5852', serverCardHolder = 'SINDAROV TÖLQIN';
+    let currentCategory = 'all', currentSort = 'default', currentPage = 1, marketItems = [], activeRentals = [];
+    let selectedDetailItem = null, selectedDaysCount = 3, selectedTopUpBase = 20000, exactDepositAmount = 20147;
+    let activeDepositId = null, depositPoll = null, selectedReceiptBase64 = '', activeConnectRentalId = null;
+    const PROMO_SLIDES = [
+      { title: 'Username', sub: 'Noyob nomni hoziroq oling', bg: 'promo-username-bg', icon: '@', subIcon: '@' },
+      { title: '123 Kolleksiya', sub: 'Plush Pepe, Durov Cap va barcha giftlar', bg: 'promo-gift-bg', icon: '🎁', subIcon: '💎' },
+      { title: '+888 Raqam', sub: 'Anonim TON raqamlarni ulang', bg: 'promo-num-bg', icon: '#', subIcon: '888' }
+    ];
+    let promoIdx = 0;
+    function cyclePromoSlide() {
+      promoIdx = (promoIdx + 1) % PROMO_SLIDES.length; const s = PROMO_SLIDES[promoIdx];
+      document.getElementById('promoBannerBox').className = `cursor-pointer ${s.bg} rounded-[26px] p-5 relative overflow-hidden border border-white/10 shadow-xl transition-all duration-300`;
+      document.getElementById('promoTitle').textContent = s.title; document.getElementById('promoSubtitle').textContent = s.sub;
+      document.getElementById('promoIconBox').textContent = s.icon; document.getElementById('promoIconSub').textContent = s.subIcon;
+    }
+    setInterval(cyclePromoSlide, 5000);
+    function getBackdropStyle(bgName) {
+      let hash = 0; for (let i = 0; i < bgName.length; i++) hash = bgName.charCodeAt(i) + ((hash << 5) - hash);
+      const hue = Math.abs(hash) % 360;
+      return `background: radial-gradient(circle at 50% 45%, hsl(${hue}, 55%, 45%) 0%, hsl(${hue}, 60%, 24%) 100%);`;
+    }
     function formatNum(n) { return Number(n).toLocaleString('ru-RU'); }
-
-    setInterval(() => {
-      if (document.getElementById('tab-bozor').classList.contains('hidden')) return;
-      const cnt = Math.floor(10 + Math.random() * 24);
-      const el = document.getElementById('liveSyncToast');
-      document.getElementById('liveSyncToastText').innerHTML = `+${cnt} ta yangi NFT<br>qo'shildi`;
-      el.classList.remove('hidden');
-      setTimeout(() => el.classList.add('hidden'), 3200);
-    }, 28000);
-
+    async function loadMetaFilters() {
+      try {
+        const res = await fetch('/api/meta'); const data = await res.json();
+        if (data.ok) {
+          const colSel = document.getElementById('collectionSelect');
+          data.collections.forEach(c => { const o = document.createElement('option'); o.value = c; o.textContent = c; colSel.appendChild(o); });
+          const bgSel = document.getElementById('backdropSelect');
+          data.backdrops.forEach(b => { const o = document.createElement('option'); o.value = b; o.textContent = b; bgSel.appendChild(o); });
+        }
+      } catch (e) {}
+    }
     async function loadBootstrap() {
       try {
         const res = await fetch(`/api/bootstrap?telegramId=${encodeURIComponent(userId)}&username=${encodeURIComponent(tgUser.username || '')}&firstName=${encodeURIComponent(firstName)}`);
         const data = await res.json();
         if (data.ok) {
-          userBalance = data.user.balance_uzs || 0;
-          serviceFeeUzs = data.serviceFeeUzs || 1800;
-          serverCardNumber = data.cardNumber || serverCardNumber;
-          serverCardHolder = data.cardHolder || serverCardHolder;
+          userBalance = data.user.balance_uzs || 0; serviceFeeUzs = data.serviceFeeUzs || 2000;
+          serverCardNumber = data.cardNumber || serverCardNumber; serverCardHolder = data.cardHolder || serverCardHolder;
           document.getElementById('headerBalanceNum').textContent = formatNum(userBalance);
           document.getElementById('topUpCardBal').textContent = formatNum(userBalance);
           document.getElementById('xizmatBal').textContent = formatNum(userBalance);
@@ -437,12 +217,10 @@
           document.getElementById('chekCardHolder').textContent = serverCardHolder;
           activeRentals = data.rentals || [];
           document.getElementById('activeRentalsBadge').textContent = activeRentals.length + ' ta';
-          renderRentalsList();
-          renderTransactions(data.transactions || []);
+          renderRentalsList(); renderTransactions(data.transactions || []);
         }
       } catch (e) {}
     }
-
     async function fetchItems(reset = false) {
       if (reset) currentPage = 1;
       const q = (document.getElementById('marketSearchInput').value || '').trim();
@@ -450,306 +228,97 @@
       const bg = document.getElementById('backdropSelect').value;
       const res = await fetch(`/api/nfts/explore?q=${encodeURIComponent(q)}&category=${encodeURIComponent(currentCategory)}&collection=${encodeURIComponent(col)}&backdrop=${encodeURIComponent(bg)}&sort=${currentSort}&page=${currentPage}`);
       const data = await res.json();
-      if (data.ok) {
-        if (reset) marketItems = data.items;
-        else marketItems.push(...data.items);
-        renderMarketGrid();
-      }
+      if (data.ok) { if (reset) marketItems = data.items; else marketItems.push(...data.items); renderMarketGrid(); }
     }
-
     function renderMarketGrid() {
       const grid = document.getElementById('marketGrid');
       grid.innerHTML = marketItems.map(item => {
-        const parts = item.name.split('#');
-        const mainTitle = parts[0].trim();
+        const parts = item.name.split('#'); const mainTitle = parts[0].trim();
         const subMeta = parts[1] ? `#${parts[1]} · ${item.backdrop_name}` : (item.category === 'username' ? 'Username' : 'Anonim raqam');
-
-        let cardBgClass = '';
-        let cardBgStyle = BACKDROP_STYLES[item.backdrop_name] || BACKDROP_STYLES['Black'];
-        if (item.category === 'number') { cardBgClass = 'grid-888-bg'; cardBgStyle = ''; }
-        if (item.category === 'username') { cardBgClass = 'stripe-user-bg'; cardBgStyle = ''; }
-
-        let visualHtml = '';
-        if (item.real_img_url) {
-          visualHtml = `<img src="${item.real_img_url}" alt="${item.name}" loading="lazy" class="w-[82%] h-[82%] object-contain drop-shadow-[0_10px_18px_rgba(0,0,0,0.45)]" />`;
-        } else if (item.category === 'username') {
-          visualHtml = `<div class="px-2 text-center"><span class="text-[#fbbf24] font-black text-base">@</span><span class="text-white font-black text-base tracking-tight">${item.name.replace('@', '')}</span></div>`;
-        } else {
-          const numParts = item.name.split(' ');
-          visualHtml = `<div class="px-1 text-center font-black text-sm tracking-tight"><span class="text-[#fbbf24]">${numParts[0] || '+888'}</span> <span class="text-white">${numParts.slice(1).join(' ')}</span></div>`;
-        }
-
-        const badgeSymbol = item.category === 'username' ? '@' : (item.category === 'number' ? '#' : '🎁');
-
-        return `
-        <div onclick="openRentDetailModal('${item.id}')" class="cursor-pointer bg-[#121318] border border-white/[0.06] rounded-[24px] p-2.5 flex flex-col justify-between active:scale-[0.98] transition-transform">
-          <div>
-            <div style="${cardBgStyle}" class="${cardBgClass} relative aspect-square rounded-[18px] overflow-hidden flex items-center justify-center mb-2.5">
-              <div class="absolute top-2 left-2 flex items-center gap-1 z-10">
-                <span class="w-6 h-6 rounded-full bg-[#22c55e] text-white flex items-center justify-center text-xs font-black shadow">✓</span>
-                <span class="w-6 h-6 rounded-full bg-[#7c3aed] text-white flex items-center justify-center text-[11px] font-black shadow">${badgeSymbol}</span>
-              </div>
-              ${visualHtml}
-              <span class="absolute bottom-2 left-2 bg-[#f59e0b] text-black text-[10px] font-extrabold px-2.5 py-0.5 rounded-full shadow">Yangi</span>
-            </div>
-            <div class="px-1">
-              <div class="text-[13px] font-extrabold text-white truncate">${mainTitle}</div>
-              <div class="text-[11px] text-slate-400 truncate mt-0.5">${subMeta}</div>
-            </div>
-          </div>
-
-          <div class="mt-2.5 flex items-center gap-1.5">
-            ${item.is_rented
-              ? `<button disabled class="flex-1 bg-rose-500/20 text-rose-300 text-xs font-extrabold py-2.5 rounded-full">Band</button>`
-              : `<button class="flex-1 bg-[#2563eb] text-white text-xs font-extrabold py-2.5 rounded-full shadow-[0_4px_14px_rgba(37,99,235,0.4)]">${formatNum(item.daily_price_uzs)} so'm</button>`}
-            <button onclick="event.stopPropagation(); openRentDetailModal('${item.id}')" class="w-9 h-9 rounded-full bg-[#1c1e26] border border-white/[0.06] flex items-center justify-center text-slate-300 shrink-0">🕒</button>
-          </div>
+        let cardBgClass = item.category === 'number' ? 'grid-888-bg' : (item.category === 'username' ? 'stripe-user-bg' : '');
+        let cardBgStyle = cardBgClass ? '' : getBackdropStyle(item.backdrop_name);
+        let visualHtml = item.real_img_url
+          ? `<img src="${item.real_img_url}" loading="lazy" class="w-[82%] h-[82%] object-contain" />`
+          : `<div class="px-2 text-center font-black text-sm text-white">${item.name}</div>`;
+        return `<div onclick="openRentDetailModal('${item.id}')" class="cursor-pointer bg-[#121318] border border-white/[0.06] rounded-[24px] p-2.5 flex flex-col justify-between">
+          <div><div style="${cardBgStyle}" class="${cardBgClass} relative aspect-square rounded-[18px] overflow-hidden flex items-center justify-center mb-2.5">${visualHtml}</div>
+          <div class="px-1"><div class="text-[13px] font-extrabold text-white truncate">${mainTitle}</div><div class="text-[11px] text-slate-400 truncate mt-0.5">${subMeta}</div></div></div>
+          <div class="mt-2.5"><button class="w-full bg-[#2563eb] text-white text-xs font-extrabold py-2.5 rounded-full">${item.is_rented ? 'Band' : formatNum(item.daily_price_uzs) + " so'm"}</button></div>
         </div>`;
       }).join('');
     }
-
-    function openTopUpPage(prefill) {
-      if (prefill) {
-        selectedTopUpBase = Math.max(5000, prefill);
-        document.getElementById('customTopUpInput').value = selectedTopUpBase;
-      }
-      switchTab('topup');
-    }
-
-    function selectTopUpAmount(amt) {
-      selectedTopUpBase = amt;
-      document.getElementById('customTopUpInput').value = amt;
-      showToast(`${formatNum(amt)} so'm tanlandi`);
-    }
-
-    function onCustomTopUpChange(val) {
-      selectedTopUpBase = Math.max(5000, parseInt(val, 10) || 20000);
-    }
-
+    function openTopUpPage(prefill) { if (prefill) { selectedTopUpBase = Math.max(5000, prefill); document.getElementById('customTopUpInput').value = selectedTopUpBase; } switchTab('topup'); }
+    function selectTopUpAmount(amt) { selectedTopUpBase = amt; document.getElementById('customTopUpInput').value = amt; }
+    function onCustomTopUpChange(val) { selectedTopUpBase = Math.max(5000, parseInt(val, 10) || 20000); }
     async function openChekPayModal() {
-      const res = await fetch('/api/deposits/create', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ telegramId: userId, network: 'UZCARD', baseAmount: selectedTopUpBase })
-      });
+      const res = await fetch('/api/deposits/create', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ telegramId: userId, network: 'UZCARD', baseAmount: selectedTopUpBase }) });
       const data = await res.json();
       if (data.ok) {
-        activeDepositId = data.depositId;
-        exactDepositAmount = data.exactAmount;
+        activeDepositId = data.depositId; exactDepositAmount = data.exactAmount;
         document.getElementById('chekExactAmountText').textContent = formatNum(exactDepositAmount) + " so'm";
         document.getElementById('chekStepAmount').textContent = `aynan ${formatNum(exactDepositAmount)} so'm`;
         document.getElementById('chekPayModal').classList.remove('hidden');
-
         if (depositPoll) clearInterval(depositPoll);
         depositPoll = setInterval(async () => {
           const st = await fetch(`/api/deposits/status/${activeDepositId}`).then(r => r.json());
-          if (st.ok && st.status === 'PAID') {
-            clearInterval(depositPoll);
-            closeChekPayModal();
-            await loadBootstrap();
-            const toast = document.getElementById('bankSmsToast');
-            document.getElementById('smsBodyText').textContent = `+${formatNum(st.exactAmount)} so'm avtomatik tasdiqlandi!`;
-            toast.classList.remove('hidden');
-            setTimeout(() => toast.classList.add('hidden'), 4000);
-          }
-        }, 2500);
+          if (st.ok && st.status === 'PAID') { clearInterval(depositPoll); closeChekPayModal(); await loadBootstrap(); showToast('Balans avtomatik to‘ldirildi!'); }
+        }, 2000);
       }
     }
-
-    function closeChekPayModal() {
-      document.getElementById('chekPayModal').classList.add('hidden');
-      if (depositPoll) clearInterval(depositPoll);
-    }
-
-    function onReceiptSelected(input) {
-      const file = input.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        selectedReceiptBase64 = reader.result;
-        const lbl = document.getElementById('receiptPreviewName');
-        lbl.textContent = `✓ Rasm tanlandi: ${file.name}`;
-        lbl.classList.remove('hidden');
-      };
-      reader.readAsDataURL(file);
-    }
-
+    function closeChekPayModal() { document.getElementById('chekPayModal').classList.add('hidden'); if (depositPoll) clearInterval(depositPoll); }
+    function onReceiptSelected(input) { const f = input.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { selectedReceiptBase64 = r.result; showToast('Chek tanlandi'); }; r.readAsDataURL(f); }
     async function submitReceiptToAdmin() {
-      if (!selectedReceiptBase64) {
-        showToast("Avval chek rasmini tanlang yoki avtomatik tushishini kuting!");
-        return;
-      }
-      const res = await fetch('/api/deposits/upload-receipt', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ depositId: activeDepositId, telegramId: userId, firstName, receiptBase64: selectedReceiptBase64 })
-      });
-      const data = await res.json();
-      if (data.ok) {
-        showToast("Chek yuborildi! Tez orada tasdiqlanadi.");
-      }
+      if (!selectedReceiptBase64) return showToast("Avval chek rasmini tanlang!");
+      await fetch('/api/deposits/upload-receipt', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ depositId: activeDepositId, telegramId: userId, firstName, receiptBase64: selectedReceiptBase64 }) });
+      showToast('Chek yuborildi!');
     }
-
-    function copyCard() {
-      navigator.clipboard?.writeText(serverCardNumber.replace(/\s+/g, ''));
-      showToast('Karta raqami nusxalandi!');
-    }
-
+    function copyCard() { navigator.clipboard?.writeText(serverCardNumber.replace(/\s+/g, '')); showToast('Karta raqami nusxalandi!'); }
     function openRentDetailModal(itemId) {
-      selectedDetailItem = marketItems.find(x => x.id === itemId);
-      if (!selectedDetailItem) return;
-      selectedDaysCount = 3;
+      selectedDetailItem = marketItems.find(x => x.id === itemId); if (!selectedDetailItem) return; selectedDaysCount = 3;
       const it = selectedDetailItem;
       const visual = it.real_img_url ? `<img src="${it.real_img_url}" class="w-44 h-44 object-contain" />` : `<div class="text-2xl font-black text-white">${it.name}</div>`;
       document.getElementById('detailModalContent').innerHTML = `
-        <div style="${BACKDROP_STYLES[it.backdrop_name] || BACKDROP_STYLES['Black']}" class="relative h-56 rounded-3xl flex items-center justify-center">
-          <button onclick="document.getElementById('rentDetailModal').classList.add('hidden')" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/50 text-white">✕</button>
-          ${visual}
+        <div style="${getBackdropStyle(it.backdrop_name)}" class="relative h-52 rounded-3xl flex items-center justify-center">
+          <button onclick="document.getElementById('rentDetailModal').classList.add('hidden')" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/50 text-white">✕</button>${visual}
         </div>
-        <div>
-          <h3 class="text-2xl font-black text-white">${it.name}</h3>
-          <p class="text-xs text-slate-400">${it.collection_name} · ${it.backdrop_name}</p>
-          <div class="mt-2 text-2xl font-black text-white">${formatNum(it.daily_price_uzs)} <span class="text-xs font-normal text-slate-400">so'm / kun</span></div>
-        </div>
-        <div>
-          <label class="text-xs font-bold text-slate-300">Necha kunga? (1–34)</label>
-          <input type="number" value="3" min="1" max="34" oninput="selectedDaysCount=Math.min(34,Math.max(1,parseInt(this.value)||1)); updateDetailCalc();" class="w-full mt-1 bg-[#161820] border border-white/10 rounded-2xl px-4 py-3 text-base font-extrabold text-white" />
-        </div>
+        <div><h3 class="text-2xl font-black text-white">${it.name}</h3><p class="text-xs text-slate-400">${it.collection_name} · ${it.backdrop_name}</p></div>
+        <div class="grid grid-cols-4 gap-2">${[1, 3, 7, 30].map(d => `<button onclick="selectedDaysCount=${d}; updateDetailCalc();" class="bg-[#161820] text-white py-2.5 rounded-xl text-xs font-extrabold">${d} kun</button>`).join('')}</div>
         <div id="detailPriceBreakdown" class="bg-[#14151c] rounded-2xl p-3.5 space-y-2 text-xs"></div>
-        <div id="detailCtaArea"></div>
-      `;
-      updateDetailCalc();
-      document.getElementById('rentDetailModal').classList.remove('hidden');
+        <div id="detailCtaArea"></div>`;
+      updateDetailCalc(); document.getElementById('rentDetailModal').classList.remove('hidden');
     }
-
     function updateDetailCalc() {
-      const it = selectedDetailItem;
-      const rentSum = it.daily_price_uzs * selectedDaysCount;
-      const total = rentSum + serviceFeeUzs;
-      const missing = Math.max(0, total - userBalance);
-      document.getElementById('detailPriceBreakdown').innerHTML = `
-        <div class="flex justify-between"><span class="text-slate-400">Ijara (${selectedDaysCount} kun)</span><span class="font-bold text-white">${formatNum(rentSum)} so'm</span></div>
-        <div class="flex justify-between"><span class="text-slate-400">Xizmat haqi</span><span class="font-bold text-white">${formatNum(serviceFeeUzs)} so'm</span></div>
-        <div class="flex justify-between text-sm font-black pt-1 border-t border-white/10"><span>Jami</span><span>${formatNum(total)} so'm</span></div>
-        ${missing > 0 ? `<div class="flex justify-between text-rose-400 font-bold"><span>Yetmaydi</span><span>${formatNum(missing)} so'm</span></div>` : ''}
-      `;
+      const it = selectedDetailItem, rentSum = it.daily_price_uzs * selectedDaysCount, total = rentSum + serviceFeeUzs, missing = Math.max(0, total - userBalance);
+      document.getElementById('detailPriceBreakdown').innerHTML = `<div class="flex justify-between"><span>Ijara (${selectedDaysCount} kun)</span><span>${formatNum(rentSum)} so'm</span></div><div class="flex justify-between"><span>Xizmat haqi</span><span>${formatNum(serviceFeeUzs)} so'm</span></div><div class="flex justify-between font-black"><span>Jami</span><span>${formatNum(total)} so'm</span></div>`;
       document.getElementById('detailCtaArea').innerHTML = missing > 0
         ? `<button onclick="document.getElementById('rentDetailModal').classList.add('hidden'); openTopUpPage(${missing});" class="w-full bg-[#2563eb] text-white font-extrabold text-sm py-3.5 rounded-2xl">Balansni ${formatNum(missing)} so'mga to'ldirish</button>`
         : `<button onclick="confirmRentNow()" class="w-full bg-[#2563eb] text-white font-extrabold text-sm py-3.5 rounded-2xl">Ijaraga olish (${formatNum(total)} so'm)</button>`;
     }
-
     async function confirmRentNow() {
-      const res = await fetch('/api/rentals/rent', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ telegramId: userId, nftId: selectedDetailItem.id, days: selectedDaysCount })
-      });
+      const res = await fetch('/api/rentals/rent', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ telegramId: userId, nftId: selectedDetailItem.id, days: selectedDaysCount }) });
       const data = await res.json();
-      if (data.ok) {
-        document.getElementById('rentDetailModal').classList.add('hidden');
-        await loadBootstrap();
-        await fetchItems(true);
-        switchTab('ijaralar');
-        showToast('Muvaffaqiyatli ijaraga olindi!');
-      } else showToast(data.error);
+      if (data.ok) { document.getElementById('rentDetailModal').classList.add('hidden'); await loadBootstrap(); await fetchItems(true); switchTab('ijaralar'); showToast('Ijaraga olindi!'); }
     }
-
-    async function loadLeaderboard() {
-      const res = await fetch('/api/leaderboard');
-      const data = await res.json();
-      if (!data.ok || !data.leaders.length) return;
-      const l = data.leaders;
-      document.getElementById('podiumGrid').innerHTML = `
-        <div class="bg-[#13141b] border border-white/10 rounded-2xl p-2.5 text-center">
-          <div class="text-xs font-extrabold text-white truncate">${l[1].first_name}</div>
-          <div class="text-sm font-black text-white mt-1">${Math.round(l[1].total_spent_uzs/1000)} ming</div>
-          <div class="text-[9px] text-slate-400">so'm · ${l[1].rental_count} ta xarid</div>
-        </div>
-        <div class="bg-gradient-to-b from-[#2b2210] to-[#141318] border border-amber-400/50 rounded-2xl p-3 text-center">
-          <div class="text-amber-400 text-sm">👑</div>
-          <div class="text-xs font-extrabold text-white truncate">${l[0].first_name}</div>
-          <div class="text-base font-black text-amber-300 mt-1">${Math.round(l[0].total_spent_uzs/1000)} ming</div>
-          <div class="text-[9px] text-slate-400">so'm · ${l[0].rental_count} ta xarid</div>
-        </div>
-        <div class="bg-[#1b1411] border border-amber-700/40 rounded-2xl p-2.5 text-center">
-          <div class="text-xs font-extrabold text-white truncate">${l[2].first_name}</div>
-          <div class="text-sm font-black text-white mt-1">${Math.round(l[2].total_spent_uzs/1000)} ming</div>
-          <div class="text-[9px] text-slate-400">so'm · ${l[2].rental_count} ta xarid</div>
-        </div>`;
-      document.getElementById('leaderboardRestList').innerHTML = l.slice(3).map((u, idx) => `
-        <div class="bg-[#121319] border border-white/[0.06] rounded-2xl p-3 flex items-center justify-between">
-          <div class="flex items-center gap-3"><span class="text-xs font-extrabold text-slate-400">${idx+4}</span><span class="text-xs font-extrabold text-white">${u.first_name}</span></div>
-          <div class="text-right"><div class="text-xs font-black text-white">${formatNum(u.total_spent_uzs)} so'm</div><div class="text-[10px] text-slate-400">${u.rental_count} ta xarid</div></div>
-        </div>`).join('');
+    function openConnectTonModal(rentalId) { activeConnectRentalId = rentalId; document.getElementById('connectTonModal').classList.remove('hidden'); }
+    async function submitConnectTon() {
+      const url = document.getElementById('tonConnectInput').value.trim(); if (!url) return;
+      await fetch('/api/rentals/connect-ton', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ rentalId: activeConnectRentalId, tonConnectUrl: url }) });
+      document.getElementById('connectTonModal').classList.add('hidden'); await loadBootstrap(); showToast('Fragment Connect TON ulandi!');
     }
-
-    function setTopPeriod(p) {
-      document.getElementById('btnTopWeekly').className = p === 'weekly' ? 'py-2.5 rounded-xl text-xs font-extrabold bg-[#fbbf24] text-black shadow' : 'py-2.5 rounded-xl text-xs font-bold text-slate-400';
-      document.getElementById('btnTopMonthly').className = p === 'monthly' ? 'py-2.5 rounded-xl text-xs font-extrabold bg-[#fbbf24] text-black shadow' : 'py-2.5 rounded-xl text-xs font-bold text-slate-400';
-      loadLeaderboard();
-    }
-
     function renderRentalsList() {
-      const box = document.getElementById('activeRentalsList');
-      box.innerHTML = activeRentals.length
-        ? activeRentals.map(r => `<div class="bg-[#121319] rounded-2xl p-3.5 flex justify-between items-center"><div><div class="text-sm font-extrabold text-white">${r.nft_name}</div><div class="text-xs text-slate-400">${r.days} kun</div></div><span class="text-xs font-bold text-emerald-400">Faol</span></div>`).join('')
-        : `<div class="bg-[#121319] rounded-3xl p-8 text-center text-xs text-slate-400">Hozircha faol ijaralar yo'q.</div>`;
+      document.getElementById('activeRentalsList').innerHTML = activeRentals.length
+        ? activeRentals.map(r => `<div class="bg-[#121319] rounded-2xl p-3.5 space-y-2"><div class="font-extrabold text-white">${r.nft_name} (${r.days} kun)</div><button onclick="openConnectTonModal('${r.id}')" class="w-full bg-[#2563eb]/20 text-blue-300 text-xs font-extrabold py-2.5 rounded-xl">🔗 Fragment Connect TON ulash</button></div>`).join('')
+        : '<div class="bg-[#121319] rounded-3xl p-8 text-center text-xs text-slate-400">Hozircha faol ijaralar yo‘q.</div>';
     }
-
     function renderTransactions(txs) {
-      document.getElementById('txHistoryList').innerHTML = txs.length
-        ? txs.map(t => `<div class="bg-[#121319] rounded-2xl p-3 flex justify-between text-xs"><div><div class="font-bold text-white">${t.title}</div><div class="text-[10px] text-slate-400">${t.subtitle || ''}</div></div><div class="font-extrabold ${t.type === 'credit' ? 'text-emerald-400' : 'text-rose-400'}">${t.type === 'credit' ? '+' : '-'}${formatNum(t.amount)} so'm</div></div>`).join('')
-        : `<div class="bg-[#121319] rounded-2xl p-5 text-center text-xs text-slate-500">Hali harakat yo'q</div>`;
+      document.getElementById('txHistoryList').innerHTML = txs.map(t => `<div class="bg-[#121319] rounded-2xl p-3 flex justify-between text-xs"><span>${t.title}</span><span class="font-bold">${formatNum(t.amount)} so'm</span></div>`).join('');
     }
-
-    function openWithdrawModal() { document.getElementById('withdrawModal').classList.remove('hidden'); }
-    async function handleWithdraw(e) {
-      e.preventDefault();
-      const res = await fetch('/api/withdrawals/create', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ telegramId: userId, cardNumber: document.getElementById('wdCardInput').value, amount: document.getElementById('wdAmountInput').value })
-      });
-      const data = await res.json();
-      if (data.ok) { document.getElementById('withdrawModal').classList.add('hidden'); loadBootstrap(); showToast("So'rov qabul qilindi!"); }
-      else showToast(data.error);
-    }
-
-    function setCategory(cat) {
-      currentCategory = cat;
-      document.querySelectorAll('.cat-btn').forEach(b => {
-        if (!b.dataset.cat) return;
-        const active = b.dataset.cat === cat;
-        b.querySelector('.cat-box').className = active ? 'cat-box w-full aspect-square rounded-2xl bg-[#22242c] border border-white/15 flex items-center justify-center text-white' : 'cat-box w-full aspect-square rounded-2xl bg-[#13141a] border border-white/[0.05] flex items-center justify-center text-slate-400';
-        b.querySelector('.cat-label').className = active ? 'cat-label text-[10px] font-bold text-white' : 'cat-label text-[10px] font-semibold text-slate-400';
-      });
-      fetchItems(true);
-    }
-
+    function setCategory(cat) { currentCategory = cat; fetchItems(true); }
     function togglePriceSort() { currentSort = currentSort === 'price_asc' ? 'price_desc' : 'price_asc'; fetchItems(true); }
-    let sTimer = null;
-    function onSearchInput() { clearTimeout(sTimer); sTimer = setTimeout(() => fetchItems(true), 300); }
-
-    function switchTab(tab) {
-      ['bozor', 'topup', 'xizmatlar', 'ijaralar', 'top', 'profil'].forEach(t => {
-        document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
-      });
-      ['bozor', 'ijaralar', 'top'].forEach(d => {
-        const el = document.getElementById('dock-' + d);
-        if (el) el.className = d === tab ? 'active-dock-pill rounded-full py-1.5 flex flex-col items-center justify-center text-[#fbbf24]' : 'rounded-full py-1.5 flex flex-col items-center justify-center text-slate-300';
-      });
-      if (tab === 'top') loadLeaderboard();
-      if (tab === 'ijaralar' || tab === 'profil' || tab === 'topup') loadBootstrap();
-    }
-
-    function showToast(msg) {
-      const el = document.getElementById('toastBox');
-      el.textContent = msg;
-      el.classList.remove('hidden');
-      clearTimeout(window._t);
-      window._t = setTimeout(() => el.classList.add('hidden'), 2400);
-    }
-
-    loadBootstrap();
-    fetchItems(true);
+    let sTimer = null; function onSearchInput() { clearTimeout(sTimer); sTimer = setTimeout(() => fetchItems(true), 300); }
+    function switchTab(tab) { ['bozor', 'topup', 'xizmatlar', 'ijaralar', 'top', 'profil'].forEach(t => document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab)); }
+    function showToast(msg) { const el = document.getElementById('toastBox'); el.textContent = msg; el.classList.remove('hidden'); setTimeout(() => el.classList.add('hidden'), 2400); }
+    loadMetaFilters(); loadBootstrap(); fetchItems(true);
   </script>
 </body>
 </html>
