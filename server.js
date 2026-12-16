@@ -58,12 +58,13 @@ function getUser(id, name = '', username = '', ref = '') {
             name: 'Foydalanuvchi ' + refId,
             username: '',
             balance: 0,
-            totalSpent: 0,
-            rentCount: 0,
-            refCount: 0,
-            refEarned: 0,
-            referredBy: ''
-          };
+  db = {
+    users: {},
+    topups: [],
+    rentals: [],
+    rateUzs: 46000,
+    serviceFeeUzs: 1800
+  };
         }
         db.users[refId].refCount = (db.users[refId].refCount || 0) + 1;
       }
