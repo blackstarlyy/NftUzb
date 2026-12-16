@@ -5,16 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>FRENT Market — Telegram Mini App</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-    body {
+    html, body {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: #090e1a;
       color: #f8fafc;
-      padding-bottom: 84px;
+      padding-bottom: 88px;
     }
     .header {
-      padding: 16px;
+      padding: 14px 16px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -30,7 +34,7 @@
       background: #131f38;
       border: 1px solid #1e3a5f;
       border-radius: 14px;
-      padding: 8px 12px;
+      padding: 7px 11px;
       display: flex;
       align-items: center;
       gap: 10px;
@@ -42,11 +46,11 @@
       background: #0ea5e9; color: #fff; font-size: 18px; font-weight: 700; cursor: pointer;
     }
     .banner {
-      margin: 14px 16px 10px;
+      margin: 12px 16px 10px;
       background: linear-gradient(135deg, #0f2942, #111c33);
       border: 1px solid #1d4ed8;
       border-radius: 14px;
-      padding: 12px 14px;
+      padding: 11px 14px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -81,10 +85,26 @@
     }
     .tab.active { background: #0ea5e9; border-color: #0ea5e9; color: #fff; }
     .grid {
-      padding: 0 16px;
+      padding: 0 14px;
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
+      width: 100%;
+    }
+    .card {
+      min-width: 0;
+      background: #131c31;
+      border: 1px solid #1e293b;
+      border-radius: 16px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .thumb {
+      width: 100%; height: 116px; border-radius: 12px;
+      background: #0b1120; display: flex; align-items: center; justify-content: center;
+      overflow: hidden; margin-bottom: 8px; position: relative;
     }
     .card {
       background: #131c31;
@@ -98,7 +118,7 @@
     .thumb {
       width: 100%; height: 118px; border-radius: 12px;
       background: #0b1120; display: flex; align-items: center; justify-content: center;
-      overflow: hidden; margin-bottom: 10px; font-size: 28px; position: relative;
+      overflow: hidden; margin-bottom: 10px; position: relative;
     }
     .thumb img { width: 100%; height: 100%; object-fit: cover; }
     .ton-card {
@@ -108,14 +128,20 @@
       padding: 8px; text-align: center; color: #fff;
     }
     .ton-card .ton-badge {
-      font-size: 10px; font-weight: 800; letter-spacing: 0.8px;
+      font-size: 10px; font-weight: 800; letter-spacing: 0.7px;
       background: rgba(255,255,255,0.16); padding: 2px 8px; border-radius: 999px; margin-bottom: 6px;
     }
     .ton-card .ton-label {
-      font-size: 13px; font-weight: 800; word-break: break-all; line-height: 1.2;
+      font-size: 13px; font-weight: 800; word-break: break-all; line-height: 1.25;
+    }
+    .title { font-size: 14px; font-weight: 700; margin-bottom: 4px; word-break: break-word; }
+    .price { font-size: 12px; color: #38bdf8; font-weight: 600; margin-bottom: 10px; }
+    .rent-btn {
+      width: 100%; background: #0284c7; color: #fff; border: none;
+      border-radius: 10px; padding: 9px; font-size: 12px; font-weight: 700; cursor: pointer;
     }
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(3, 7, 18, 0.82);
+      position: fixed; inset: 0; background: rgba(3, 7, 18, 0.84);
       backdrop-filter: blur(6px); display: none; align-items: flex-end; justify-content: center;
       z-index: 60;
     }
@@ -126,21 +152,25 @@
       padding: 20px 18px 28px; animation: slideUp 0.22s ease-out;
     }
     @keyframes slideUp { from { transform: translateY(40px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
-    @keyframes floatGif {
-      0%, 100% { transform: scale(1) translateY(0px); }
-      50% { transform: scale(1.06) translateY(-6px); }
-    }
     .gif-stage {
       width: 100%; height: 220px; border-radius: 18px;
       background: radial-gradient(circle at center, #17355e 0%, #090e1a 100%);
       border: 1px solid #1e3a5f; display: flex; align-items: center; justify-content: center;
-      overflow: hidden; margin-bottom: 14px; position: relative;
+      overflow: hidden; margin-bottom: 12px; position: relative;
     }
-    .gif-stage img {
-      width: 185px; height: 185px; object-fit: contain; border-radius: 16px;
-      animation: floatGif 2.4s ease-in-out infinite;
-      filter: drop-shadow(0 12px 24px rgba(14, 165, 233, 0.35));
+    .gif-stage img, #lottieContainer {
+      width: 195px; height: 195px; object-fit: contain; border-radius: 16px;
     }
+    .meta-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
+      margin-bottom: 12px;
+    }
+    .meta-box {
+      background: #0b1120; border: 1px solid #1e293b; border-radius: 12px;
+      padding: 8px 10px;
+    }
+    .meta-box span { display: block; font-size: 10px; color: #94a3b8; }
+    .meta-box strong { font-size: 12px; color: #f1f5f9; }
     .gif-pill {
       position: absolute; top: 10px; right: 10px;
       background: rgba(14, 165, 233, 0.2); border: 1px solid #38bdf8;
@@ -161,13 +191,27 @@
     }
     .panel h3 { font-size: 16px; margin-bottom: 8px; }
     .panel p { font-size: 13px; color: #94a3b8; line-height: 1.5; margin-bottom: 12px; }
+    .presets {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px;
+    }
+    .preset-btn {
+      background: #0b1120; border: 1px solid #1e3a5f; color: #e2e8f0;
+      border-radius: 12px; padding: 10px 6px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .preset-btn.active, .preset-btn:active {
+      background: #0ea5e9; border-color: #38bdf8; color: #fff;
+    }
+    .card-box {
+      background: linear-gradient(135deg, #0f2942, #16243d);
+      border: 1px solid #1d4ed8; border-radius: 14px; padding: 14px; margin-bottom: 12px;
+    }
     .input {
       width: 100%; background: #0b1120; border: 1px solid #1e293b; color: #fff;
-      border-radius: 12px; padding: 12px; font-size: 14px; margin-bottom: 10px;
+      border-radius: 12px; padding: 12px; font-size: 14px; margin-bottom: 10px; outline: none;
     }
     .primary-btn {
       width: 100%; background: #0ea5e9; color: #fff; border: none;
-      border-radius: 12px; padding: 12px; font-size: 14px; font-weight: 700; cursor: pointer;
+      border-radius: 12px; padding: 13px; font-size: 14px; font-weight: 700; cursor: pointer;
     }
     .nav {
       position: fixed; bottom: 0; left: 0; right: 0;
@@ -184,7 +228,7 @@
       position: fixed; top: 76px; left: 16px; right: 16px;
       background: #1e293b; border: 1px solid #38bdf8; color: #fff;
       padding: 12px 14px; border-radius: 12px; font-size: 13px;
-      display: none; z-index: 50; text-align: center;
+      display: none; z-index: 70; text-align: center;
     }
   </style>
 </head>
@@ -198,8 +242,9 @@
         <button onclick="closeNftModal()" style="background:#1e293b;border:none;color:#94a3b8;width:30px;height:30px;border-radius:999px;font-size:16px;cursor:pointer;">✕</button>
       </div>
       <div class="gif-stage" id="modalStage"></div>
+      <div class="meta-grid" id="modalMetaGrid"></div>
       <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#94a3b8;">
-        <span>Ijara muddati:</span>
+        <span>Ijara muddati (+2 000 so'm xizmat):</span>
         <b id="modalPriceInfo" style="color:#38bdf8;">0 so'm</b>
       </div>
       <div class="days-row" id="daysRow">
@@ -230,10 +275,10 @@
   <div id="pageMarket">
     <div class="banner">
       <span>FRENT Market • 1–30 kunlik ijara</span>
-      <span class="pill" id="nftCount">0 ta NFT</span>
+      <span class="pill" id="nftCount">Yuklanmoqda...</span>
     </div>
     <div class="controls">
-      <input id="searchInput" class="search" placeholder="Gift, @username yoki +888 qidiri" oninput="renderItems()" />
+      <input id="searchInput" class="search" placeholder="Gift, @username yoki +888 qidirish..." oninput="renderItems()" />
       <button class="sort-btn" onclick="toggleSort()">Narx ↑↓</button>
     </div>
     <div class="tabs">
@@ -243,16 +288,36 @@
       <button class="tab" onclick="setCat('numbers', this)">+888 Raqam</button>
     </div>
     <div class="grid" id="itemsGrid">
-      <div class="empty">Yuklanmoqda...</div>
+      <div class="empty">NFTlar yuklanmoqda...</div>
     </div>
   </div>
 
   <div id="pageBalance" class="section">
     <div class="panel">
       <h3>Balansni to'ldirish</h3>
-      <p>Summani kiriting (minimal 1 000 so'm) va to'lov so'rovini yuboring.</p>
-      <input id="topupAmount" type="number" class="input" placeholder="Masalan: 50000" />
-      <button class="primary-btn" onclick="requestTopup()">To'ldirish so'rovi yuborish</button>
+      <p>Tezkor summani tanlang yoki 10 000 so'mdan yuqori istalgan summani kiriting:</p>
+      <div class="presets">
+        <button class="preset-btn" onclick="pickAmount(10000, this)">10 000 so'm</button>
+        <button class="preset-btn" onclick="pickAmount(25000, this)">25 000 so'm</button>
+        <button class="preset-btn" onclick="pickAmount(50000, this)">50 000 so'm</button>
+        <button class="preset-btn" onclick="pickAmount(100000, this)">100 000 so'm</button>
+        <button class="preset-btn" onclick="pickAmount(250000, this)">250 000 so'm</button>
+        <button class="preset-btn" onclick="pickAmount(500000, this)">500 000 so'm</button>
+      </div>
+      <input id="topupAmount" type="number" min="10000" class="input" placeholder="Istalgan summa (min: 10 000 so'm)" />
+      <div class="card-box">
+        <div style="font-size:11px;color:#93c5fd;margin-bottom:4px;">TO'LOV UCHUN KARTA (UZCARD / HUMO)</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong id="cardNumberDisplay" style="font-size:16px;letter-spacing:0.6px;">9860 0101 2345 6789</strong>
+          <button onclick="copyCard()" style="background:#0ea5e9;border:none;color:#fff;padding:6px 10px;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer;">Nusxalash</button>
+        </div>
+        <div id="cardHolderDisplay" style="font-size:12px;color:#cbd5e1;margin-top:4px;">FRENT MARKET</div>
+      </div>
+      <button class="primary-btn" onclick="requestTopup()">To'lov qildim • So'rov yuborish</button>
+    </div>
+    <div class="panel">
+      <h3>Oxirgi to'ldirish so'rovlari</h3>
+      <div id="topupHistory" style="font-size:13px;color:#94a3b8;">Hozircha so'rovlar yo'q</div>
     </div>
   </div>
 
@@ -260,6 +325,16 @@
     <div class="panel">
       <h3>Do'stlarni taklif qiling</h3>
       <p>Har bir taklif qilgan do'stingizning ijara xarajatidan 5% keshbek oling.</p>
+      <div style="display:flex;gap:10px;margin-bottom:12px;">
+        <div style="flex:1;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:10px;text-align:center;">
+          <div style="font-size:11px;color:#94a3b8;">Do'stlar</div>
+          <strong id="refCountVal" style="font-size:16px;color:#38bdf8;">0</strong>
+        </div>
+        <div style="flex:1;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:10px;text-align:center;">
+          <div style="font-size:11px;color:#94a3b8;">Keshbek</div>
+          <strong id="refEarnedVal" style="font-size:16px;color:#34d399;">0 so'm</strong>
+        </div>
+      </div>
       <input id="refLink" class="input" readonly />
       <button class="primary-btn" onclick="copyRef()">Havolani nusxalash</button>
     </div>
@@ -295,9 +370,21 @@
     let sortAsc = true;
     let selectedModalItem = null;
     let selectedModalDays = 1;
+    let activeLottie = null;
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      setTimeout(() => { el.style.display = 'none'; }, 2800);
+    }
+
+    function fmtUzs(n) {
+      return Number(n || 0).toLocaleString('uz-UZ') + " so'm";
+    }
 
     function buildTonCardHtml(item) {
-      const badge = item.category === 'numbers' ? '💎 +888 ANONYMOUS' : '💎 FRAGMENT NFT';
+      const badge = item.category === 'numbers' ? 'TON • +888 NUMBER' : 'TON • FRAGMENT NFT';
       return `<div class="ton-card"><span class="ton-badge">${badge}</span><span class="ton-label">${item.name}</span></div>`;
     }
 
@@ -306,20 +393,55 @@
       if (!item) return;
       selectedModalItem = item;
       selectedModalDays = 1;
+      if (activeLottie) { try { activeLottie.destroy(); } catch (e) {} activeLottie = null; }
+
       document.getElementById('modalTitle').textContent = item.name;
       const stage = document.getElementById('modalStage');
       const mediaUrl = item.animImg || item.img;
-      if (mediaUrl) {
-        stage.innerHTML = `<span class="gif-pill">✨ LIVE PREVIEW</span><img src="${mediaUrl}" onerror="this.onerror=null;this.parentElement.innerHTML=buildTonCardHtml(selectedModalItem);" alt="" />`;
+
+      if (item.lottieUrl && window.lottie) {
+        stage.innerHTML = '<span class="gif-pill">LIVE NFT</span><div id="lottieContainer"></div>';
+        try {
+          activeLottie = window.lottie.loadAnimation({
+            container: document.getElementById('lottieContainer'),
+            renderer: 'svg',
+            loop: true,
+            autoplay: true,
+            path: item.lottieUrl
+          });
+          activeLottie.addEventListener('data_failed', () => {
+            stage.innerHTML = mediaUrl
+              ? `<span class="gif-pill">NFT</span><img src="${mediaUrl}" alt="" />`
+              : buildTonCardHtml(item);
+          });
+        } catch (e) {
+          stage.innerHTML = mediaUrl ? `<img src="${mediaUrl}" alt="" />` : buildTonCardHtml(item);
+        }
+      } else if (mediaUrl) {
+        stage.innerHTML = `<span class="gif-pill">NFT</span><img src="${mediaUrl}" onerror="this.onerror=null;this.parentElement.innerHTML=buildTonCardHtml(selectedModalItem);" alt="" />`;
       } else {
         stage.innerHTML = buildTonCardHtml(item);
       }
+
+      const tonDaily = Number(item.tonPerDay || 0).toFixed(3);
+      const catLabel = item.category === 'gifts' ? 'Telegram Star Gift' : (item.category === 'usernames' ? 'TON @Username' : '+888 Anonim Raqam');
+      const attrEntries = item.attrs ? Object.entries(item.attrs).slice(0, 2) : [];
+      let metaHtml = `
+        <div class="meta-box"><span>Haqiqiy TON qiymati</span><strong>${tonDaily} TON / kun</strong></div>
+        <div class="meta-box"><span>Toifa / Muddat</span><strong>${catLabel} (${item.minDays || 1}–${item.maxDays || 30}k)</strong></div>
+      `;
+      attrEntries.forEach(([k, v]) => {
+        metaHtml += `<div class="meta-box"><span>${k}</span><strong>${v}</strong></div>`;
+      });
+      document.getElementById('modalMetaGrid').innerHTML = metaHtml;
+
       document.querySelectorAll('.day-chip').forEach((c, i) => c.classList.toggle('active', i === 0));
       updateModalPrice();
       document.getElementById('nftModal').classList.add('open');
     }
 
     function closeNftModal() {
+      if (activeLottie) { try { activeLottie.destroy(); } catch (e) {} activeLottie = null; }
       document.getElementById('nftModal').classList.remove('open');
     }
 
@@ -340,10 +462,6 @@
       if (!selectedModalItem) return;
       await rentItem(selectedModalItem.id, selectedModalDays);
       closeNftModal();
-    }
-
-    function fmtUzs(n) {
-      return Number(n || 0).toLocaleString('uz-UZ') + " so'm";
     }
 
     function switchNav(tab) {
@@ -367,6 +485,12 @@
       renderItems();
     }
 
+    function pickAmount(val, btn) {
+      document.getElementById('topupAmount').value = val;
+      document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+    }
+
     function renderItems() {
       const q = document.getElementById('searchInput').value.trim().toLowerCase();
       let list = allItems.filter(item => {
@@ -382,7 +506,7 @@
         grid.innerHTML = '<div class="empty">Hozircha NFT topilmadi</div>';
         return;
       }
-      grid.innerHTML = list.map(item => `
+      grid.innerHTML = list.slice(0, 200).map(item => `
         <div class="card" onclick="openNftModal('${item.id}')" style="cursor:pointer;">
           <div>
             <div class="thumb">${item.img ? `<img src="${item.img}" loading="lazy" onerror="this.onerror=null;this.parentElement.innerHTML=buildTonCardHtml({name:'${item.name.replace(/'/g, '')}',category:'${item.category}'});" alt="" />` : buildTonCardHtml(item)}</div>
@@ -394,24 +518,41 @@
       `).join('');
     }
 
-    async function loadData() {
+    async function loadUser() {
       try {
         const uRes = await fetch('/api/user/' + encodeURIComponent(userId) + '?name=' + encodeURIComponent(userName));
         const uData = await uRes.json();
         if (uData.ok && uData.user) {
           document.getElementById('userBalance').textContent = fmtUzs(uData.user.balance);
+          document.getElementById('refCountVal').textContent = uData.user.refCount || 0;
+          document.getElementById('refEarnedVal').textContent = fmtUzs(uData.user.refEarned || 0);
+          if (uData.cardNumber) document.getElementById('cardNumberDisplay').textContent = uData.cardNumber;
+          if (uData.cardHolder) document.getElementById('cardHolderDisplay').textContent = uData.cardHolder;
+          if (Array.isArray(uData.topups) && uData.topups.length > 0) {
+            document.getElementById('topupHistory').innerHTML = uData.topups.map(t =>
+              `<div style="padding:8px 0;border-bottom:1px solid #1e293b;display:flex;justify-content:space-between;">
+                <span>${fmtUzs(t.amountUzs)}</span>
+                <span style="color:#fbbf24;">${t.status === 'approved' ? 'Tasdiqlangan' : 'Kutilmoqda'}</span>
+              </div>`
+            ).join('');
+          }
         }
       } catch (e) {}
+    }
 
+    async function loadCatalog() {
       try {
         const cRes = await fetch('/api/catalog');
         const cData = await cRes.json();
-        if (cData.ok && Array.isArray(cData.items)) {
+        if (cData.ok && Array.isArray(cData.items) && cData.items.length > 0) {
           allItems = cData.items;
           renderItems();
+        } else {
+          document.getElementById('nftCount').textContent = 'Yuklanmoqda...';
+          setTimeout(loadCatalog, 3000);
         }
       } catch (e) {
-        renderItems();
+        setTimeout(loadCatalog, 3000);
       }
     }
 
@@ -433,6 +574,7 @@
 
     async function requestTopup() {
       const amountUzs = Number(document.getElementById('topupAmount').value || 0);
+      if (amountUzs < 10000) return showToast("Minimal summa 10 000 so'm");
       try {
         const res = await fetch('/api/topup/request', {
           method: 'POST',
@@ -442,10 +584,22 @@
         const data = await res.json();
         if (!data.ok) return showToast(data.error || 'Xatolik');
         document.getElementById('topupAmount').value = '';
-        showToast('So\'rov yaratildi: ' + data.orderId);
+        showToast('So\'rov yuborildi: ' + data.orderId);
+        loadUser();
       } catch (e) {
         showToast('Tarmoq xatosi');
       }
+    }
+
+    function copyCard() {
+      const txt = document.getElementById('cardNumberDisplay').textContent.replace(/\s+/g, '');
+      const ta = document.createElement('textarea');
+      ta.value = txt;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      showToast('Karta raqami nusxalandi!');
     }
 
     function copyRef() {
@@ -455,7 +609,8 @@
       showToast('Referal havola nusxalandi!');
     }
 
-    loadData();
+    loadUser();
+    loadCatalog();
   </script>
 </body>
 </html>

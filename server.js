@@ -10,6 +10,9 @@ const PORT = process.env.PORT || 3000;
 const BOT_TOKEN = (process.env.BOT_TOKEN || process.env.TELEGRAM_BOT_TOKEN || '').trim();
 const MARKETAPP_TOKEN = (process.env.MARKETAPP_TOKEN || '').trim();
 const APP_URL = (process.env.APP_URL || process.env.RENDER_EXTERNAL_URL || 'https://nftuzb.onrender.com').trim();
+const ADMIN_CHAT_ID = (process.env.ADMIN_CHAT_ID || '').trim();
+const CARD_NUMBER = (process.env.CARD_NUMBER || '9860 0101 2345 6789').trim();
+const CARD_HOLDER = (process.env.CARD_HOLDER || 'FRENT MARKET').trim();
 const DB_FILE = path.join(__dirname, 'db.json');
 
 let db = {
@@ -209,6 +212,23 @@ function normalizeMarketappItem(raw, category, idx) {
   const minDays = Math.max(1, minSec > 1000 ? Math.round(minSec / 86400) : minSec);
   const maxDays = Math.max(minDays, maxSec > 1000 ? Math.round(maxSec / 86400) : maxSec);
 
+  const attrs = Array.isArray(raw.attributes || nft.attributes) ? (raw.attributes || nft.attributes) : [];
+  const attrMap = {};
+  attrs.forEach(a => {
+    if (a && a.trait_type && a.value) attrMap[String(a.trait_type)] = String(a.value);
+  });
+
+  const clean = String(name || '').trim();
+  let lottieUrl = '';
+  if (category === 'gifts' && clean.includes('#')) {
+    const parts = clean.split('#');
+    const slug = parts[0].toLowerCase().replace(/[^a-z0-9]/g, '');
+    const num = (parts[1] || '').replace(/[^0-9]/g, '');
+    if (slug && num) {
+      lottieUrl = 'https://nft.fragment.com/gift/' + slug + '-' + num + '.lottie.json';
+    }
+  }
+
   const img = raw.image_url || raw.preview_url || nft.image || meta.image || buildNftImageUrl(name, category);
   const animImg = buildNftAnimUrl(name, category) || img;
   return {
@@ -220,6 +240,8 @@ function normalizeMarketappItem(raw, category, idx) {
     uzsPerDay: Math.round(tonPerDay * db.rateUzs),
     minDays,
     maxDays,
+    attrs: attrMap,
+    lottieUrl,
     img,
     animImg
   };
@@ -228,7 +250,7 @@ function normalizeMarketappItem(raw, category, idx) {
 async function requestMarketappUrl(targetUrl) {
   const cleanToken = MARKETAPP_TOKEN.replace(/^Bearer\s+/i, '').trim();
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 8000);
+  const timer = setTimeout(() => controller.abort(), 9000);
   try {
     return await fetch(targetUrl, {
       signal: controller.signal,
@@ -248,7 +270,7 @@ async function fetchAllPagesForCategory(endpoint, category) {
   let cursor = '';
   let pageCount = 0;
 
-  while (pageCount < 40) {
+  while (pageCount < 45) {
     try {
       const url = new URL('https://api.marketapp.org' + endpoint);
       url.searchParams.set('limit', '100');
@@ -313,22 +335,22 @@ async function refreshMarketappCatalog() {
   }
 }
 
-app.get('/api/catalog', async (req, res) => {
+app.get('/api/catalog', (req, res) => {
   if (cachedCatalog.length === 0 && !isFetching) {
-    await refreshMarketappCatalog();
+    refreshMarketappCatalog();
   }
   const cat = (req.query.category || 'all').toLowerCase();
   const q = (req.query.q || '').trim().toLowerCase();
   let list = cachedCatalog.slice();
   if (cat !== 'all') list = list.filter(x => x.category === cat);
   if (q) list = list.filter(x => x.name.toLowerCase().includes(q));
-  res.json({ ok: true, items: list, total: list.length });
+  res.json({ ok: true, isFetching, items: list, total: list.length });
 });
 
 app.get('/api/debug-stats', (req, res) => {
   res.json({
     ok: true,
-    version: 'v12-auth',
+    version: 'v13-full',
     totalCached: cachedCatalog.length,
     isFetching,
     hasMarketappToken: Boolean(MARKETAPP_TOKEN),
@@ -340,21 +362,50 @@ app.get('/api/debug-stats', (req, res) => {
 
 app.get('/api/user/:id', (req, res) => {
   const u = getUser(req.params.id, req.query.name || '', req.query.username || '', req.query.ref || '');
-  res.json({ ok: true, user: u, rateUzs: db.rateUzs, serviceFeeUzs: db.serviceFeeUzs });
+  res.json({
+    ok: true,
+    user: u,
+    rateUzs: db.rateUzs,
+    serviceFeeUzs: db.serviceFeeUzs,
+    cardNumber: CARD_NUMBER,
+    cardHolder: CARD_HOLDER,
+    topups: db.topups.filter(t => t.userId === u.id).slice(-10).reverse(),
+    rentals: db.rentals.filter(r => r.userId === u.id).slice(0, 20)
+  });
 });
 
 app.post('/api/topup/request', async (req, res) => {
   try {
-    const { userId, amountUzs } = req.body || {};
+    const { userId, amountUzs, method } = req.body || {};
     const amount = Number(amountUzs || 0);
-    if (!userId || amount < 1000) {
-      return res.status(400).json({ ok: false, error: "Minimal summa 1 000 so'm" });
+    if (!userId || amount < 10000) {
+      return res.status(400).json({ ok: false, error: "Minimal summa 10 000 so'm" });
     }
     const u = getUser(userId);
     const orderId = 'TOP_' + Date.now();
-    db.topups.push({ id: orderId, userId: u.id, amountUzs: amount, status: 'pending', createdAt: Date.now() });
+    const record = {
+      id: orderId,
+      userId: u.id,
+      userName: u.name,
+      amountUzs: amount,
+      method: method || 'Karta (UZCARD / HUMO)',
+      status: 'pending',
+      createdAt: Date.now()
+    };
+    db.topups.push(record);
     saveDb();
-    res.json({ ok: true, orderId, amountUzs: amount });
+
+    if (ADMIN_CHAT_ID) {
+      await sendTg(
+        ADMIN_CHAT_ID,
+        '💳 <b>Yangi balans to\'ldirish so\'rovi</b>\n\n' +
+        '👤 Foydalanuvchi: ' + u.name + ' (<code>' + u.id + '</code>)\n' +
+        '💰 Summa: <b>' + amount.toLocaleString('uz-UZ') + ' so\'m</b>\n' +
+        '🆔 Buyurtma: <code>' + orderId + '</code>'
+      );
+    }
+
+    res.json({ ok: true, orderId, amountUzs: amount, cardNumber: CARD_NUMBER, cardHolder: CARD_HOLDER });
   } catch (err) {
     res.status(500).json({ ok: false, error: err.message });
   }
@@ -371,7 +422,7 @@ app.post('/api/rent', (req, res) => {
     const rentCost = item.uzsPerDay * d;
     const totalCost = rentCost + db.serviceFeeUzs;
     if (u.balance < totalCost) {
-      return res.status(400).json({ ok: false, error: 'Balans yetarli emas' });
+      return res.status(400).json({ ok: false, error: 'Balans yetarli emas (' + totalCost.toLocaleString('uz-UZ') + " so'm kerak)" });
     }
 
     u.balance -= totalCost;
@@ -403,9 +454,9 @@ app.post('/api/rent', (req, res) => {
 });
 
 app.listen(PORT, () => {
-  console.log('FRENT Market v12 running on port', PORT);
+  console.log('FRENT Market v13 running on port', PORT);
   setupBotWebhook();
   setTimeout(() => {
     refreshMarketappCatalog();
-  }, 2000);
+  }, 1500);
 });
