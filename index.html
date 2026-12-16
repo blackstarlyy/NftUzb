@@ -797,7 +797,9 @@
     if (tg) { tg.ready(); tg.expand(); }
 
     const tgUser = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || {};
-    const startParam = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || new URLSearchParams(location.search).get('startapp') || '';
+    const urlParams = new URLSearchParams(location.search);
+    const startParam = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || urlParams.get('startapp') || '';
+    const initialTab = urlParams.get('tab') || '';
     const userId = String(tgUser.id || 'guest_user');
     const userName = [tgUser.first_name, tgUser.last_name].filter(Boolean).join(' ') || 'Foydalanuvchi';
     const userUsername = tgUser.username ? ('@' + tgUser.username) : '';
@@ -1392,6 +1394,9 @@
 
     loadUser();
     loadCatalog();
+    if (initialTab) {
+      openPage(initialTab);
+    }
   </script>
 </body>
 </html>

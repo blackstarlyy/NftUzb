@@ -11,6 +11,7 @@ const PORT = process.env.PORT || 3000;
 const BOT_TOKEN = (process.env.BOT_TOKEN || process.env.TELEGRAM_BOT_TOKEN || '').trim();
 const MARKETAPP_TOKEN = (process.env.MARKETAPP_TOKEN || '').trim();
 const APP_URL = (process.env.APP_URL || process.env.RENDER_EXTERNAL_URL || 'https://nftuzb.onrender.com').trim();
+const WELCOME_GIF_URL = (process.env.WELCOME_GIF_URL || 'https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExaG5wYnB6b2l4a3B6d3F2b2R2eGZ6Y3F4Y3F4Y3F4Y3F4Y3F4/3o7TKSjRrfIPjeiVyM/giphy.gif').trim();
 const DB_FILE = path.join(__dirname, 'db.json');
 
 let db = {
@@ -125,11 +126,53 @@ async function sendTg(chatId, text, replyMarkup = null) {
   }
 }
 
+async function sendTgAnimation(chatId, animationUrl, caption, replyMarkup = null) {
+  if (!BOT_TOKEN || !chatId || !animationUrl) return null;
+  try {
+    const payload = {
+      chat_id: chatId,
+      animation: animationUrl,
+      caption,
+      parse_mode: 'HTML'
+    };
+    if (replyMarkup) payload.reply_markup = replyMarkup;
+    const resp = await fetch('https://api.telegram.org/bot' + BOT_TOKEN + '/sendAnimation', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    return await resp.json();
+  } catch (err) {
+    return null;
+  }
+}
+
 async function setupBotWebhook() {
   if (!BOT_TOKEN || !APP_URL) return { ok: false };
   try {
-    const cleanUrl = APP_URL.replace(/\/+$/, '') + '/bot/webhook';
+    const base = APP_URL.replace(/\/+$/, '');
+    const cleanUrl = base + '/bot/webhook';
     const resp = await fetch('https://api.telegram.org/bot' + BOT_TOKEN + '/setWebhook?url=' + encodeURIComponent(cleanUrl));
+    await fetch('https://api.telegram.org/bot' + BOT_TOKEN + '/setChatMenuButton', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        menu_button: {
+          type: 'web_app',
+          text: 'Bozor',
+          web_app: { url: base }
+        }
+      })
+    }).catch(() => {});
+    await fetch('https://api.telegram.org/bot' + BOT_TOKEN + '/setMyCommands', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        commands: [
+          { command: 'start', description: '💎 FRENT Marketni ochish' }
+        ]
+      })
+    }).catch(() => {});
     return await resp.json();
   } catch (err) {
     return { ok: false, error: err.message };
@@ -150,16 +193,38 @@ app.post('/bot/webhook', async (req, res) => {
         const fullName = [from.first_name, from.last_name].filter(Boolean).join(' ') || 'Foydalanuvchi';
         getUser(from.id || chatId, fullName, from.username || '', startParam);
 
-        const webAppUrl = APP_URL ? APP_URL.replace(/\/+$/, '') + (startParam ? ('?startapp=' + encodeURIComponent(startParam)) : '') : '';
+        const baseApp = APP_URL ? APP_URL.replace(/\/+$/, '') : '';
+        const qSuffix = startParam ? ('?startapp=' + encodeURIComponent(startParam)) : '';
+        const webAppUrl = baseApp ? (baseApp + qSuffix) : '';
+        const starsUrl = baseApp ? (baseApp + '?tab=services' + (startParam ? '&startapp=' + encodeURIComponent(startParam) : '')) : '';
+        const refUrl = baseApp ? (baseApp + '?tab=friends' + (startParam ? '&startapp=' + encodeURIComponent(startParam) : '')) : '';
+
         const markup = webAppUrl
-          ? { inline_keyboard: [[{ text: '💎 Bozorni ochish', web_app: { url: webAppUrl } }]] }
+          ? {
+              inline_keyboard: [
+                [{ text: '💎 FRENT Marketni Ochish', web_app: { url: webAppUrl } }],
+                [
+                  { text: '⭐ Stars & Premium', web_app: { url: starsUrl } },
+                  { text: "👥 Do'stlar (10%)", web_app: { url: refUrl } }
+                ]
+              ]
+            }
           : null;
 
-        await sendTg(
-          chatId,
-          '👋 <b>Salom, ' + fullName + '!</b>\n\n<b>FRENT Market</b> — Telegram NFT ijara bozori: chiroyli @username, anonim +888 raqam va giftlar kunlik ijarada.\n\n• Narx so\'mda, sotib olish shart emas\n• Muddat tugagach NFT avtomatik qaytadi\n• Balans: Uzcard / Humo orqali tez to\'ldirish',
-          markup
-        );
+        const welcomeText =
+          '👋 <b>Salom, ' + fullName + '!</b>\n\n' +
+          '💎 <b>FRENT Market</b> — O\'zbekistondagi #1 Telegram NFT ijara bozori!\n\n' +
+          '🎁 <b>Gift Arenda</b> (1–30 kunlik ijara)\n' +
+          '🔹 <b>@Username va +888 raqamlar</b> bir bosishda\n' +
+          '⭐ <b>Telegram Stars & Premium</b> arzon narxlarda\n' +
+          '💳 <b>To\'lov:</b> Uzcard / Humo orqali so\'mda\n' +
+          '🤝 <b>Referal:</b> Har bir do\'stingizdan <b>10% keshbek</b>\n\n' +
+          '👇 <i>Bozorni ochish uchun pastdagi tugmani bosing:</i>';
+
+        const animRes = await sendTgAnimation(chatId, WELCOME_GIF_URL, welcomeText, markup);
+        if (!animRes || !animRes.ok) {
+          await sendTg(chatId, welcomeText, markup);
+        }
       }
     }
     res.json({ ok: true });
