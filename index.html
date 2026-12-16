@@ -831,6 +831,51 @@
     }, 4500);
 
     function openPage(page) {
+      document.getElementById('pageMarket').style.display = page === 'market' ? 'block' : 'none';
+      ['pageRentals', 'pageTop', 'pageServices', 'pageBalance', 'pageFriends'].forEach(id => {
+        document.getElementById(id).classList.remove('active');
+      });
+      if (page === 'rentals') document.getElementById('pageRentals').classList.add('active');
+      if (page === 'top') { document.getElementById('pageTop').classList.add('active'); loadLeaderboard(1); }
+      if (page === 'services') document.getElementById('pageServices').classList.add('active');
+      if (page === 'balance') document.getElementById('pageBalance').classList.add('active');
+      if (page === 'friends') document.getElementById('pageFriends').classList.add('active');
+
+      document.getElementById('dockMarket').classList.toggle('active', page === 'market');
+      document.getElementById('dockRentals').classList.toggle('active', page === 'rentals');
+      document.getElementById('dockTop').classList.toggle('active', page === 'top');
+      document.getElementById('dockServices').classList.toggle('active', page === 'services' || page === 'balance');
+      document.getElementById('dockFriends').classList.toggle('active', page === 'friends');
+    }
+
+    function selectCategory(cat) {
+      activeCat = cat;
+      openPage('market');
+      document.querySelectorAll('.cat-tile').forEach(b => b.classList.remove('active'));
+      const tile = document.getElementById('tile_' + cat);
+      if (tile) tile.classList.add('active');
+      renderItems(true);
+    }
+
+    function toggleSort() {
+      sortAsc = !sortAsc;
+      renderItems(true);
+      showToast(sortAsc ? "Narx: arzondan qimmatga" : "Narx: qimmatdan arzonga");
+    }
+
+    function populateFilters() {
+      const cols = [...new Set(allItems.map(i => i.collection).filter(Boolean))].sort();
+      const bgs = [...new Set(allItems.map(i => i.backdrop).filter(Boolean))].sort();
+      const colSel = document.getElementById('colFilter');
+      const bgSel = document.getElementById('bgFilter');
+      const curCol = colSel.value;
+      const curBg = bgSel.value;
+      colSel.innerHTML = '<option value="">Kolleksiya (Barchasi)</option>' + cols.map(c => `<option value="${c}">${c}</option>`).join('');
+      bgSel.innerHTML = '<option value="">Fon (Barchasi)</option>' + bgs.map(b => `<option value="${b}">${b}</option>`).join('');
+      colSel.value = curCol;
+      bgSel.value = curBg;
+    }
+
     function renderItems(reset = true) {
       const q = document.getElementById('searchInput').value.trim().toLowerCase();
       const col = document.getElementById('colFilter').value;
