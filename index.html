@@ -1819,7 +1819,11 @@
       const data = await res.json();
       if (!data.ok) return showToast(data.error);
       document.getElementById('topupAmount').value = '';
-      showToast(t().topupSentToast(data.orderId));
+      const exactSum = data.exactAmountUzs || data.amountUzs;
+      const msg = currentLang === 'ru'
+        ? `✅ Заявка создана! Переведите ТОЧНО ${fmtNum(exactSum)} сум для авто-зачисления!`
+        : `✅ So'rov yaratildi! Avto-tasdiqlash uchun kartaga ANIQ ${fmtNum(exactSum)} so'm o'tkazing!`;
+      showToast(msg);
     }
 
     function switchTopPeriod(p) {

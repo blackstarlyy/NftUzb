@@ -4,28 +4,29 @@ const { NewMessage } = require('telegram/events');
 
 /**
  * @CardXabarBot mesaj metninden gelen havale tutarini ayristirir.
- * Ornek format:
- * 🟢 Perevod na kartu
- * ➕ 3 000.00 UZS
- * 💳 ***5852
+ * Tum Uzcard / Humo gelen bildirim formatlarini destekler.
  */
 function parseCardXabarMessage(text, expectedCardLast4 = '5852') {
   if (!text) return null;
 
-  // Sadece gelen transferleri yakala (Harcamalari / Platezh mesajlarini yoksay)
+  // Harcamalari / Platezh / Spisanie mesajlarini yoksay
+  const isOutgoing = /Platezh|Spisanie|Списание|Chiqim|Oplata|Оплата/i.test(text) || text.includes('🔴') || text.includes('➖');
   const isIncoming =
-    /Perevod na kartu|Popolnenie|Пополнение|Kirim/i.test(text) ||
-    (text.includes('🟢') && text.includes('➕'));
+    /Perevod na kartu|Popolnenie|Пополнение|Kirim|Zachislenie|Зачисление/i.test(text) ||
+    text.includes('🟢') ||
+    text.includes('➕') ||
+    /(?:^|\n)\s*\+\s*[\d\s.,]+\s*(?:UZS|so'm|som|сум)/im.test(text);
 
+  if (isOutgoing && !isIncoming) return null;
   if (!isIncoming) return null;
 
-  // Kart son 4 hanesi kontrolu (tanimliysa)
-  if (expectedCardLast4 && !text.includes(`***${expectedCardLast4}`)) {
+  // Kart son 4 hanesi kontrolu (***5852, *5852 veya 5852)
+  if (expectedCardLast4 && !text.includes(expectedCardLast4)) {
     return null;
   }
 
-  // "➕ 3 000.00 UZS" veya "+ 50 137.00 UZS" satirindan tutari cek
-  const amountMatch = text.match(/[➕+]\s*([\d\s.,]+)\s*UZS/i);
+  // "➕ 3 000.00 UZS", "+ 50 137.00 UZS" veya "+ 10 000 so'm" satirindan tutari cek
+  const amountMatch = text.match(/[➕+]\s*([\d\s.,]+)\s*(?:UZS|so'm|som|сум)/i);
   if (!amountMatch) return null;
 
   // Bosluklari temizle ("3 000.00" -> 3000)

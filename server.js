@@ -6,7 +6,6 @@ const { TonClient, WalletContractV4, internal, toNano, fromNano, Address } = req
 const { mnemonicToPrivateKey } = require('@ton/crypto');
 const { startCardXabarListener } = require('./cardxabar_listener');
 
-
 const app = express();
 app.use(express.json());
 app.use(express.static(__dirname));
@@ -347,9 +346,10 @@ app.post('/bot/webhook', async (req, res) => {
           top.approvedAt = Date.now();
           top.approvedBy = 'admin_manual';
           const u = getUser(top.userId);
-          u.balance += top.amountUzs;
+          const creditAmount = Number(top.exactAmountUzs || top.amountUzs);
+          u.balance += creditAmount;
           await saveDb();
-          await sendTg(u.id, '✅ <b>Balansingiz to\'ldirildi!</b>\nSumma: <b>+' + top.amountUzs.toLocaleString('uz-UZ') + " so'm</b>\nYangi balans: <b>" + u.balance.toLocaleString('uz-UZ') + " so'm</b>");
+          await sendTg(u.id, '✅ <b>Balansingiz to\'ldirildi!</b>\nSumma: <b>+' + creditAmount.toLocaleString('uz-UZ') + " so'm</b>\nYangi balans: <b>" + u.balance.toLocaleString('uz-UZ') + " so'm</b>");
         }
         await fetch('https://api.telegram.org/bot' + BOT_TOKEN + '/answerCallbackQuery', {
           method: 'POST',
@@ -765,31 +765,56 @@ app.get('/api/user/:id', async (req, res) => {
   });
 });
 
+// Benzersiz kusuratli tutar uretici (ornek: 10000 -> 10001..10099)
+function allocateUniqueTopupAmount(baseAmount) {
+  const twoHoursAgo = Date.now() - 2 * 60 * 60 * 1000;
+  const activeAmounts = new Set(
+    db.topups
+      .filter(t => t.status === 'pending' && (t.createdAt || 0) >= twoHoursAgo)
+      .map(t => Number(t.exactAmountUzs || t.amountUzs))
+  );
+  if (!activeAmounts.has(baseAmount)) return baseAmount;
+  for (let offset = 1; offset <= 99; offset++) {
+    const candidate = baseAmount + offset;
+    if (!activeAmounts.has(candidate)) return candidate;
+  }
+  return baseAmount + Math.floor(1 + Math.random() * 99);
+}
+
 app.post('/api/topup/request', async (req, res) => {
   try {
     const { userId, amountUzs } = req.body || {};
-    const amount = Number(amountUzs || 0);
-    if (!userId || amount < 10000) {
+    const baseAmount = Math.round(Number(amountUzs || 0));
+    if (!userId || baseAmount < 10000) {
       return res.status(400).json({ ok: false, error: "Minimal summa 10 000 so'm" });
     }
     const u = getUser(userId);
+    const exactAmount = allocateUniqueTopupAmount(baseAmount);
     const orderId = 'TOP_' + Date.now();
-    db.topups.unshift({ id: orderId, userId: u.id, amountUzs: amount, status: 'pending', createdAt: Date.now() });
+    db.topups.unshift({
+      id: orderId,
+      userId: u.id,
+      amountUzs: exactAmount,
+      exactAmountUzs: exactAmount,
+      baseAmountUzs: baseAmount,
+      status: 'pending',
+      createdAt: Date.now()
+    });
     await saveDb();
     const topupMarkup = {
       inline_keyboard: [
-        [{ text: '✅ Tasdiqlash (+' + amount.toLocaleString('uz-UZ') + " so'm)", callback_data: 'topup_ok_' + orderId }]
+        [{ text: '✅ Tasdiqlash (+' + exactAmount.toLocaleString('uz-UZ') + " so'm)", callback_data: 'topup_ok_' + orderId }]
       ]
     };
     await notifyAdmin(
       '💳 <b>Yangi Balans To\'ldirish So\'rovi</b>\n' +
       'ID: <code>' + orderId + '</code>\n' +
       'Foydalanuvchi: <b>' + u.name + '</b> (' + (u.username ? '@' + u.username : u.id) + ')\n' +
-      'Summa: <b>' + amount.toLocaleString('uz-UZ') + " so'm</b>\n" +
+      'To\'lanadigan aniq summa: <b>' + exactAmount.toLocaleString('uz-UZ') + " so'm</b>\n" +
       '🤖 <i>CardXabar avtomatik tasdiqlash kutilmoqda...</i>',
       topupMarkup
     );
-    res.json({ ok: true, orderId, amountUzs: amount });
+    res.json({ ok: true, orderId, amountUzs: exactAmount, exactAmountUzs: exactAmount });
   } catch (err) {
     res.status(500).json({ ok: false, error: err.message });
   }
@@ -958,10 +983,9 @@ app.post('/api/rentals/link', async (req, res) => {
 });
 
 async function handleCardXabarAutoDeposit(amount, meta) {
-  // En eski 'pending' ve tutari eslesen topup talebini bul (2 saat icinde acilmis)
   const twoHoursAgo = Date.now() - 2 * 60 * 60 * 1000;
   const candidates = db.topups
-    .filter(t => t.status === 'pending' && Number(t.amountUzs) === Number(amount) && (t.createdAt || 0) >= twoHoursAgo)
+    .filter(t => t.status === 'pending' && Number(t.exactAmountUzs || t.amountUzs) === Number(amount) && (t.createdAt || 0) >= twoHoursAgo)
     .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
 
   const matched = candidates[0];
@@ -1005,7 +1029,7 @@ async function startServer() {
   await initTreasuryWallet();
 
   app.listen(PORT, () => {
-    console.log('FRENT Market Pro v2.6 (CardXabar Auto) running on port', PORT);
+    console.log('FRENT Market Pro v2.7 (CardXabar Auto) running on port', PORT);
     fetchBotUsername();
     setupBotWebhook();
     startCardXabarListener(handleCardXabarAutoDeposit).catch((err) => {
