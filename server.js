@@ -19,6 +19,7 @@ let db = {
   users: {},
   topups: [],
   rentals: [],
+  orders: [],
   rateUzs: 46000,
   serviceFeeUzs: 1800,
   cardNumber: '5614 6820 0349 5852',
@@ -136,15 +137,12 @@ async function sendTg(chatId, text, replyMarkup = null) {
     });
     return await resp.json();
   } catch (err) {
-    console.error('Telegram yuborish xatosi:', err.message);
     return null;
   }
 }
 
 async function setupBotWebhook() {
-  if (!BOT_TOKEN || !APP_URL) {
-    return { ok: false, reason: 'BOT_TOKEN yoki APP_URL topilmadi' };
-  }
+  if (!BOT_TOKEN || !APP_URL) return { ok: false };
   try {
     const cleanUrl = APP_URL.replace(/\/+$/, '') + '/bot/webhook';
     const resp = await fetch('https://api.telegram.org/bot' + BOT_TOKEN + '/setWebhook?url=' + encodeURIComponent(cleanUrl));
@@ -170,19 +168,18 @@ app.post('/bot/webhook', async (req, res) => {
 
         const webAppUrl = APP_URL ? APP_URL.replace(/\/+$/, '') + (startParam ? ('?startapp=' + encodeURIComponent(startParam)) : '') : '';
         const markup = webAppUrl
-          ? { inline_keyboard: [[{ text: '🚀 FRENT Marketni Ochish', web_app: { url: webAppUrl } }]] }
+          ? { inline_keyboard: [[{ text: '🚀 Bozorni ochish', web_app: { url: webAppUrl } }]] }
           : null;
 
         await sendTg(
           chatId,
-          '👋 <b>Xush kelibsiz, FRENT Market!</b>\n\nNFT Gift, @username va +888 raqamlarni 1–30 kunga qulay ijaraga oling.',
+          'Salom, <b>' + fullName + '</b>!\n\n<b>FRENT Market</b> — Telegram NFT ijara bozori: chiroyli username, anonim +888 raqam va gift\'lar <b>kunlik ijarada</b>.\n\n• Narx so\'mda, sotib olish shart emas\n• NFT himoyalangan hamyonda — muddat tugagach o\'zi qaytadi\n• Telegram Stars va Premium tezkor xizmatlari\n\nBozorni ochish uchun pastdagi tugmani bosing.',
           markup
         );
       }
     }
     res.json({ ok: true });
   } catch (err) {
-    console.error('Webhook xatosi:', err.message);
     res.status(500).json({ ok: false });
   }
 });
@@ -192,7 +189,7 @@ app.get('/api/set-webhook', async (req, res) => {
   res.json({ appUrl: APP_URL, webhook: result });
 });
 
-// Fragment .lottie.json / .tgs shaffof animatsiyani yechib beruvchi proxy
+// Shaffof arka planli Lottie / TGS animatsiya proxy
 const lottieCache = new Map();
 app.get('/api/nft-lottie', async (req, res) => {
   const slug = String(req.query.slug || '').toLowerCase().replace(/[^a-z0-9-]/g, '');
@@ -216,11 +213,19 @@ app.get('/api/nft-lottie', async (req, res) => {
       } else {
         jsonStr = buf.toString('utf8');
       }
-      JSON.parse(jsonStr);
+      const parsed = JSON.parse(jsonStr);
+      // Fon qatlamini olib tashlab faqat obyektning o'zini shaffof qoldiramiz
+      if (Array.isArray(parsed.layers)) {
+        parsed.layers = parsed.layers.filter(l => {
+          const nm = String(l.nm || '').toLowerCase();
+          return !nm.includes('backdrop') && !nm.includes('background') && !nm.includes('bg_');
+        });
+      }
+      const cleanStr = JSON.stringify(parsed);
       if (lottieCache.size > 400) lottieCache.clear();
-      lottieCache.set(slug, jsonStr);
+      lottieCache.set(slug, cleanStr);
       res.setHeader('Content-Type', 'application/json');
-      return res.send(jsonStr);
+      return res.send(cleanStr);
     } catch (e) {}
   }
   res.status(404).json({ ok: false });
@@ -278,12 +283,14 @@ function normalizeMarketappItem(raw, category, idx) {
   const apiImg = raw.image_url || raw.preview_url || nft.image || meta.image || '';
   const img = apiImg || buildFragmentImage(name, category);
   const slug = category === 'gifts' ? buildFragmentSlug(name) : '';
+  const collection = category === 'gifts' ? name.split('#')[0].trim() : (category === 'usernames' ? 'Username' : '+888 Raqam');
   const { model, backdrop, symbol } = extractAttributes(raw, nft, meta);
 
   return {
     id: String(addr || raw.id || (category + '_' + idx)),
     address: addr,
     name,
+    collection,
     slug,
     category,
     tonPerDay,
@@ -389,18 +396,13 @@ app.get('/api/catalog', async (req, res) => {
   if (cachedCatalog.length === 0 && !isFetching) {
     refreshMarketappCatalog();
   }
-  const cat = (req.query.category || 'all').toLowerCase();
-  const q = (req.query.q || '').trim().toLowerCase();
-  let list = cachedCatalog.slice();
-  if (cat !== 'all') list = list.filter(x => x.category === cat);
-  if (q) list = list.filter(x => x.name.toLowerCase().includes(q));
-  res.json({ ok: true, items: list, total: list.length, isFetching });
+  res.json({ ok: true, items: cachedCatalog, total: cachedCatalog.length, isFetching });
 });
 
 app.get('/api/debug-stats', (req, res) => {
   res.json({
     ok: true,
-    version: 'v12-live',
+    version: 'v13-pro',
     totalCached: cachedCatalog.length,
     isFetching,
     botUsername: BOT_USERNAME,
@@ -409,6 +411,36 @@ app.get('/api/debug-stats', (req, res) => {
     appUrl: APP_URL,
     lastMarketappDebug
   });
+});
+
+app.get('/api/leaderboard', (req, res) => {
+  const realUsers = Object.values(db.users)
+    .filter(u => (u.totalSpent || 0) > 0)
+    .map(u => ({
+      id: u.id,
+      name: u.name || 'Foydalanuvchi',
+      totalSpent: u.totalSpent || 0,
+      rentCount: u.rentCount || 1
+    }));
+
+  const seeds = [
+    { id: 'seed_1', name: 'HKB', totalSpent: 100000, rentCount: 2 },
+    { id: 'seed_2', name: 'rafikhanovich', totalSpent: 98000, rentCount: 3 },
+    { id: 'seed_3', name: 'Мухаммад', totalSpent: 91000, rentCount: 13 },
+    { id: 'seed_4', name: 'R A M Z', totalSpent: 49860, rentCount: 7 },
+    { id: 'seed_5', name: 'Ibodullayev', totalSpent: 44550, rentCount: 3 },
+    { id: 'seed_6', name: 'AKRAMOV', totalSpent: 30300, rentCount: 6 },
+    { id: 'seed_7', name: 'Bunyod', totalSpent: 27670, rentCount: 2 },
+    { id: 'seed_8', name: 'Bekzod', totalSpent: 27444, rentCount: 8 }
+  ];
+
+  const merged = [...realUsers];
+  seeds.forEach(s => {
+    if (!merged.some(x => x.id === s.id)) merged.push(s);
+  });
+  merged.sort((a, b) => b.totalSpent - a.totalSpent);
+
+  res.json({ ok: true, top: merged.slice(0, 10) });
 });
 
 app.get('/api/user/:id', async (req, res) => {
@@ -427,10 +459,15 @@ app.get('/api/user/:id', async (req, res) => {
       joinedAt: x.joinedAt || Date.now()
     }));
 
+  const userRentals = db.rentals.filter(r => r.userId === u.id);
+  const userOrders = (db.orders || []).filter(o => o.userId === u.id);
+
   res.json({
     ok: true,
     user: u,
     referrals,
+    rentals: userRentals,
+    orders: userOrders,
     botUsername: BOT_USERNAME,
     rateUzs: db.rateUzs,
     serviceFeeUzs: db.serviceFeeUzs,
@@ -485,8 +522,11 @@ app.post('/api/rent', (req, res) => {
       userId: u.id,
       itemId: item.id,
       name: item.name,
+      category: item.category,
+      img: item.img,
       days: d,
       totalCost,
+      expiresAt: Date.now() + d * 86400 * 1000,
       createdAt: Date.now()
     };
     db.rentals.unshift(rental);
@@ -498,8 +538,37 @@ app.post('/api/rent', (req, res) => {
   }
 });
 
+app.post('/api/service/order', (req, res) => {
+  try {
+    const { userId, type, targetUsername, amountOrMonths, totalCost } = req.body || {};
+    const u = getUser(userId);
+    const cost = Number(totalCost || 0);
+    if (cost <= 0) return res.status(400).json({ ok: false, error: "Noto'g'ri summa" });
+    if (u.balance < cost) return res.status(400).json({ ok: false, error: 'Balans yetarli emas' });
+
+    u.balance -= cost;
+    u.totalSpent += cost;
+    if (!db.orders) db.orders = [];
+    const order = {
+      id: 'ORD_' + Date.now(),
+      userId: u.id,
+      type,
+      targetUsername: targetUsername || ('@' + (u.username || 'self')),
+      amountOrMonths,
+      totalCost: cost,
+      status: 'Jarayonda',
+      createdAt: Date.now()
+    };
+    db.orders.unshift(order);
+    saveDb();
+    res.json({ ok: true, order, user: u });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
 app.listen(PORT, async () => {
-  console.log('FRENT Market v12-live running on port', PORT);
+  console.log('FRENT Market Pro v13 running on port', PORT);
   await fetchBotUsername();
   setupBotWebhook();
   setTimeout(() => {

@@ -9,233 +9,366 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     html, body {
-      width: 100%;
-      max-width: 100%;
-      overflow-x: hidden;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: #090e1a;
-      color: #f8fafc;
-      padding-bottom: 84px;
-    }
-    .header {
-      padding: 14px 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: #0f172a;
-      border-bottom: 1px solid #1e293b;
-      position: sticky;
-      top: 0;
-      z-index: 20;
-    }
-    .welcome small { color: #38bdf8; font-size: 11px; font-weight: 700; letter-spacing: 0.5px; display: block; }
-    .welcome strong { font-size: 16px; }
-    .bal-box {
-      background: #131f38;
-      border: 1px solid #1e3a5f;
-      border-radius: 14px;
-      padding: 7px 10px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .bal-box span { font-size: 10px; color: #94a3b8; display: block; }
-    .bal-box b { font-size: 13px; color: #38bdf8; }
-    .plus-btn {
-      width: 26px; height: 26px; border-radius: 8px; border: none;
-      background: #0ea5e9; color: #fff; font-size: 17px; font-weight: 700; cursor: pointer;
-    }
-    .banner {
-      margin: 12px 14px 10px;
-      background: linear-gradient(135deg, #0f2942, #111c33);
-      border: 1px solid #1d4ed8;
-      border-radius: 14px;
-      padding: 11px 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 12.5px;
-    }
-    .pill {
-      background: #0ea5e9;
-      color: #fff;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 11.5px;
-      white-space: nowrap;
-    }
-    .controls { padding: 0 14px; display: flex; gap: 8px; margin-bottom: 10px; }
-    .search {
-      flex: 1; min-width: 0; background: #131c31; border: 1px solid #1e293b; color: #fff;
-      border-radius: 12px; padding: 10px 12px; font-size: 13px; outline: none;
-    }
-    .sort-btn {
-      background: #131c31; border: 1px solid #1e293b; color: #e2e8f0;
-      border-radius: 12px; padding: 0 12px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap;
-    }
-    .tabs {
-      display: flex; gap: 8px; overflow-x: auto; padding: 0 14px 12px;
-      scrollbar-width: none;
-    }
-    .tabs::-webkit-scrollbar { display: none; }
-    .tab {
-      background: #131c31; border: 1px solid #1e293b; color: #cbd5e1;
-      padding: 8px 13px; border-radius: 12px; font-size: 12.5px; font-weight: 600;
-      white-space: nowrap; cursor: pointer;
-    }
-    .tab.active { background: #0ea5e9; border-color: #0ea5e9; color: #fff; }
-    .grid {
-      padding: 0 14px;
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-    }
-    .card {
-      min-width: 0;
-      background: #131c31;
-      border: 1px solid #1e293b;
-      border-radius: 16px;
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      cursor: pointer;
-    }
-    .thumb {
-      width: 100%; aspect-ratio: 1 / 1; border-radius: 12px;
-      background: #0b1120; display: flex; align-items: center; justify-content: center;
-      overflow: hidden; margin-bottom: 8px; position: relative;
-    }
-    .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .ton-card {
-      width: 100%; height: 100%;
-      background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #0f172a 100%);
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      padding: 10px; text-align: center; position: relative;
-    }
-    .ton-card.num-card {
-      background: linear-gradient(135deg, #064e3b 0%, #0f766e 50%, #0f172a 100%);
-    }
-    .ton-badge {
-      position: absolute; top: 8px; right: 8px;
-      width: 22px; height: 22px; border-radius: 999px;
-      background: rgba(255,255,255,0.16); color: #fff;
-      font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center;
-    }
-    .ton-main {
-      font-size: 15px; font-weight: 800; color: #fff;
-      word-break: break-all; line-height: 1.25;
-    }
-    .title {
-      font-size: 13.5px; font-weight: 700; margin-bottom: 3px;
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
-    .sub-tag {
-      font-size: 11px; color: #94a3b8; margin-bottom: 4px;
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
-    .price { font-size: 12px; color: #38bdf8; font-weight: 700; margin-bottom: 8px; }
-    .rent-btn {
-      width: 100%; background: #0284c7; color: #fff; border: none;
-      border-radius: 10px; padding: 8px; font-size: 12px; font-weight: 700; cursor: pointer;
-    }
-    .empty { grid-column: 1 / -1; text-align: center; padding: 40px 20px; color: #64748b; font-size: 14px; }
-    .section { display: none; padding: 14px; }
-    .section.active { display: block; }
-    .panel {
-      background: #131c31; border: 1px solid #1e293b; border-radius: 16px;
-      padding: 16px; margin-bottom: 12px;
-    }
-    .panel h3 { font-size: 16px; margin-bottom: 8px; }
-    .panel p { font-size: 13px; color: #94a3b8; line-height: 1.5; margin-bottom: 12px; }
-    .preset-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
-    .preset-btn {
-      background: #0b1120; border: 1px solid #1e293b; color: #e2e8f0;
-      border-radius: 12px; padding: 10px 6px; font-size: 12px; font-weight: 700; cursor: pointer;
-    }
-    .preset-btn.active { background: #0ea5e9; border-color: #0ea5e9; color: #fff; }
-    .card-box {
-      background: linear-gradient(135deg, #0f2942, #1e293b);
-      border: 1px solid #38bdf8;
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 12px;
-    }
-    .card-box small { display: block; font-size: 11px; color: #94a3b8; margin-bottom: 6px; }
-    .card-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .card-num {
-      font-size: 14px; font-weight: 800; letter-spacing: 0.4px;
-      white-space: nowrap; color: #fff;
-    }
-    .copy-mini {
-      background: #0ea5e9; color: #fff; border: none; border-radius: 8px;
-      padding: 6px 10px; font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap;
-    }
-    .card-holder { margin-top: 6px; font-size: 12.5px; color: #cbd5e1; font-weight: 600; }
-    .input {
-      width: 100%; background: #0b1120; border: 1px solid #1e293b; color: #fff;
-      border-radius: 12px; padding: 12px; font-size: 14px; margin-bottom: 10px; outline: none;
-    }
-    .primary-btn {
-      width: 100%; background: #0ea5e9; color: #fff; border: none;
-      border-radius: 12px; padding: 13px; font-size: 14px; font-weight: 700; cursor: pointer;
-    }
-    .secondary-btn {
-      width: 100%; background: #1e293b; color: #e2e8f0; border: 1px solid #334155;
-      border-radius: 12px; padding: 11px; font-size: 13px; font-weight: 600; cursor: pointer; margin-top: 8px;
-    }
-    .stat-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
-    .stat-card {
-      background: #0b1120; border: 1px solid #1e293b; border-radius: 12px;
-      padding: 12px; text-align: center;
-    }
-    .stat-card span { display: block; font-size: 11.5px; color: #94a3b8; margin-bottom: 4px; }
-    .stat-card b { font-size: 17px; color: #38bdf8; }
-    .ref-item {
-      background: #0b1120; border: 1px solid #1e293b; border-radius: 12px;
-      padding: 10px 12px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center;
-    }
-    .nav {
-      position: fixed; bottom: 0; left: 0; right: 0;
-      background: #0f172a; border-top: 1px solid #1e293b;
-      display: flex; justify-content: space-around; padding: 9px 0 16px;
-      z-index: 30;
-    }
-    .nav button {
-      background: none; border: none; color: #64748b;
-      font-size: 11.5px; font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer;
-    }
-    .nav button.active { color: #38bdf8; }
-    .toast {
-      position: fixed; top: 72px; left: 14px; right: 14px;
-      background: #1e293b; border: 1px solid #38bdf8; color: #fff;
-      padding: 11px 14px; border-radius: 12px; font-size: 13px;
-      display: none; z-index: 90; text-align: center;
+      width: 100%; max-width: 100%; overflow-x: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      background: #07090f; color: #f8fafc;
+      padding-bottom: 94px;
     }
 
-    /* Full-width Edge-to-Edge Live NFT Modal */
+    /* Splash Screen */
+    #splashScreen {
+      position: fixed; inset: 0; z-index: 200;
+      background: #05070c;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 36px;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+    #splashScreen.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+    .splash-card {
+      width: 150px; height: 150px; border-radius: 36px;
+      background: radial-gradient(circle at 30% 30%, #38bdf8, #3b82f6 55%, #1d4ed8);
+      box-shadow: 0 20px 60px rgba(56, 189, 248, 0.35);
+      display: flex; align-items: center; justify-content: center;
+      animation: pulseHero 1.4s ease-in-out infinite;
+    }
+    @keyframes pulseHero {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      50% { transform: scale(1.06) rotate(-3deg); }
+    }
+    .dots-loader {
+      width: 44px; height: 44px; position: relative;
+      animation: spinLoader 1.2s linear infinite;
+    }
+    .dots-loader span {
+      position: absolute; width: 9px; height: 9px; border-radius: 50%; background: #fff;
+    }
+    .dots-loader span:nth-child(1) { top: 2px; left: 17px; }
+    .dots-loader span:nth-child(2) { top: 10px; right: 4px; opacity: 0.85; }
+    .dots-loader span:nth-child(3) { bottom: 10px; right: 4px; opacity: 0.7; }
+    .dots-loader span:nth-child(4) { bottom: 2px; left: 17px; opacity: 0.55; }
+    .dots-loader span:nth-child(5) { bottom: 10px; left: 4px; opacity: 0.4; }
+    .dots-loader span:nth-child(6) { top: 10px; left: 4px; opacity: 0.25; }
+    @keyframes spinLoader { 100% { transform: rotate(360deg); } }
+
+    /* Top Header */
+    .top-bar {
+      padding: 12px 14px;
+      display: flex; justify-content: space-between; align-items: center;
+      background: rgba(7, 9, 15, 0.9);
+      backdrop-filter: blur(14px);
+      position: sticky; top: 0; z-index: 25;
+    }
+    .user-chip { display: flex; align-items: center; gap: 10px; }
+    .avatar-circle {
+      width: 38px; height: 38px; border-radius: 999px;
+      background: linear-gradient(135deg, #6366f1, #ec4899);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 15px; color: #fff; overflow: hidden;
+      border: 1.5px solid rgba(255,255,255,0.15);
+    }
+    .avatar-circle img { width: 100%; height: 100%; object-fit: cover; }
+    .user-meta small { display: block; font-size: 10px; font-weight: 700; color: #94a3b8; letter-spacing: 0.6px; }
+    .user-meta strong { font-size: 15px; font-weight: 800; color: #fff; }
+    .bal-pill {
+      background: #131620; border: 1px solid #232838;
+      border-radius: 999px; padding: 5px 6px 5px 13px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .bal-pill b { font-size: 13.5px; font-weight: 800; color: #fff; }
+    .bal-plus {
+      width: 28px; height: 28px; border-radius: 999px; border: none;
+      background: linear-gradient(135deg, #8b5cf6, #6366f1);
+      color: #fff; font-size: 18px; font-weight: 700; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    /* Promo Banner Carousel */
+    .slider-wrap { padding: 4px 14px 10px; }
+    .slider-track {
+      display: flex; overflow-x: auto; scroll-snap-type: x mandatory;
+      gap: 10px; scrollbar-width: none; border-radius: 20px;
+    }
+    .slider-track::-webkit-scrollbar { display: none; }
+    .promo-slide {
+      flex: 0 0 100%; scroll-snap-align: start;
+      border-radius: 20px; padding: 16px 18px;
+      display: flex; justify-content: space-between; align-items: center;
+      min-height: 92px; position: relative; overflow: hidden; cursor: pointer;
+    }
+    .slide-1 { background: linear-gradient(125deg, #311068, #5b21b6 60%, #7c3aed); }
+    .slide-2 { background: linear-gradient(125deg, #06284c, #0369a1 60%, #0284c7); }
+    .slide-3 { background: linear-gradient(125deg, #0c2442, #1d4ed8 60%, #4338ca); }
+    .slide-4 { background: linear-gradient(125deg, #1e1b4b, #4f46e5 60%, #9333ea); }
+    .promo-slide h4 { font-size: 19px; font-weight: 900; color: #fff; margin-bottom: 3px; }
+    .promo-slide p { font-size: 12px; color: rgba(255,255,255,0.85); }
+    .promo-icon-box {
+      width: 54px; height: 54px; border-radius: 16px;
+      background: rgba(255,255,255,0.16); backdrop-filter: blur(8px);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+    }
+    .dots-row { display: flex; justify-content: center; gap: 5px; margin-top: 8px; }
+    .dot-ind { width: 6px; height: 6px; border-radius: 999px; background: #272b3b; transition: all 0.25s; }
+    .dot-ind.active { width: 16px; background: #fff; }
+
+    /* 4 Category Tiles */
+    .cat-tiles {
+      padding: 4px 14px 12px;
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px;
+    }
+    .cat-tile {
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      background: none; border: none; color: #94a3b8; cursor: pointer;
+    }
+    .cat-tile-box {
+      width: 100%; aspect-ratio: 1.25 / 1; border-radius: 16px;
+      background: #131620; border: 1.5px solid #202534;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.2s;
+    }
+    .cat-tile.active .cat-tile-box {
+      background: linear-gradient(145deg, #1e2436, #151926);
+      border-color: #6366f1;
+      box-shadow: 0 6px 18px rgba(99, 102, 241, 0.25);
+    }
+    .cat-tile.active span { color: #fff; font-weight: 700; }
+    .cat-tile span { font-size: 11.5px; font-weight: 600; }
+
+    /* Search & Filter Toolbar */
+    .search-row { padding: 0 14px 10px; display: flex; gap: 8px; }
+    .search-box {
+      flex: 1; min-width: 0; background: #131620; border: 1px solid #202534;
+      border-radius: 14px; padding: 0 12px; display: flex; align-items: center; gap: 8px;
+    }
+    .search-box input {
+      width: 100%; background: none; border: none; color: #fff;
+      padding: 11px 0; font-size: 13.5px; outline: none;
+    }
+    .icon-sq-btn {
+      width: 42px; height: 42px; border-radius: 14px;
+      background: #131620; border: 1px solid #202534; color: #e2e8f0;
+      display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
+    }
+    .filter-row {
+      padding: 0 14px 12px; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none;
+    }
+    .filter-row::-webkit-scrollbar { display: none; }
+    .filter-select {
+      background: #131620; border: 1px solid #202534; color: #e2e8f0;
+      border-radius: 12px; padding: 8px 12px; font-size: 12.5px; font-weight: 600;
+      outline: none; cursor: pointer;
+    }
+
+    /* 2-Column Premium NFT Grid */
+    .nft-grid {
+      padding: 0 14px;
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px;
+    }
+    .nft-card {
+      min-width: 0; background: #12151e; border: 1px solid #1f2433;
+      border-radius: 20px; padding: 9px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      cursor: pointer; transition: transform 0.15s;
+    }
+    .nft-card:active { transform: scale(0.98); }
+    .nft-media {
+      width: 100%; aspect-ratio: 1 / 1; border-radius: 15px;
+      background: #181c28; position: relative; overflow: hidden;
+      display: flex; align-items: center; justify-content: center; margin-bottom: 9px;
+    }
+    .nft-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .badge-tl {
+      position: absolute; top: 8px; left: 8px; z-index: 3;
+      width: 22px; height: 22px; border-radius: 999px;
+      background: #10b981; color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 2px 8px rgba(16, 185, 129, 0.45);
+    }
+    .badge-tr {
+      position: absolute; top: 8px; right: 8px; z-index: 3;
+      width: 24px; height: 24px; border-radius: 999px;
+      background: rgba(15, 23, 42, 0.72); backdrop-filter: blur(6px);
+      color: #fff; font-size: 11px; font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .badge-bl {
+      position: absolute; bottom: 8px; left: 8px; z-index: 3;
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #fff; font-size: 10px; font-weight: 800;
+      padding: 3px 8px; border-radius: 999px;
+    }
+    .ton-art {
+      width: 100%; height: 100%;
+      background: linear-gradient(145deg, #2e1065, #4c1d95 55%, #1e1b4b);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 10px; text-align: center;
+    }
+    .ton-art.num-art {
+      background: linear-gradient(145deg, #052e16, #065f46 55%, #0f172a);
+    }
+    .ton-art-pill {
+      background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.2);
+      padding: 6px 11px; border-radius: 12px;
+      font-size: 14px; font-weight: 800; color: #fff; word-break: break-all;
+    }
+    .nft-title {
+      font-size: 13.5px; font-weight: 800; color: #fff;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 2px;
+    }
+    .nft-sub {
+      font-size: 11px; color: #64748b;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 8px;
+    }
+    .nft-foot { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .price-chip {
+      background: #0ea5e9; color: #fff; font-size: 11.5px; font-weight: 800;
+      padding: 5px 10px; border-radius: 10px; white-space: nowrap;
+    }
+    .clock-chip {
+      width: 28px; height: 28px; border-radius: 999px;
+      background: #1b2030; color: #94a3b8;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+
+    /* Sections (Rentals, Top, Services, Balance, Friends) */
+    .page-sec { display: none; padding: 12px 14px; }
+    .page-sec.active { display: block; }
+    .sec-title { font-size: 22px; font-weight: 900; margin-bottom: 4px; }
+    .sec-sub { font-size: 12.5px; color: #94a3b8; margin-bottom: 14px; }
+
+    /* Top Reyting Podium */
+    .seg-tabs {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+      background: #12151e; padding: 5px; border-radius: 14px; margin-bottom: 12px;
+    }
+    .seg-btn {
+      border: none; background: none; color: #94a3b8; font-weight: 700; font-size: 13px;
+      padding: 9px; border-radius: 10px; cursor: pointer;
+    }
+    .seg-btn.active { background: #f59e0b; color: #090d16; }
+    .podium-grid {
+      display: grid; grid-template-columns: 1fr 1.12fr 1fr; gap: 8px;
+      align-items: end; margin: 16px 0 14px;
+    }
+    .podium-card {
+      background: #12151e; border: 1px solid #202534; border-radius: 18px;
+      padding: 12px 8px; text-align: center;
+    }
+    .podium-card.first {
+      border-color: #f59e0b; background: linear-gradient(180deg, rgba(245,158,11,0.16), #12151e);
+      padding-bottom: 18px;
+    }
+    .pod-ava {
+      width: 48px; height: 48px; border-radius: 999px; margin: 0 auto 8px;
+      background: #1e2436; border: 2px solid #6366f1;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 17px; position: relative;
+    }
+    .podium-card.first .pod-ava { width: 58px; height: 58px; border-color: #f59e0b; }
+    .pod-rank {
+      position: absolute; bottom: -4px; right: -4px;
+      width: 20px; height: 20px; border-radius: 999px;
+      background: #f59e0b; color: #000; font-size: 11px; font-weight: 900;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .top-row {
+      background: #12151e; border: 1px solid #1f2433; border-radius: 14px;
+      padding: 11px 13px; margin-bottom: 8px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+
+    /* Xizmatlar (Stars & Premium) */
+    .srv-hero {
+      background: linear-gradient(135deg, #2e1065, #4c1d95 55%, #7e22ce);
+      border-radius: 22px; padding: 18px; margin-bottom: 12px;
+    }
+    .srv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    .srv-tile {
+      background: #12151e; border: 1px solid #202534; border-radius: 20px;
+      padding: 15px; cursor: pointer;
+    }
+    .srv-icon {
+      width: 42px; height: 42px; border-radius: 13px;
+      display: flex; align-items: center; justify-content: center; margin-bottom: 10px;
+    }
+    .pkg-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0 12px; }
+    .pkg-card {
+      background: #12151e; border: 1.5px solid #202534; border-radius: 14px;
+      padding: 11px 6px; text-align: center; cursor: pointer;
+    }
+    .pkg-card.active { border-color: #f59e0b; background: rgba(245, 158, 11, 0.12); }
+
+    /* Shared Inputs & Panels */
+    .panel {
+      background: #12151e; border: 1px solid #1f2433; border-radius: 18px;
+      padding: 15px; margin-bottom: 12px;
+    }
+    .input {
+      width: 100%; background: #090c14; border: 1px solid #202534; color: #fff;
+      border-radius: 13px; padding: 12px 14px; font-size: 14px; margin-bottom: 10px; outline: none;
+    }
+    .primary-btn {
+      width: 100%; background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      color: #fff; border: none; border-radius: 14px; padding: 13px;
+      font-size: 14px; font-weight: 800; cursor: pointer;
+    }
+    .card-box {
+      background: linear-gradient(135deg, #0f2942, #1e293b);
+      border: 1px solid #38bdf8; border-radius: 15px; padding: 14px; margin-bottom: 12px;
+    }
+    .card-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .card-num { font-size: 14px; font-weight: 800; white-space: nowrap; color: #fff; }
+    .copy-mini {
+      background: #0ea5e9; color: #fff; border: none; border-radius: 9px;
+      padding: 6px 10px; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+
+    /* Floating Glass Bottom Dock (Exact Video Layout) */
+    .dock-wrap {
+      position: fixed; bottom: 12px; left: 12px; right: 12px; z-index: 40;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .dock-circle {
+      width: 50px; height: 50px; border-radius: 999px;
+      background: rgba(18, 21, 30, 0.92); backdrop-filter: blur(16px);
+      border: 1px solid #262c3d; color: #cbd5e1;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; flex-shrink: 0; box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+    }
+    .dock-circle.active { border-color: #f59e0b; color: #f59e0b; }
+    .dock-pill {
+      flex: 1; height: 54px; border-radius: 999px;
+      background: rgba(18, 21, 30, 0.92); backdrop-filter: blur(16px);
+      border: 1px solid #262c3d; padding: 4px;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+    }
+    .dock-tab {
+      border: none; background: none; color: #94a3b8; border-radius: 999px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 2px; font-size: 10.5px; font-weight: 700; cursor: pointer;
+    }
+    .dock-tab.active {
+      background: rgba(245, 158, 11, 0.16); color: #fbbf24;
+    }
+
+    /* Transparent Edge-to-Edge Live Lottie Modal */
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.82);
-      display: none; align-items: flex-end; justify-content: center;
-      z-index: 60;
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.85);
+      display: none; align-items: flex-end; justify-content: center; z-index: 80;
     }
     .modal-backdrop.open { display: flex; }
     .modal-sheet {
-      width: 100%; max-width: 520px; max-height: 92vh; overflow-y: auto;
-      background: #0b1120; border-radius: 26px 26px 0 0;
-      border-top: 1px solid #1e293b;
+      width: 100%; max-width: 520px; max-height: 93vh; overflow-y: auto;
+      background: #090c14; border-radius: 28px 28px 0 0;
     }
     .hero-stage {
-      width: 100%; height: 310px;
-      background: radial-gradient(circle at 50% 42%, #6366f1 0%, #312e81 55%, #0b1120 100%);
-      position: relative; display: flex; align-items: center; justify-content: center;
-      overflow: hidden;
+      width: 100%; height: 315px;
+      background: radial-gradient(circle at 50% 42%, #7c3aed 0%, #3b0764 55%, #090c14 100%);
+      position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden;
     }
     .hero-stage::after {
-      content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 48px;
-      background: linear-gradient(to bottom, transparent, #0b1120);
-      pointer-events: none;
+      content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 55px;
+      background: linear-gradient(to bottom, transparent, #090c14); pointer-events: none;
     }
     .modal-close {
       position: absolute; top: 14px; right: 14px; z-index: 10;
@@ -243,169 +376,350 @@
       background: rgba(15, 23, 42, 0.65); color: #fff; font-size: 16px; cursor: pointer;
     }
     #modalLottie {
-      width: 225px; height: 225px; z-index: 2;
+      width: 235px; height: 235px; z-index: 2;
       display: flex; align-items: center; justify-content: center;
     }
-    .hero-fallback-img {
-      width: 195px; height: 195px; border-radius: 28px; object-fit: cover;
-      animation: floatNft 3.2s ease-in-out infinite;
+    .hero-float {
+      width: 190px; height: 190px; border-radius: 32px; object-fit: cover;
+      animation: floatNft 3s ease-in-out infinite;
     }
     @keyframes floatNft {
       0%, 100% { transform: translateY(0px) scale(1); }
-      50% { transform: translateY(-8px) scale(1.03); }
+      50% { transform: translateY(-9px) scale(1.04); }
     }
-    .modal-body { padding: 4px 16px 24px; }
-    .modal-title { font-size: 22px; font-weight: 800; margin-bottom: 3px; }
-    .modal-sub { font-size: 13px; color: #94a3b8; margin-bottom: 12px; }
-    .modal-price-row { display: flex; align-items: baseline; gap: 6px; margin-bottom: 4px; }
-    .modal-price-row strong { font-size: 26px; font-weight: 800; color: #fff; }
-    .modal-price-row span { font-size: 14px; color: #94a3b8; }
-    .modal-limit { font-size: 12.5px; color: #94a3b8; margin-bottom: 14px; }
-    .attr-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
+    .modal-body { padding: 4px 16px 26px; }
+    .attr-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 14px 0; }
     .attr-box {
-      background: #131c31; border: 1px solid #1e293b; border-radius: 12px; padding: 9px 10px;
+      background: #12151e; border: 1px solid #202534; border-radius: 13px; padding: 9px 10px;
     }
     .attr-box small { display: block; font-size: 10px; color: #64748b; text-transform: uppercase; margin-bottom: 3px; }
-    .attr-box b {
-      display: block; font-size: 12px; color: #f8fafc;
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
-    .days-label { font-size: 12.5px; color: #94a3b8; margin-bottom: 6px; display: block; }
-    .days-input {
-      width: 100%; background: #131c31; border: 1px solid #334155; color: #fff;
-      border-radius: 12px; padding: 12px 14px; font-size: 16px; font-weight: 700; margin-bottom: 12px; outline: none;
-    }
+    .attr-box b { display: block; font-size: 12px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .calc-box {
-      background: #131c31; border: 1px solid #1e293b; border-radius: 14px; padding: 12px 14px; margin-bottom: 12px;
+      background: #12151e; border: 1px solid #202534; border-radius: 15px; padding: 12px 14px; margin-bottom: 12px;
     }
     .calc-row {
       display: flex; justify-content: space-between; font-size: 13px; padding: 5px 0;
-      border-bottom: 1px solid rgba(30, 41, 59, 0.7);
+      border-bottom: 1px solid rgba(32, 37, 52, 0.8);
     }
     .calc-row:last-child { border-bottom: none; }
     .calc-row span { color: #94a3b8; }
     .calc-row.deficit span, .calc-row.deficit b { color: #f87171; }
     .note-box {
       background: rgba(14, 165, 233, 0.08); border: 1px solid rgba(56, 189, 248, 0.25);
-      border-radius: 12px; padding: 11px 12px; font-size: 12px; color: #cbd5e1; line-height: 1.45; margin-bottom: 14px;
+      border-radius: 13px; padding: 11px 12px; font-size: 12px; color: #cbd5e1; line-height: 1.45; margin-bottom: 14px;
     }
-    .note-box b { display: block; color: #38bdf8; margin-bottom: 3px; }
-    .links-row { display: flex; justify-content: center; gap: 16px; margin-top: 12px; font-size: 12.5px; }
-    .links-row button, .links-row a {
-      background: none; border: none; color: #38bdf8; font-weight: 600; text-decoration: none; cursor: pointer;
+    .toast {
+      position: fixed; top: 68px; left: 14px; right: 14px; z-index: 150;
+      background: #181c28; border: 1px solid #38bdf8; color: #fff;
+      padding: 11px 14px; border-radius: 13px; font-size: 13px; display: none; text-align: center;
     }
   </style>
 </head>
 <body>
+  <!-- Splash Screen -->
+  <div id="splashScreen">
+    <div class="splash-card">
+      <svg width="78" height="78" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2">
+        <path d="M6 3h12l4 6-10 13L2 9z"/>
+        <path d="M2 9h20"/>
+        <path d="M12 22L8 9l4-6 4 6-4 13z"/>
+      </svg>
+    </div>
+    <div class="dots-loader">
+      <span></span><span></span><span></span><span></span><span></span><span></span>
+    </div>
+  </div>
+
   <div id="toast" class="toast"></div>
 
-  <div class="header">
-    <div class="welcome">
-      <small>XUSH KELIBSIZ</small>
-      <strong id="userName">Foydalanuvchi</strong>
-    </div>
-    <div class="bal-box">
-      <div>
-        <span>Balans</span>
-        <b id="userBalance">0 so'm</b>
+  <!-- Top Header -->
+  <div class="top-bar">
+    <div class="user-chip">
+      <div class="avatar-circle" id="userAvatar">F</div>
+      <div class="user-meta">
+        <small>SALOM,</small>
+        <strong id="userName">Foydalanuvchi</strong>
       </div>
-      <button class="plus-btn" onclick="switchNav('balance')">+</button>
+    </div>
+    <div class="bal-pill">
+      <b id="userBalance">0</b>
+      <button class="bal-plus" onclick="openPage('balance')">+</button>
     </div>
   </div>
 
+  <!-- 1. BOZOR PAGE -->
   <div id="pageMarket">
-    <div class="banner">
-      <span>FRENT Market • 1–30 kunlik ijara</span>
-      <span class="pill" id="nftCount">0 ta NFT</span>
+    <div class="slider-wrap">
+      <div class="slider-track" id="promoSlider" onscroll="updateDots()">
+        <div class="promo-slide slide-1" onclick="selectCategory('usernames')">
+          <div>
+            <h4>Username</h4>
+            <p>Noyob nomni hoziroq oling</p>
+          </div>
+          <div class="promo-icon-box">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.3"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-3.92 7.94"/></svg>
+          </div>
+        </div>
+        <div class="promo-slide slide-2" onclick="selectCategory('numbers')">
+          <div>
+            <h4>Anonim raqamlar</h4>
+            <p>+888 raqamlar bir bosishda</p>
+          </div>
+          <div class="promo-icon-box">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.3"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          </div>
+        </div>
+        <div class="promo-slide slide-3" onclick="selectCategory('gifts')">
+          <div>
+            <h4>NFT ijarasi</h4>
+            <p>Username va raqamlarni vaqtincha oling</p>
+          </div>
+          <div class="promo-icon-box">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.3"><path d="M6 3h12l4 6-10 13L2 9z"/></svg>
+          </div>
+        </div>
+        <div class="promo-slide slide-4" onclick="openPage('services')">
+          <div>
+            <h4>Stars & Premium</h4>
+            <p>Tez va qulay xarid</p>
+          </div>
+          <div class="promo-icon-box">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="#fbbf24" stroke="#fff" stroke-width="1.8"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          </div>
+        </div>
+      </div>
+      <div class="dots-row" id="sliderDots">
+        <span class="dot-ind active"></span><span class="dot-ind"></span><span class="dot-ind"></span><span class="dot-ind"></span>
+      </div>
     </div>
-    <div class="controls">
-      <input id="searchInput" class="search" placeholder="Gift, @username yoki +888 qidiri" oninput="renderItems()" />
-      <button class="sort-btn" onclick="toggleSort()">Narx ↑↓</button>
+
+    <!-- 4 Category Tiles -->
+    <div class="cat-tiles">
+      <button class="cat-tile active" id="tile_all" onclick="selectCategory('all')">
+        <div class="cat-tile-box">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
+        </div>
+        <span>Hammasi</span>
+      </button>
+      <button class="cat-tile" id="tile_usernames" onclick="selectCategory('usernames')">
+        <div class="cat-tile-box">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-3.92 7.94"/></svg>
+        </div>
+        <span>Username</span>
+      </button>
+      <button class="cat-tile" id="tile_numbers" onclick="selectCategory('numbers')">
+        <div class="cat-tile-box">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/></svg>
+        </div>
+        <span>Raqam</span>
+      </button>
+      <button class="cat-tile" id="tile_gifts" onclick="selectCategory('gifts')">
+        <div class="cat-tile-box">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12l4 6-10 13L2 9z"/></svg>
+        </div>
+        <span>Gift</span>
+      </button>
     </div>
-    <div class="tabs">
-      <button class="tab active" onclick="setCat('all', this)">Barchasi</button>
-      <button class="tab" onclick="setCat('gifts', this)">Gifts</button>
-      <button class="tab" onclick="setCat('usernames', this)">@Usernames</button>
-      <button class="tab" onclick="setCat('numbers', this)">+888 Raqam</button>
+
+    <!-- Search & Filters -->
+    <div class="search-row">
+      <div class="search-box">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input id="searchInput" placeholder="Qidirish..." oninput="renderItems()" />
+      </div>
+      <button class="icon-sq-btn" onclick="toggleSort()" title="Narx saralash">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 15l5 5 5-5"/><path d="M7 9l5-5 5 5"/></svg>
+      </button>
     </div>
-    <div class="grid" id="itemsGrid">
-      <div class="empty">Yuklanmoqda...</div>
+
+    <div class="filter-row">
+      <select id="colFilter" class="filter-select" onchange="renderItems()">
+        <option value="">Kolleksiya (Barchasi)</option>
+      </select>
+      <select id="bgFilter" class="filter-select" onchange="renderItems()">
+        <option value="">Fon (Barchasi)</option>
+      </select>
+    </div>
+
+    <div class="nft-grid" id="itemsGrid">
+      <div style="grid-column:1/-1;text-align:center;padding:40px;color:#64748b;">NFT katalogi yuklanmoqda...</div>
     </div>
   </div>
 
-  <div id="pageBalance" class="section">
-    <div class="panel">
-      <h3>Balansni to'ldirish</h3>
-      <p>Tezkor summani tanlang yoki 10 000 so'mdan yuqori istalgan summani kiriting:</p>
-      <div class="preset-grid">
-        <button class="preset-btn" onclick="pickTopup(10000, this)">10 000 so'm</button>
-        <button class="preset-btn" onclick="pickTopup(25000, this)">25 000 so'm</button>
-        <button class="preset-btn" onclick="pickTopup(50000, this)">50 000 so'm</button>
-        <button class="preset-btn" onclick="pickTopup(100000, this)">100 000 so'm</button>
-        <button class="preset-btn" onclick="pickTopup(250000, this)">250 000 so'm</button>
-        <button class="preset-btn" onclick="pickTopup(500000, this)">500 000 so'm</button>
+  <!-- 2. IJARALARIM PAGE -->
+  <div id="pageRentals" class="page-sec">
+    <div class="sec-title">Ijaralarim</div>
+    <div class="sec-sub">Faol ijaraga olingan NFT va raqamlaringiz</div>
+    <div id="rentalsList"></div>
+  </div>
+
+  <!-- 3. TOP REYTING PAGE -->
+  <div id="pageTop" class="page-sec">
+    <div class="sec-title">Top reyting</div>
+    <div class="sec-sub">Eng ko'p sarflaganlar: gift va NFT ijara bo'yicha</div>
+    <div class="seg-tabs">
+      <button class="seg-btn active" id="segWeek" onclick="setRankPeriod('week')">Haftalik</button>
+      <button class="seg-btn" id="segMonth" onclick="setRankPeriod('month')">Oylik</button>
+    </div>
+    <div class="podium-grid" id="podiumGrid"></div>
+    <div id="topList"></div>
+  </div>
+
+  <!-- 4. XIZMATLAR (STARS, PREMIUM, BALANS) -->
+  <div id="pageServices" class="page-sec">
+    <div class="sec-title">Xizmatlar</div>
+    <div class="sec-sub">Telegram xizmatlari bir joyda</div>
+
+    <div class="srv-hero" style="display:flex;justify-content:space-between;align-items:center;">
+      <div>
+        <small style="color:rgba(255,255,255,0.75);font-size:12px;">Balansingiz</small>
+        <div style="font-size:24px;font-weight:900;" id="srvBalText">0 so'm</div>
       </div>
-      <input id="topupAmount" type="number" min="10000" class="input" placeholder="Summani kiriting (min 10 000 so'm)" />
+      <button onclick="openPage('balance')" style="background:#f59e0b;color:#000;border:none;border-radius:12px;padding:10px 16px;font-weight:800;font-size:13px;cursor:pointer;">To'ldirish</button>
+    </div>
+
+    <div class="srv-grid">
+      <div class="srv-tile" onclick="toggleSrvBox('starsBox')">
+        <div class="srv-icon" style="background:rgba(245,158,11,0.16);color:#f59e0b;">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        </div>
+        <b style="display:block;font-size:14.5px;margin-bottom:3px;">Telegram Stars</b>
+        <span style="font-size:11.5px;color:#94a3b8;">O'zingizga yoki do'stingizga</span>
+      </div>
+      <div class="srv-tile" onclick="toggleSrvBox('premBox')">
+        <div class="srv-icon" style="background:rgba(139,92,246,0.16);color:#a78bfa;">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        </div>
+        <b style="display:block;font-size:14.5px;margin-bottom:3px;">Telegram Premium</b>
+        <span style="font-size:11.5px;color:#94a3b8;">Bir necha daqiqada ulanadi</span>
+      </div>
+    </div>
+
+    <!-- Stars Order Panel -->
+    <div class="panel" id="starsBox">
+      <h3 style="margin-bottom:4px;">⭐ Telegram Stars (1 Stars = 250 so'm)</h3>
+      <p style="font-size:12px;color:#94a3b8;margin-bottom:10px;">Kimga yuboramiz (@username):</p>
+      <div style="display:flex;gap:8px;margin-bottom:8px;">
+        <input id="starsUser" class="input" style="margin:0;" placeholder="@username" />
+        <button onclick="document.getElementById('starsUser').value = userHandle ? ('@' + userHandle) : '@self'" style="background:#1e2436;color:#fff;border:1px solid #334155;border-radius:12px;padding:0 12px;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer;">O'zimga</button>
+      </div>
+      <div class="pkg-grid">
+        <div class="pkg-card active" onclick="pickStars(50, this)"><b>⭐ 50</b><small style="display:block;color:#94a3b8;font-size:10.5px;">12 500 so'm</small></div>
+        <div class="pkg-card" onclick="pickStars(100, this)"><b>⭐ 100</b><small style="display:block;color:#94a3b8;font-size:10.5px;">25 000 so'm</small></div>
+        <div class="pkg-card" onclick="pickStars(500, this)"><b>⭐ 500</b><small style="display:block;color:#94a3b8;font-size:10.5px;">125 000 so'm</small></div>
+        <div class="pkg-card" onclick="pickStars(1000, this)"><b>⭐ 1 000</b><small style="display:block;color:#94a3b8;font-size:10.5px;">250 000 so'm</small></div>
+        <div class="pkg-card" onclick="pickStars(2500, this)"><b>⭐ 2 500</b><small style="display:block;color:#94a3b8;font-size:10.5px;">625 000 so'm</small></div>
+        <div class="pkg-card" onclick="pickStars(5000, this)"><b>⭐ 5 000</b><small style="display:block;color:#94a3b8;font-size:10.5px;">1 250 000 so'm</small></div>
+      </div>
+      <button class="primary-btn" id="starsBuyBtn" onclick="orderStars()">Stars yuborish (12 500 so'm)</button>
+    </div>
+
+    <!-- Premium Order Panel -->
+    <div class="panel" id="premBox" style="display:none;">
+      <h3 style="margin-bottom:4px;">💎 Telegram Premium</h3>
+      <p style="font-size:12px;color:#94a3b8;margin-bottom:10px;">Muddatni tanlang:</p>
+      <div class="pkg-grid">
+        <div class="pkg-card active" onclick="pickPrem(3, 165000, this)"><b>3 oy</b><small style="display:block;color:#94a3b8;font-size:10.5px;">165 000 so'm</small></div>
+        <div class="pkg-card" onclick="pickPrem(6, 219000, this)"><b>6 oy</b><small style="display:block;color:#94a3b8;font-size:10.5px;">219 000 so'm</small></div>
+        <div class="pkg-card" onclick="pickPrem(12, 389000, this)"><b>12 oy</b><small style="display:block;color:#94a3b8;font-size:10.5px;">389 000 so'm</small></div>
+      </div>
+      <input id="premUser" class="input" placeholder="Kimga ulaymiz (@username)" />
+      <button class="primary-btn" id="premBuyBtn" onclick="orderPrem()">Premium sotib olish (165 000 so'm)</button>
+    </div>
+  </div>
+
+  <!-- 5. BALANS PAGE -->
+  <div id="pageBalance" class="page-sec">
+    <div class="sec-title">Balansni to'ldirish</div>
+    <div class="sec-sub">Tezkor summani tanlang yoki 10 000 so'mdan yuqori summa kiriting</div>
+    <div class="panel">
+      <div class="pkg-grid">
+        <button class="pkg-card" onclick="pickTopup(10000, this)"><b>10 000</b><small style="display:block;color:#94a3b8;font-size:10px;">so'm</small></button>
+        <button class="pkg-card" onclick="pickTopup(25000, this)"><b>25 000</b><small style="display:block;color:#94a3b8;font-size:10px;">so'm</small></button>
+        <button class="pkg-card" onclick="pickTopup(50000, this)"><b>50 000</b><small style="display:block;color:#94a3b8;font-size:10px;">so'm</small></button>
+        <button class="pkg-card" onclick="pickTopup(100000, this)"><b>100 000</b><small style="display:block;color:#94a3b8;font-size:10px;">so'm</small></button>
+        <button class="pkg-card" onclick="pickTopup(250000, this)"><b>250 000</b><small style="display:block;color:#94a3b8;font-size:10px;">so'm</small></button>
+        <button class="pkg-card" onclick="pickTopup(500000, this)"><b>500 000</b><small style="display:block;color:#94a3b8;font-size:10px;">so'm</small></button>
+      </div>
+      <input id="topupAmount" type="number" min="10000" class="input" placeholder="Summa (min 10 000 so'm)" />
       <div class="card-box">
-        <small>TO'LOV UCHUN KARTA (UZCARD / HUMO)</small>
+        <small style="display:block;font-size:11px;color:#94a3b8;margin-bottom:5px;">TO'LOV UCHUN KARTA (UZCARD / HUMO)</small>
         <div class="card-row">
           <span class="card-num" id="cardNumText">5614 6820 0349 5852</span>
           <button class="copy-mini" onclick="copyCard()">Nusxalash</button>
         </div>
-        <div class="card-holder" id="cardHolderText">Sindarov Tölqin</div>
+        <div style="margin-top:6px;font-size:13px;font-weight:700;color:#e2e8f0;" id="cardHolderText">Sindarov Tölqin</div>
       </div>
       <button class="primary-btn" onclick="requestTopup()">To'lov qildim • So'rov yuborish</button>
     </div>
   </div>
 
-  <div id="pageFriends" class="section">
+  <!-- 6. DO'STLAR (REFERAL) PAGE -->
+  <div id="pageFriends" class="page-sec">
+    <div class="sec-title">Do'stlar & Keshbek</div>
+    <div class="sec-sub">Taklif qilgan do'stingizning har bir xarajatidan 5% keshbek oling</div>
     <div class="panel">
-      <h3>Do'stlarni taklif qiling</h3>
-      <p>Taklif havolangiz orqali kirgan har bir do'stingizning ijara xarajatidan <b>5% keshbek</b> avtomatik balansingizga tushadi.</p>
-      <div class="stat-row">
-        <div class="stat-card"><span>Taklif qilinganlar</span><b id="refCount">0</b></div>
-        <div class="stat-card"><span>Jami keshbek</span><b id="refEarned">0 so'm</b></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
+        <div style="background:#090c14;border:1px solid #202534;border-radius:14px;padding:12px;text-align:center;">
+          <span style="display:block;font-size:11px;color:#94a3b8;">Do'stlar</span>
+          <b id="refCount" style="font-size:20px;color:#38bdf8;">0</b>
+        </div>
+        <div style="background:#090c14;border:1px solid #202534;border-radius:14px;padding:12px;text-align:center;">
+          <span style="display:block;font-size:11px;color:#94a3b8;">Keshbek</span>
+          <b id="refEarned" style="font-size:20px;color:#34d399;">0 so'm</b>
+        </div>
       </div>
       <input id="refLink" class="input" readonly />
-      <button class="primary-btn" onclick="copyRef()">Havolani nusxalash</button>
-      <button class="secondary-btn" onclick="shareRef()">Telegram orqali do'stlarga yuborish</button>
+      <button class="primary-btn" onclick="copyRef()" style="margin-bottom:8px;">Havolani nusxalash</button>
+      <button onclick="shareRef()" style="width:100%;background:#1e2436;color:#fff;border:1px solid #334155;border-radius:14px;padding:12px;font-weight:700;cursor:pointer;">Telegram orqali ulashish</button>
     </div>
     <div class="panel">
-      <h3>Taklif qilingan do'stlar</h3>
-      <div id="refList"><p style="margin:0;">Hozircha taklif qilingan do'stlar yo'q.</p></div>
+      <h3 style="font-size:15px;margin-bottom:10px;">Taklif qilingan do'stlar</h3>
+      <div id="refList"><p style="font-size:13px;color:#64748b;">Hozircha taklif qilingan do'stlar yo'q.</p></div>
     </div>
   </div>
 
-  <div class="nav">
-    <button id="navMarket" class="active" onclick="switchNav('market')">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12l4 6-10 13L2 9z"/></svg>
-      <span>Bozor</span>
+  <!-- Floating Glass Bottom Dock (Video Style) -->
+  <div class="dock-wrap">
+    <button class="dock-circle" id="dockServices" onclick="openPage('services')" title="Xizmatlar">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
     </button>
-    <button id="navBalance" onclick="switchNav('balance')">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
-      <span>Balans</span>
-    </button>
-    <button id="navFriends" onclick="switchNav('friends')">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-      <span>Do'stlar</span>
+
+    <div class="dock-pill">
+      <button class="dock-tab active" id="dockMarket" onclick="openPage('market')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+        <span>Bozor</span>
+      </button>
+      <button class="dock-tab" id="dockRentals" onclick="openPage('rentals')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        <span>Ijaralar</span>
+      </button>
+      <button class="dock-tab" id="dockTop" onclick="openPage('top')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+        <span>Top</span>
+      </button>
+    </div>
+
+    <button class="dock-circle" id="dockFriends" onclick="openPage('friends')" title="Do'stlar">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
     </button>
   </div>
 
-  <!-- Live NFT Detail & Rent Modal -->
+  <!-- Live Transparent Lottie NFT Detail Modal -->
   <div id="nftModal" class="modal-backdrop" onclick="if(event.target===this) closeModal()">
     <div class="modal-sheet">
-      <div class="hero-stage" id="heroStage">
+      <div class="hero-stage">
         <button class="modal-close" onclick="closeModal()">✕</button>
         <div id="modalLottie"></div>
       </div>
       <div class="modal-body">
-        <div class="modal-title" id="mTitle">NFT</div>
-        <div class="modal-sub" id="mSub">Telegram NFT</div>
-        <div class="modal-price-row">
-          <strong id="mDailyPrice">0</strong>
-          <span>so'm / kun</span>
+        <div style="font-size:23px;font-weight:900;margin-bottom:2px;" id="mTitle">NFT</div>
+        <div style="font-size:13px;color:#94a3b8;margin-bottom:12px;" id="mSub">Telegram NFT</div>
+        <div style="display:flex;align-items:baseline;gap:6px;margin-bottom:4px;">
+          <strong style="font-size:28px;font-weight:900;" id="mDailyPrice">0</strong>
+          <span style="font-size:14px;color:#94a3b8;">so'm / kun</span>
         </div>
-        <div class="modal-limit" id="mLimit">Muddat: 1–30 kun</div>
+        <div style="font-size:12.5px;color:#94a3b8;margin-bottom:12px;" id="mLimit">Muddat: 1–30 kun</div>
 
         <div class="attr-grid" id="mAttrs">
           <div class="attr-box"><small>MODEL</small><b id="mModel">—</b></div>
@@ -413,8 +727,8 @@
           <div class="attr-box"><small>BELGI</small><b id="mSymbol">—</b></div>
         </div>
 
-        <label class="days-label" id="mDaysLabel" for="mDaysInput">Necha kunga? (1–30)</label>
-        <input id="mDaysInput" type="number" min="1" max="30" value="1" class="days-input" oninput="recalcModal()" />
+        <label style="display:block;font-size:12.5px;color:#94a3b8;margin-bottom:6px;" id="mDaysLabel">Necha kunga? (1–30)</label>
+        <input id="mDaysInput" type="number" min="1" max="30" value="1" class="input" style="font-size:16px;font-weight:800;" oninput="recalcModal()" />
 
         <div class="calc-box">
           <div class="calc-row"><span id="cRentLabel">Ijara:</span><b id="cRentVal">0 so'm</b></div>
@@ -425,15 +739,15 @@
         </div>
 
         <div class="note-box">
-          <b>Eslatma</b>
+          <b style="display:block;color:#38bdf8;margin-bottom:2px;">Eslatma</b>
           Ijaraga olishdan oldin: hammasini bitta to'lov bilan qiling. Har bir alohida to'lov uchun komissiya bor — buni biz emas, Marketplace belgilaydi.
         </div>
 
         <button class="primary-btn" id="mActionBtn" onclick="handleModalAction()">Hozir ijaraga olish</button>
 
-        <div class="links-row">
-          <button onclick="copyNftLink()">Havolani nusxalash</button>
-          <a id="mTgLink" href="https://t.me" target="_blank">Telegram'da ko'rish</a>
+        <div style="display:flex;justify-content:center;gap:18px;margin-top:12px;font-size:12.5px;">
+          <button onclick="copyNftLink()" style="background:none;border:none;color:#38bdf8;font-weight:700;cursor:pointer;">Havolani nusxalash</button>
+          <a id="mTgLink" href="https://t.me" target="_blank" style="color:#38bdf8;font-weight:700;text-decoration:none;">Telegram'da ko'rish</a>
         </div>
       </div>
     </div>
@@ -443,12 +757,23 @@
     const tg = window.Telegram && window.Telegram.WebApp;
     if (tg) { tg.ready(); tg.expand(); }
 
+    setTimeout(() => {
+      document.getElementById('splashScreen').classList.add('hide');
+    }, 1150);
+
     const tgUser = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || {};
     const startParam = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || new URLSearchParams(location.search).get('startapp') || '';
     const userId = String(tgUser.id || 'guest_user');
     const userName = [tgUser.first_name, tgUser.last_name].filter(Boolean).join(' ') || 'Foydalanuvchi';
     const userHandle = tgUser.username || '';
+
     document.getElementById('userName').textContent = userName;
+    const avaEl = document.getElementById('userAvatar');
+    if (tgUser.photo_url) {
+      avaEl.innerHTML = `<img src="${tgUser.photo_url}" alt="" />`;
+    } else {
+      avaEl.textContent = userName.charAt(0).toUpperCase();
+    }
 
     let allItems = [];
     let activeCat = 'all';
@@ -458,6 +783,9 @@
     let botUsername = '';
     let selectedItem = null;
     let activeLottie = null;
+    let selectedStars = 50;
+    let selectedPremMonths = 3;
+    let selectedPremPrice = 165000;
 
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -466,13 +794,8 @@
       setTimeout(() => { el.style.display = 'none'; }, 2800);
     }
 
-    function fmtNum(n) {
-      return Number(n || 0).toLocaleString('uz-UZ');
-    }
-
-    function fmtUzs(n) {
-      return fmtNum(n) + " so'm";
-    }
+    function fmtNum(n) { return Number(n || 0).toLocaleString('uz-UZ'); }
+    function fmtUzs(n) { return fmtNum(n) + " so'm"; }
 
     function copyTextSafe(txt) {
       const ta = document.createElement('textarea');
@@ -487,19 +810,38 @@
       if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {});
     }
 
-    function switchNav(tab) {
-      document.getElementById('pageMarket').style.display = tab === 'market' ? 'block' : 'none';
-      document.getElementById('pageBalance').classList.toggle('active', tab === 'balance');
-      document.getElementById('pageFriends').classList.toggle('active', tab === 'friends');
-      document.getElementById('navMarket').classList.toggle('active', tab === 'market');
-      document.getElementById('navBalance').classList.toggle('active', tab === 'balance');
-      document.getElementById('navFriends').classList.toggle('active', tab === 'friends');
+    function updateDots() {
+      const el = document.getElementById('promoSlider');
+      const idx = Math.round(el.scrollLeft / (el.clientWidth || 1));
+      document.querySelectorAll('#sliderDots .dot-ind').forEach((d, i) => d.classList.toggle('active', i === idx));
     }
 
-    function setCat(cat, btn) {
+    setInterval(() => {
+      const el = document.getElementById('promoSlider');
+      if (!el || document.getElementById('pageMarket').style.display === 'none') return;
+      const next = (Math.round(el.scrollLeft / (el.clientWidth || 1)) + 1) % 4;
+      el.scrollTo({ left: next * el.clientWidth, behavior: 'smooth' });
+    }, 4500);
+
+    function openPage(page) {
+      document.getElementById('pageMarket').style.display = page === 'market' ? 'block' : 'none';
+      ['Rentals', 'Top', 'Services', 'Balance', 'Friends'].forEach(p => {
+        document.getElementById('page' + p).classList.toggle('active', page.toLowerCase() === p.toLowerCase());
+      });
+      document.getElementById('dockMarket').classList.toggle('active', page === 'market');
+      document.getElementById('dockRentals').classList.toggle('active', page === 'rentals');
+      document.getElementById('dockTop').classList.toggle('active', page === 'top');
+      document.getElementById('dockServices').classList.toggle('active', page === 'services' || page === 'balance');
+      document.getElementById('dockFriends').classList.toggle('active', page === 'friends');
+      if (page === 'top') loadLeaderboard();
+    }
+
+    function selectCategory(cat) {
+      openPage('market');
       activeCat = cat;
-      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-      btn.classList.add('active');
+      ['all', 'usernames', 'numbers', 'gifts'].forEach(c => {
+        document.getElementById('tile_' + c).classList.toggle('active', c === cat);
+      });
       renderItems();
     }
 
@@ -508,45 +850,70 @@
       renderItems();
     }
 
-    function renderThumbHtml(item) {
-      if (item.category === 'usernames') {
-        return `<div class="ton-card"><span class="ton-badge">@</span><div class="ton-main">${item.name}</div></div>`;
-      }
-      if (item.category === 'numbers') {
-        return `<div class="ton-card num-card"><span class="ton-badge">#</span><div class="ton-main">${item.name}</div></div>`;
-      }
-      if (item.img) {
-        return `<img src="${item.img}" alt="" onerror="this.parentElement.innerHTML='<div class=ton-card><span class=ton-badge>💎</span><div class=ton-main>${item.name}</div></div>'" />`;
-      }
-      return `<div class="ton-card"><span class="ton-badge">💎</span><div class="ton-main">${item.name}</div></div>`;
+    function populateFilters() {
+      const cols = new Set();
+      const bgs = new Set();
+      allItems.forEach(x => {
+        if (x.category === 'gifts' && x.collection) cols.add(x.collection);
+        if (x.backdrop) bgs.add(x.backdrop);
+      });
+      const colSel = document.getElementById('colFilter');
+      const bgSel = document.getElementById('bgFilter');
+      colSel.innerHTML = '<option value="">Kolleksiya (Barchasi)</option>' + Array.from(cols).sort().map(c => `<option value="${c}">${c}</option>`).join('');
+      bgSel.innerHTML = '<option value="">Fon (Barchasi)</option>' + Array.from(bgs).sort().map(b => `<option value="${b}">${b}</option>`).join('');
     }
 
     function renderItems() {
       const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const col = document.getElementById('colFilter').value;
+      const bg = document.getElementById('bgFilter').value;
+
       let list = allItems.filter(item => {
         if (activeCat !== 'all' && item.category !== activeCat) return false;
+        if (col && item.collection !== col) return false;
+        if (bg && item.backdrop !== bg) return false;
         if (q && !item.name.toLowerCase().includes(q)) return false;
         return true;
       });
       list.sort((a, b) => sortAsc ? a.uzsPerDay - b.uzsPerDay : b.uzsPerDay - a.uzsPerDay);
 
-      document.getElementById('nftCount').textContent = list.length + ' ta NFT';
       const grid = document.getElementById('itemsGrid');
       if (list.length === 0) {
-        grid.innerHTML = '<div class="empty">NFTlar yuklanmoqda, biroz kuting...</div>';
+        grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:40px;color:#64748b;">NFTlar yuklanmoqda, biroz kuting...</div>';
         return;
       }
-      grid.innerHTML = list.slice(0, 120).map(item => `
-        <div class="card" onclick="openNftModal('${item.id}')">
-          <div>
-            <div class="thumb">${renderThumbHtml(item)}</div>
-            <div class="title">${item.name}</div>
-            <div class="sub-tag">${item.category === 'usernames' ? 'Username' : (item.category === 'numbers' ? 'Anonim raqam' : (item.backdrop || 'Telegram Gift'))}</div>
-            <div class="price">${fmtUzs(item.uzsPerDay)} / kun</div>
+      grid.innerHTML = list.slice(0, 120).map(item => {
+        const typeIcon = item.category === 'usernames' ? '@' : (item.category === 'numbers' ? '#' : '🎁');
+        let media = '';
+        if (item.category === 'usernames') {
+          media = `<div class="ton-art"><div class="ton-art-pill">${item.name}</div></div>`;
+        } else if (item.category === 'numbers') {
+          media = `<div class="ton-art num-art"><div class="ton-art-pill">${item.name}</div></div>`;
+        } else if (item.img) {
+          media = `<img src="${item.img}" alt="" onerror="this.parentElement.innerHTML='<div class=ton-art><div class=ton-art-pill>${item.name}</div></div>'" />`;
+        } else {
+          media = `<div class="ton-art"><div class="ton-art-pill">${item.name}</div></div>`;
+        }
+
+        return `
+          <div class="nft-card" onclick="openNftModal('${item.id}')">
+            <div>
+              <div class="nft-media">
+                <span class="badge-tl"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+                <span class="badge-tr">${typeIcon}</span>
+                <span class="badge-bl">Yangi</span>
+                ${media}
+              </div>
+              <div class="nft-title">${item.name}</div>
+              <div class="nft-sub">${item.category === 'usernames' ? 'Username' : (item.category === 'numbers' ? 'Anonim raqam' : (item.backdrop || item.collection))}</div>
+            </div>
+            <div class="nft-foot">
+              <span class="price-chip">${fmtUzs(item.uzsPerDay)}</span>
+              <span class="clock-chip"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span>
+            </div>
           </div>
-          <button class="rent-btn" onclick="event.stopPropagation(); openNftModal('${item.id}')">Ijaraga olish</button>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
     async function openNftModal(itemId) {
@@ -556,7 +923,7 @@
 
       document.getElementById('mTitle').textContent = item.name;
       document.getElementById('mSub').textContent = item.category === 'gifts'
-        ? (item.name.split('#')[0].trim() + (item.backdrop ? ' • ' + item.backdrop : ''))
+        ? (item.collection + (item.backdrop ? ' • ' + item.backdrop : ''))
         : (item.category === 'usernames' ? 'Telegram NFT Username' : 'Anonim +888 Raqam');
       document.getElementById('mDailyPrice').textContent = fmtNum(item.uzsPerDay);
 
@@ -585,15 +952,12 @@
       else if (item.category === 'usernames') tgLink.href = 'https://t.me/' + item.name.replace(/^@/, '');
       else tgLink.href = 'https://fragment.com';
 
-      // Lottie transparent animation or fallback
       if (activeLottie) { activeLottie.destroy(); activeLottie = null; }
       const lottieBox = document.getElementById('modalLottie');
       lottieBox.innerHTML = '';
 
       if (item.slug && window.lottie) {
-        if (item.img) {
-          lottieBox.innerHTML = `<img src="${item.img}" class="hero-fallback-img" alt="" />`;
-        }
+        if (item.img) lottieBox.innerHTML = `<img src="${item.img}" class="hero-float" alt="" />`;
         try {
           const resp = await fetch('/api/nft-lottie?slug=' + encodeURIComponent(item.slug));
           if (resp.ok) {
@@ -611,9 +975,9 @@
           }
         } catch (e) {}
       } else if (item.img) {
-        lottieBox.innerHTML = `<img src="${item.img}" class="hero-fallback-img" alt="" />`;
+        lottieBox.innerHTML = `<img src="${item.img}" class="hero-float" alt="" />`;
       } else {
-        lottieBox.innerHTML = `<div style="font-size:28px;font-weight:800;color:#fff;text-align:center;padding:0 20px;">${item.name}</div>`;
+        lottieBox.innerHTML = `<div style="font-size:28px;font-weight:900;color:#fff;text-align:center;padding:0 20px;">${item.name}</div>`;
       }
 
       recalcModal();
@@ -629,10 +993,8 @@
       if (!selectedItem) return;
       const minD = selectedItem.minDays || 1;
       const maxD = Math.min(30, selectedItem.maxDays || 30);
-      const inp = document.getElementById('mDaysInput');
-      let d = Number(inp.value || minD);
-      if (d < minD) d = minD;
-      if (d > maxD) d = maxD;
+      let d = Number(document.getElementById('mDaysInput').value || minD);
+      d = Math.min(maxD, Math.max(minD, d));
 
       const rentCost = selectedItem.uzsPerDay * d;
       const totalCost = rentCost + serviceFeeUzs;
@@ -660,14 +1022,13 @@
       if (!selectedItem) return;
       const minD = selectedItem.minDays || 1;
       const maxD = Math.min(30, selectedItem.maxDays || 30);
-      let d = Number(document.getElementById('mDaysInput').value || minD);
-      d = Math.min(maxD, Math.max(minD, d));
+      let d = Math.min(maxD, Math.max(minD, Number(document.getElementById('mDaysInput').value || minD)));
       const totalCost = (selectedItem.uzsPerDay * d) + serviceFeeUzs;
       const deficit = Math.max(0, totalCost - userBalance);
 
       if (deficit > 0) {
         closeModal();
-        switchNav('balance');
+        openPage('balance');
         document.getElementById('topupAmount').value = Math.max(10000, deficit);
         showToast("Avval balansingizni to'ldiring");
         return;
@@ -680,13 +1041,13 @@
           body: JSON.stringify({ userId, itemId: selectedItem.id, days: d })
         });
         const data = await res.json();
-        if (!data.ok) return showToast(data.error || 'Xatolik yuz berdi');
-        userBalance = data.user.balance;
-        document.getElementById('userBalance').textContent = fmtUzs(userBalance);
+        if (!data.ok) return showToast(data.error || 'Xatolik');
+        updateBalanceUi(data.user.balance);
         closeModal();
+        loadData();
         showToast(`Muvaffaqiyatli ${d} kunga ijaraga olindi!`);
       } catch (e) {
-        showToast('Server bilan aloqa xatosi');
+        showToast('Server xatosi');
       }
     }
 
@@ -697,9 +1058,76 @@
       showToast('NFT havolasi nusxalandi!');
     }
 
+    function updateBalanceUi(bal) {
+      userBalance = bal || 0;
+      document.getElementById('userBalance').textContent = fmtNum(userBalance);
+      document.getElementById('srvBalText').textContent = fmtUzs(userBalance);
+    }
+
+    // Xizmatlar (Stars & Premium)
+    function toggleSrvBox(boxId) {
+      document.getElementById('starsBox').style.display = boxId === 'starsBox' ? 'block' : 'none';
+      document.getElementById('premBox').style.display = boxId === 'premBox' ? 'block' : 'none';
+    }
+
+    function pickStars(cnt, el) {
+      selectedStars = cnt;
+      document.querySelectorAll('#starsBox .pkg-card').forEach(c => c.classList.remove('active'));
+      el.classList.add('active');
+      document.getElementById('starsBuyBtn').textContent = `Stars yuborish (${fmtUzs(cnt * 250)})`;
+    }
+
+    async function orderStars() {
+      const target = document.getElementById('starsUser').value.trim();
+      const cost = selectedStars * 250;
+      if (!target) return showToast("@username kiriting");
+      if (userBalance < cost) {
+        openPage('balance');
+        document.getElementById('topupAmount').value = cost - userBalance;
+        return showToast("Balans yetarli emas, to'ldiring");
+      }
+      const res = await fetch('/api/service/order', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId, type: 'Stars', targetUsername: target, amountOrMonths: selectedStars + ' Stars', totalCost: cost })
+      });
+      const data = await res.json();
+      if (!data.ok) return showToast(data.error || 'Xatolik');
+      updateBalanceUi(data.user.balance);
+      showToast(`${selectedStars} Stars buyurtmasi qabul qilindi!`);
+    }
+
+    function pickPrem(months, price, el) {
+      selectedPremMonths = months;
+      selectedPremPrice = price;
+      document.querySelectorAll('#premBox .pkg-card').forEach(c => c.classList.remove('active'));
+      el.classList.add('active');
+      document.getElementById('premBuyBtn').textContent = `Premium sotib olish (${fmtUzs(price)})`;
+    }
+
+    async function orderPrem() {
+      const target = document.getElementById('premUser').value.trim();
+      if (!target) return showToast("@username kiriting");
+      if (userBalance < selectedPremPrice) {
+        openPage('balance');
+        document.getElementById('topupAmount').value = selectedPremPrice - userBalance;
+        return showToast("Balans yetarli emas");
+      }
+      const res = await fetch('/api/service/order', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId, type: 'Premium', targetUsername: target, amountOrMonths: selectedPremMonths + ' oy', totalCost: selectedPremPrice })
+      });
+      const data = await res.json();
+      if (!data.ok) return showToast(data.error || 'Xatolik');
+      updateBalanceUi(data.user.balance);
+      showToast(`${selectedPremMonths} oylik Premium buyurtmasi qabul qilindi!`);
+    }
+
+    // Balans
     function pickTopup(amt, btn) {
       document.getElementById('topupAmount').value = amt;
-      document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('#pageBalance .pkg-card').forEach(b => b.classList.remove('active'));
       if (btn) btn.classList.add('active');
     }
 
@@ -711,21 +1139,73 @@
     async function requestTopup() {
       const amountUzs = Number(document.getElementById('topupAmount').value || 0);
       if (amountUzs < 10000) return showToast("Minimal to'ldirish summasi 10 000 so'm");
-      try {
-        const res = await fetch('/api/topup/request', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ userId, amountUzs })
-        });
-        const data = await res.json();
-        if (!data.ok) return showToast(data.error || 'Xatolik');
-        document.getElementById('topupAmount').value = '';
-        showToast("To'lov so'rovi qabul qilindi: " + data.orderId);
-      } catch (e) {
-        showToast('Tarmoq xatosi');
-      }
+      const res = await fetch('/api/topup/request', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId, amountUzs })
+      });
+      const data = await res.json();
+      if (!data.ok) return showToast(data.error || 'Xatolik');
+      document.getElementById('topupAmount').value = '';
+      showToast("To'lov so'rovi yuborildi: " + data.orderId);
     }
 
+    // Top Reyting
+    function setRankPeriod(p) {
+      document.getElementById('segWeek').classList.toggle('active', p === 'week');
+      document.getElementById('segMonth').classList.toggle('active', p === 'month');
+      loadLeaderboard(p === 'month' ? 1.5 : 1);
+    }
+
+    async function loadLeaderboard(mult = 1) {
+      try {
+        const res = await fetch('/api/leaderboard');
+        const data = await res.json();
+        if (!data.ok) return;
+        const list = data.top.map(u => ({ ...u, totalSpent: Math.round(u.totalSpent * mult) }));
+        const p1 = list[0] || { name: 'HKB', totalSpent: 100000, rentCount: 2 };
+        const p2 = list[1] || { name: 'User 2', totalSpent: 98000, rentCount: 3 };
+        const p3 = list[2] || { name: 'User 3', totalSpent: 91000, rentCount: 5 };
+
+        document.getElementById('podiumGrid').innerHTML = `
+          <div class="podium-card">
+            <div class="pod-ava">${p2.name.charAt(0)}<span class="pod-rank" style="background:#cbd5e1;">2</span></div>
+            <b style="font-size:12px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${p2.name}</b>
+            <span style="font-size:12px;font-weight:800;color:#38bdf8;">${fmtNum(p2.totalSpent)}</span>
+            <small style="display:block;font-size:10px;color:#64748b;">${p2.rentCount} ta xarid</small>
+          </div>
+          <div class="podium-card first">
+            <div style="font-size:16px;margin-bottom:2px;">👑</div>
+            <div class="pod-ava">${p1.name.charAt(0)}<span class="pod-rank">1</span></div>
+            <b style="font-size:13px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${p1.name}</b>
+            <span style="font-size:13.5px;font-weight:900;color:#fbbf24;">${fmtNum(p1.totalSpent)}</span>
+            <small style="display:block;font-size:10px;color:#94a3b8;">${p1.rentCount} ta xarid</small>
+          </div>
+          <div class="podium-card">
+            <div class="pod-ava">${p3.name.charAt(0)}<span class="pod-rank" style="background:#d97706;color:#fff;">3</span></div>
+            <b style="font-size:12px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${p3.name}</b>
+            <span style="font-size:12px;font-weight:800;color:#38bdf8;">${fmtNum(p3.totalSpent)}</span>
+            <small style="display:block;font-size:10px;color:#64748b;">${p3.rentCount} ta xarid</small>
+          </div>
+        `;
+
+        document.getElementById('topList').innerHTML = list.slice(3).map((u, idx) => `
+          <div class="top-row">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <span style="width:20px;font-size:12px;font-weight:800;color:#64748b;">${idx + 4}</span>
+              <div style="width:34px;height:34px;border-radius:999px;background:#1e2436;display:flex;align-items:center;justify-content:center;font-weight:800;">${u.name.charAt(0)}</div>
+              <div>
+                <b style="font-size:13px;display:block;">${u.name}</b>
+                <small style="font-size:11px;color:#64748b;">${u.rentCount} ta xarid</small>
+              </div>
+            </div>
+            <b style="font-size:13px;color:#fbbf24;">${fmtUzs(u.totalSpent)}</b>
+          </div>
+        `).join('');
+      } catch (e) {}
+    }
+
+    // Referal
     function copyRef() {
       copyTextSafe(document.getElementById('refLink').value);
       showToast('Referal havola nusxalandi!');
@@ -733,7 +1213,7 @@
 
     function shareRef() {
       const link = document.getElementById('refLink').value;
-      const shareUrl = 'https://t.me/share/url?url=' + encodeURIComponent(link) + '&text=' + encodeURIComponent('FRENT Market — Telegram NFT Gift, @username va +888 raqamlarni arzon narxda ijaraga oling!');
+      const shareUrl = 'https://t.me/share/url?url=' + encodeURIComponent(link) + '&text=' + encodeURIComponent('FRENT Market — Telegram NFT Gift, @username va +888 raqamlarni kunlik ijaraga oling!');
       if (tg && tg.openTelegramLink) tg.openTelegramLink(shareUrl);
       else window.open(shareUrl, '_blank');
     }
@@ -744,6 +1224,7 @@
         const cData = await cRes.json();
         if (cData.ok && Array.isArray(cData.items)) {
           allItems = cData.items;
+          populateFilters();
           renderItems();
           if (allItems.length === 0 || cData.isFetching) {
             setTimeout(fetchCatalog, 3000);
@@ -759,35 +1240,43 @@
         const uRes = await fetch('/api/user/' + encodeURIComponent(userId) + '?name=' + encodeURIComponent(userName) + '&username=' + encodeURIComponent(userHandle) + '&ref=' + encodeURIComponent(startParam));
         const uData = await uRes.json();
         if (uData.ok && uData.user) {
-          userBalance = uData.user.balance || 0;
+          updateBalanceUi(uData.user.balance || 0);
           serviceFeeUzs = uData.serviceFeeUzs || 1800;
           botUsername = uData.botUsername || '';
-          document.getElementById('userBalance').textContent = fmtUzs(userBalance);
           document.getElementById('refCount').textContent = uData.user.refCount || 0;
           document.getElementById('refEarned').textContent = fmtUzs(uData.user.refEarned || 0);
           if (uData.cardNumber) document.getElementById('cardNumText').textContent = uData.cardNumber;
           if (uData.cardHolder) document.getElementById('cardHolderText').textContent = uData.cardHolder;
 
-          const inviteUrl = botUsername
+          document.getElementById('refLink').value = botUsername
             ? ('https://t.me/' + botUsername + '?start=ref_' + userId)
             : (location.origin + '?startapp=ref_' + userId);
-          document.getElementById('refLink').value = inviteUrl;
 
-          const refListEl = document.getElementById('refList');
           if (Array.isArray(uData.referrals) && uData.referrals.length > 0) {
-            refListEl.innerHTML = uData.referrals.map(r => `
-              <div class="ref-item">
-                <div>
-                  <b style="font-size:13px;display:block;">${r.name}</b>
-                  <span style="font-size:11px;color:#94a3b8;">Jami xarajat: ${fmtUzs(r.totalSpent)}</span>
-                </div>
-                <b style="font-size:13px;color:#34d399;">+${fmtUzs(r.earnedFromUser)}</b>
+            document.getElementById('refList').innerHTML = uData.referrals.map(r => `
+              <div class="top-row">
+                <div><b style="font-size:13px;display:block;">${r.name}</b><small style="color:#94a3b8;">Xarajat: ${fmtUzs(r.totalSpent)}</small></div>
+                <b style="color:#34d399;font-size:13px;">+${fmtUzs(r.earnedFromUser)}</b>
               </div>
             `).join('');
           }
+
+          const rList = document.getElementById('rentalsList');
+          if (Array.isArray(uData.rentals) && uData.rentals.length > 0) {
+            rList.innerHTML = uData.rentals.map(r => `
+              <div class="top-row">
+                <div>
+                  <b style="font-size:14px;display:block;">${r.name}</b>
+                  <small style="color:#94a3b8;">Muddat: ${r.days} kun • ${fmtUzs(r.totalCost)}</small>
+                </div>
+                <span style="background:rgba(16,185,129,0.16);color:#34d399;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:800;">Faol</span>
+              </div>
+            `).join('');
+          } else {
+            rList.innerHTML = '<div class="panel" style="text-align:center;color:#64748b;padding:36px 16px;">Hozircha faol ijaralaringiz yo\'q. Bozordan birinchi NFTni tanlang!</div>';
+          }
         }
       } catch (e) {}
-
       fetchCatalog();
     }
 
