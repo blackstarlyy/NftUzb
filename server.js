@@ -149,18 +149,18 @@ app.post('/bot/webhook', async (req, res) => {
     res.json({ ok: true });
   } catch (err) {
     console.error('Webhook xatosi:', err.message);
-    res.status(500).json({ ok: false });
+function buildNftImageUrl(name, category) {
+  const clean = String(name || '').trim();
+  if (category === 'gifts' && clean.includes('#')) {
+    const parts = clean.split('#');
+    const slug = parts[0].toLowerCase().replace(/[^a-z0-9]/g, '');
+    const num = (parts[1] || '').replace(/[^0-9]/g, '');
+    if (slug && num) {
+      return 'https://nft.fragment.com/gift/' + slug + '-' + num + '.medium.jpg';
+    }
   }
-});
-
-app.get('/api/set-webhook', async (req, res) => {
-  const result = await setupBotWebhook();
-  res.json({ appUrl: APP_URL, webhook: result });
-});
-
-let cachedCatalog = [];
-let isFetching = false;
-let lastMarketappDebug = { status: null, error: '', count: 0, bodyPreview: '' };
+  return '';
+}
 
 function normalizeMarketappItem(raw, category, idx) {
   const nft = raw.nft || raw.item || raw.asset || raw;
@@ -177,7 +177,7 @@ function normalizeMarketappItem(raw, category, idx) {
   const minDays = Math.max(1, minSec > 1000 ? Math.round(minSec / 86400) : minSec);
   const maxDays = Math.max(minDays, maxSec > 1000 ? Math.round(maxSec / 86400) : maxSec);
 
-  const img = raw.image_url || raw.preview_url || nft.image || meta.image || '';
+  const img = raw.image_url || raw.preview_url || nft.image || meta.image || buildNftImageUrl(name, category);
   return {
     id: String(addr || raw.id || (category + '_' + idx)),
     address: addr,

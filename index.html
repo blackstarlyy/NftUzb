@@ -268,7 +268,7 @@
       grid.innerHTML = list.map(item => `
         <div class="card">
           <div>
-            <div class="thumb">${item.img ? `<img src="${item.img}" alt="" />` : '🎁'}</div>
+            <div class="thumb">${item.img ? `<img src="${item.img}" loading="lazy" onerror="this.onerror=null;this.parentElement.textContent='🎁';" alt="" />` : (item.category === 'usernames' ? '💎' : item.category === 'numbers' ? '📱' : '🎁')}</div>
             <div class="title">${item.name}</div>
             <div class="price">${fmtUzs(item.uzsPerDay)} / kun</div>
           </div>
