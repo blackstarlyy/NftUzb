@@ -59,7 +59,7 @@ app.post('/bot/webhook', async (req, res) => {
 app.get('/api/set-webhook', async (req, res) => res.json({ appUrl: APP_URL, webhook: await setupBotWebhook() }));
 let cachedCatalog = [];
 let isFetching = false;
-let lastMarketappDebug = { status: null, error: '', count: 0 };
+let lastMarketappDebug = { status: null, error: '', count: 0, bodyPreview: '', triedUrl: '' };
 function normalizeMarketappItem(raw, category, idx) {
   const nft = raw.nft || raw.item || raw.asset || raw;
   const meta = nft.metadata || raw.metadata || {};
@@ -87,10 +87,10 @@ async function fetchAllPagesForCategory(endpoint, category) {
       url.searchParams.set('page', String(page));
       url.searchParams.set('offset', String(offset));
       const cleanToken = MARKETAPP_TOKEN.replace(/^Bearer\s+/i, '').trim();
+      url.searchParams.set('api_key', cleanToken);
+      url.searchParams.set('token', cleanToken);
       const resp = await fetch(url.toString(), { headers: { Authorization: 'Bearer ' + cleanToken, 'X-API-Key': cleanToken, 'api-key': cleanToken, 'x-api-key': cleanToken, Accept: 'application/json' } });
-      if (page === 1) lastMarketappDebug.status = resp.status;
-      if (!resp.ok) { if (page === 1) lastMarketappDebug.error = 'HTTP ' + resp.status; break; }
-      const data = await resp.json();
+      if (page === 1) { lastMarketappDebug.status = resp.status; lastMarketappDebug.triedUrl = url.toString().replace(cleanToken, '***'); }
       const list = Array.isArray(data) ? data : (data.items || data.results || data.data || data.nfts || []);
       if (!Array.isArray(list) || list.length === 0) break;
       let added = 0;
