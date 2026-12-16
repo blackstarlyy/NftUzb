@@ -1,5 +1,5 @@
 {
-  "name": "premiumuzb-market",
+  "name": "nftuzb-market",
   "version": "1.0.0",
   "main": "server.js",
   "scripts": {
@@ -8,6 +8,7 @@
   "dependencies": {
     "better-sqlite3": "^11.0.0",
     "cors": "^2.8.5",
-    "express": "^4.19.2"
+    "express": "^4.19.2",
+    "telegram": "^2.24.16"
   }
 }
