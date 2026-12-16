@@ -1212,37 +1212,7 @@
       currentLang = lang === 'ru' ? 'ru' : 'uz';
       localStorage.setItem('frent_lang', currentLang);
       document.documentElement.lang = currentLang;
-  
-    let linkingRentalId = '';
-    function openLinkModal(rId, rName) {
-      linkingRentalId = rId;
-      document.getElementById('linkItemName').textContent = rName;
-      document.getElementById('linkPayloadInput').value = localStorage.getItem('frent_ton_addr') || '';
-      document.getElementById('linkModal').classList.add('open');
-    }
-    function closeLinkModal() {
-      document.getElementById('linkModal').classList.remove('open');
-    }
-    async function submitRentalLink() {
-      const val = document.getElementById('linkPayloadInput').value.trim();
-      if (!val) return showToast('TON manzil yoki havolani kiriting');
-      try {
-        const res = await fetch('/api/rentals/link', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ userId, rentalId: linkingRentalId, linkData: val })
-        });
-        const data = await res.json();
-        if (!data.ok) return showToast(data.error || t().serverErrToast);
-        closeLinkModal();
-        showToast(currentLang === 'ru' ? '✅ Запрос на подключение отправлен!' : '✅ Ulash so'rovi yuborildi!');
-        loadUser();
-      } catch (e) {
-        showToast(t().serverErrToast);
-      }
-    }
-
-    applyTranslations();
+      applyTranslations();
     }
 
     function applyTranslations() {
@@ -1972,7 +1942,7 @@
             ${!isConnected ? `
               <div style="margin-top:10px;padding-top:10px;border-top:1px solid #202636;display:flex;justify-content:space-between;align-items:center;gap:8px;">
                 <small style="font-size:11px;color:#94a3b8;">${r.tonAddress ? ('TON: ' + r.tonAddress.slice(0, 8) + '...') : 'Profilga / hamyonga ulash'}</small>
-                <button class="link-btn-mini" onclick="openLinkModal('${r.id}', '${r.name.replace(/'/g, "\'")}')">${tr.connectBtn}</button>
+                <button class="link-btn-mini" onclick="openLinkModal('${r.id}', '${r.name.replace(/'/g, "\\'")}')">${tr.connectBtn}</button>
               </div>
             ` : ''}
           </div>
@@ -2029,7 +1999,7 @@
         const data = await res.json();
         if (!data.ok) return showToast(data.error || t().serverErrToast);
         closeLinkModal();
-        showToast(currentLang === 'ru' ? '✅ Запрос на подключение отправлен!' : '✅ Ulash so'rovi yuborildi!');
+        showToast(currentLang === 'ru' ? '✅ Запрос на подключение отправлен!' : '✅ Ulash so\'rovi yuborildi!');
         loadUser();
       } catch (e) {
         showToast(t().serverErrToast);
