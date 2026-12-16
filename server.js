@@ -2,6 +2,8 @@ const express = require('express');
 const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
+const { TonClient, WalletContractV4, internal, toNano, fromNano, Address } = require('@ton/ton');
+const { mnemonicToPrivateKey } = require('@ton/crypto');
 
 const app = express();
 app.use(express.json());
@@ -10,6 +12,8 @@ app.use(express.static(__dirname));
 const PORT = process.env.PORT || 3000;
 const BOT_TOKEN = (process.env.BOT_TOKEN || process.env.TELEGRAM_BOT_TOKEN || '').trim();
 const MARKETAPP_TOKEN = (process.env.MARKETAPP_TOKEN || '').trim();
+const TON_WALLET_MNEMONIC = (process.env.TON_WALLET_MNEMONIC || '').trim();
+const TONCENTER_API_KEY = (process.env.TONCENTER_API_KEY || '').trim();
 const APP_URL = (process.env.APP_URL || process.env.RENDER_EXTERNAL_URL || 'https://nftuzb.onrender.com').trim();
 const ADMIN_CHAT_ID = (process.env.ADMIN_CHAT_ID || '').trim();
 const WELCOME_GIF_URL = (process.env.WELCOME_GIF_URL || 'https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExaG5wYnB6b2l4a3B6d3F2b2R2eGZ6Y3F4Y3F4Y3F4Y3F4Y3F4/3o7TKSjRrfIPjeiVyM/giphy.gif').trim();
@@ -31,6 +35,71 @@ let db = {
   cardNumber: '5614 6820 0349 5852',
   cardHolder: 'Sindarov Tölqin'
 };
+
+// --- TON WALLET AUTOMATION ENGINE ---
+const tonClient = new TonClient({
+  endpoint: 'https://toncenter.com/api/v2/jsonRPC',
+  apiKey: TONCENTER_API_KEY || undefined
+});
+
+let treasuryWallet = null;
+let treasuryKeyPair = null;
+let treasuryAddressStr = '';
+
+async function initTreasuryWallet() {
+  if (!TON_WALLET_MNEMONIC) {
+    console.warn('TON_WALLET_MNEMONIC topilmadi — avtomatik TON tolov ochiq emas.');
+    return;
+  }
+  try {
+    const words = TON_WALLET_MNEMONIC.split(/\s+/).filter(Boolean);
+    if (words.length !== 24 && words.length !== 12) {
+      console.error('TON_WALLET_MNEMONIC xato uzunlikda:', words.length);
+      return;
+    }
+    treasuryKeyPair = await mnemonicToPrivateKey(words);
+    treasuryWallet = WalletContractV4.create({
+      workchain: 0,
+      publicKey: treasuryKeyPair.publicKey
+    });
+    treasuryAddressStr = treasuryWallet.address.toString({ bounceable: false });
+    console.log('Kasa TON hamyoni ulanmoqda:', treasuryAddressStr);
+  } catch (err) {
+    console.error('TON hamyon init xatosi:', err.message);
+  }
+}
+
+async function getTreasuryBalanceTon() {
+  if (!treasuryWallet) return 0;
+  try {
+    const bal = await tonClient.getBalance(treasuryWallet.address);
+    return Number(fromNano(bal));
+  } catch (err) {
+    return 0;
+  }
+}
+
+async function sendTonTransfer(toAddress, amountTon, comment = '') {
+  if (!treasuryWallet || !treasuryKeyPair) {
+    throw new Error('Kasa TON hamyoni sozlanmagan');
+  }
+  const dest = Address.parse(toAddress);
+  const contract = tonClient.open(treasuryWallet);
+  const seqno = await contract.getSeqno();
+  await contract.sendTransfer({
+    seqno,
+    secretKey: treasuryKeyPair.secretKey,
+    messages: [
+      internal({
+        to: dest,
+        value: toNano(String(amountTon)),
+        bounce: false,
+        body: comment || undefined
+      })
+    ]
+  });
+  return { ok: true, seqno };
+}
 
 function loadDbFromDisk() {
   try {
@@ -63,10 +132,7 @@ async function loadDbFromRedis() {
     const resp = await fetch(UPSTASH_URL + '/get/' + encodeURIComponent(REDIS_DB_KEY), {
       headers: { Authorization: 'Bearer ' + UPSTASH_TOKEN }
     });
-    if (!resp.ok) {
-      console.error('Redis ulanish xatosi HTTP:', resp.status);
-      return false;
-    }
+    if (!resp.ok) return false;
     const data = await resp.json();
     if (data && data.result) {
       const parsed = typeof data.result === 'string' ? JSON.parse(data.result) : data.result;
@@ -77,10 +143,7 @@ async function loadDbFromRedis() {
           users: { ...(db.users || {}), ...(parsed.users || {}) }
         };
         saveDbToDisk();
-        console.log('Redisdan muvaffaqiyatli yuklandi. Foydalanuvchilar soni:', Object.keys(db.users).length);
       }
-    } else {
-      console.log('Redisda eski baza topilmadi, yangi baza yaratiladi.');
     }
     isDbReady = true;
     return true;
@@ -135,6 +198,7 @@ function getUser(id, name = '', username = '', ref = '') {
             refCount: 0,
             refEarned: 0,
             referredBy: '',
+            tonAddress: '',
             joinedAt: Date.now()
           };
         }
@@ -151,6 +215,7 @@ function getUser(id, name = '', username = '', ref = '') {
       refCount: 0,
       refEarned: 0,
       referredBy,
+      tonAddress: '',
       joinedAt: Date.now()
     };
     changed = true;
@@ -202,11 +267,11 @@ async function sendTg(chatId, text, replyMarkup = null) {
   }
 }
 
-async function notifyAdmin(htmlText) {
+async function notifyAdmin(htmlText, replyMarkup = null) {
   const targets = [ADMIN_CHAT_ID, '@frentmarket'].filter(Boolean);
   for (const target of targets) {
     try {
-      const res = await sendTg(target, htmlText);
+      const res = await sendTg(target, htmlText, replyMarkup);
       if (res && res.ok) break;
     } catch (e) {}
   }
@@ -268,6 +333,27 @@ async function setupBotWebhook() {
 app.post('/bot/webhook', async (req, res) => {
   try {
     const update = req.body || {};
+
+    if (update.callback_query) {
+      const cq = update.callback_query;
+      const dataStr = String(cq.data || '');
+      if (dataStr.startsWith('rnt_done_')) {
+        const rntId = dataStr.replace('rnt_done_', '');
+        const rnt = db.rentals.find(r => r.id === rntId);
+        if (rnt) {
+          rnt.deliveryStatus = 'connected';
+          await saveDb();
+          await sendTg(rnt.userId, '✅ <b>' + rnt.name + '</b> muvaffaqiyatli profilingizga ulandi! ("Ijaralarim" bo\'limini tekshiring)');
+        }
+        await fetch('https://api.telegram.org/bot' + BOT_TOKEN + '/answerCallbackQuery', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ callback_query_id: cq.id, text: '✅ Ulandi deb belgilandi!' })
+        }).catch(() => {});
+      }
+      return res.json({ ok: true });
+    }
+
     const msg = update.message || update.edited_message;
     if (msg && msg.text && msg.chat) {
       const chatId = msg.chat.id;
@@ -322,6 +408,17 @@ app.post('/bot/webhook', async (req, res) => {
 app.get('/api/set-webhook', async (req, res) => {
   const result = await setupBotWebhook();
   res.json({ appUrl: APP_URL, webhook: result });
+});
+
+app.get('/api/wallet-status', async (req, res) => {
+  const tonBal = await getTreasuryBalanceTon();
+  res.json({
+    ok: true,
+    configured: Boolean(treasuryWallet),
+    address: treasuryAddressStr,
+    balanceTon: tonBal,
+    balanceUzsApprox: Math.round(tonBal * db.rateUzs)
+  });
 });
 
 app.get('/api/db-status', (req, res) => {
@@ -432,6 +529,7 @@ function normalizeMarketappItem(raw, category, idx) {
   return {
     id: String(addr || raw.id || (category + '_' + idx)),
     address: addr,
+    orderId: raw.order_id || raw.id || '',
     name,
     collection,
     category,
@@ -449,20 +547,71 @@ function normalizeMarketappItem(raw, category, idx) {
   };
 }
 
-async function requestMarketappUrl(targetUrl) {
+async function requestMarketappUrl(targetUrl, options = {}) {
   const cleanToken = MARKETAPP_TOKEN.replace(/^Bearer\s+/i, '').trim();
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 8000);
+  const timer = setTimeout(() => controller.abort(), 10000);
   try {
     return await fetch(targetUrl, {
+      method: options.method || 'GET',
       signal: controller.signal,
       headers: {
         Authorization: cleanToken,
-        Accept: 'application/json'
-      }
+        Accept: 'application/json',
+        ...(options.body ? { 'Content-Type': 'application/json' } : {})
+      },
+      body: options.body ? JSON.stringify(options.body) : undefined
     });
   } finally {
     clearTimeout(timer);
+  }
+}
+
+async function executeMarketappAutoRent(item, days, recipientTonAddress) {
+  if (!MARKETAPP_TOKEN || !treasuryWallet) {
+    return { automated: false, reason: 'wallet_or_token_missing' };
+  }
+  if (!recipientTonAddress) {
+    return { automated: false, reason: 'no_recipient_wallet' };
+  }
+  try {
+    Address.parse(recipientTonAddress);
+  } catch (e) {
+    return { automated: false, reason: 'invalid_ton_address' };
+  }
+
+  const totalTonNeeded = Number((item.tonPerDay * days + 0.05).toFixed(4));
+  const currentTon = await getTreasuryBalanceTon();
+  if (currentTon < totalTonNeeded) {
+    return {
+      automated: false,
+      insufficientTreasury: true,
+      reason: `Kasa TON balans yetarli emas (${currentTon.toFixed(2)} TON < ${totalTonNeeded} TON)`
+    };
+  }
+
+  try {
+    const resp = await requestMarketappUrl('https://api.marketapp.org/v1/rent/order/', {
+      method: 'POST',
+      body: {
+        nft_address: item.address || item.id,
+        duration: days * 86400,
+        renter_address: recipientTonAddress
+      }
+    });
+    if (resp.ok) {
+      const orderData = await resp.json();
+      const payTo = orderData.address || orderData.pay_to || orderData.destination;
+      const payAmount = orderData.amount_ton || (orderData.amount ? Number(orderData.amount) / 1e9 : totalTonNeeded);
+      const payloadComment = orderData.comment || orderData.payload || '';
+      if (payTo) {
+        const tx = await sendTonTransfer(payTo, payAmount, payloadComment);
+        return { automated: true, txSeqno: tx.seqno, payTo, payAmount };
+      }
+    }
+    return { automated: false, reason: 'marketapp_api_manual_fallback' };
+  } catch (err) {
+    return { automated: false, reason: err.message };
   }
 }
 
@@ -664,16 +813,28 @@ app.post('/api/service-order', async (req, res) => {
 
 app.post('/api/rent', async (req, res) => {
   try {
-    const { userId, itemId, days } = req.body || {};
+    const { userId, itemId, days, tonAddress } = req.body || {};
     const u = getUser(userId);
     const d = Math.min(30, Math.max(1, Number(days || 1)));
     const item = cachedCatalog.find(x => x.id === String(itemId));
     if (!item) return res.status(404).json({ ok: false, error: 'NFT topilmadi' });
 
+    const cleanTonAddr = String(tonAddress || u.tonAddress || '').trim();
+    if (cleanTonAddr) {
+      u.tonAddress = cleanTonAddr;
+    }
+
     const rentCost = item.uzsPerDay * d;
     const totalCost = rentCost + db.serviceFeeUzs;
     if (u.balance < totalCost) {
       return res.status(400).json({ ok: false, error: 'Balans yetarli emas' });
+    }
+
+    const autoResult = await executeMarketappAutoRent(item, d, cleanTonAddr);
+
+    if (autoResult.insufficientTreasury) {
+      await notifyAdmin('⚠️ <b>DIQQAT: Kasa TON hamyonda mablag\' yetarli emas!</b>\n' + autoResult.reason);
+      return res.status(503).json({ ok: false, error: "Tizim kassasida TON vaqtincha yetarli emas, birozdan so'ng urinib ko'ring." });
     }
 
     u.balance -= totalCost;
@@ -686,27 +847,83 @@ app.post('/api/rent', async (req, res) => {
       db.users[u.referredBy].refEarned += cashback;
     }
 
+    const rentalId = 'RNT_' + Date.now();
+    const deliveryStatus = autoResult.automated ? 'connected' : 'pending_link';
     const rental = {
-      id: 'RNT_' + Date.now(),
+      id: rentalId,
       userId: u.id,
       itemId: item.id,
       name: item.name,
+      category: item.category,
       img: item.img,
       days: d,
       totalCost,
+      tonAddress: cleanTonAddr,
+      deliveryStatus,
+      txSeqno: autoResult.txSeqno || null,
       expiresAt: Date.now() + d * 86400000,
       createdAt: Date.now()
     };
     db.rentals.unshift(rental);
     await saveDb();
+
+    const adminMarkup = {
+      inline_keyboard: [
+        [{ text: '✅ Ulandi (Tasdiqlash)', callback_data: 'rnt_done_' + rentalId }]
+      ]
+    };
+
     await notifyAdmin(
-      '🎁 <b>Yangi NFT Ijara</b>\n' +
+      (autoResult.automated ? '⚡ <b>AVTOMATIK NFT IJARA BAJARILDI!</b>' : '🎁 <b>Yangi NFT Ijara (Ulash kutilmoqda)</b>') + '\n' +
+      'ID: <code>' + rentalId + '</code>\n' +
       'Foydalanuvchi: <b>' + u.name + '</b> (' + (u.username ? '@' + u.username : u.id) + ')\n' +
       'NFT: <b>' + item.name + '</b> (' + d + ' kun)\n' +
-      'Jami: <b>' + totalCost.toLocaleString('uz-UZ') + " so'm</b>"
+      'TON Hamyon: <code>' + (cleanTonAddr || 'Kiritilmagan (Ulash tugmasi orqali)') + '</code>\n' +
+      'Holat: <b>' + (autoResult.automated ? '✅ Avto-yuborildi' : '⏳ Ulash kutilmoqda') + '</b>\n' +
+      'Jami: <b>' + totalCost.toLocaleString('uz-UZ') + " so'm</b>",
+      autoResult.automated ? null : adminMarkup
     );
 
-    res.json({ ok: true, rental, user: u });
+    res.json({ ok: true, rental, user: u, automated: autoResult.automated });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+app.post('/api/rentals/link', async (req, res) => {
+  try {
+    const { userId, rentalId, linkData } = req.body || {};
+    const u = getUser(userId);
+    const rnt = db.rentals.find(r => r.id === String(rentalId) && r.userId === u.id);
+    if (!rnt) return res.status(404).json({ ok: false, error: 'Ijara topilmadi' });
+
+    const cleanLink = String(linkData || '').trim();
+    if (!cleanLink) return res.status(400).json({ ok: false, error: "TON manzil yoki Ulash havolasini kiriting" });
+
+    rnt.linkPayload = cleanLink;
+    rnt.deliveryStatus = 'linking_requested';
+    if (!cleanLink.startsWith('tc://') && !cleanLink.startsWith('http')) {
+      u.tonAddress = cleanLink;
+      rnt.tonAddress = cleanLink;
+    }
+    await saveDb();
+
+    const adminMarkup = {
+      inline_keyboard: [
+        [{ text: '✅ Ulandi (Tasdiqlash)', callback_data: 'rnt_done_' + rnt.id }]
+      ]
+    };
+
+    await notifyAdmin(
+      '🔗 <b>YANGI "ULASH" SO\'ROVI!</b>\n' +
+      'Ijara ID: <code>' + rnt.id + '</code>\n' +
+      'Foydalanuvchi: <b>' + u.name + '</b> (' + (u.username ? '@' + u.username : u.id) + ')\n' +
+      'NFT / Username: <b>' + rnt.name + '</b> (' + rnt.days + ' kun)\n' +
+      'Yuborilgan manzil / Link:\n<code>' + cleanLink + '</code>',
+      adminMarkup
+    );
+
+    res.json({ ok: true, rental: rnt });
   } catch (err) {
     res.status(500).json({ ok: false, error: err.message });
   }
@@ -715,9 +932,10 @@ app.post('/api/rent', async (req, res) => {
 async function startServer() {
   loadDbFromDisk();
   await loadDbFromRedis();
+  await initTreasuryWallet();
 
   app.listen(PORT, () => {
-    console.log('FRENT Market Pro running on port', PORT);
+    console.log('FRENT Market Pro v2.4 running on port', PORT);
     fetchBotUsername();
     setupBotWebhook();
     setTimeout(() => {

@@ -498,6 +498,20 @@
       padding: 12px 14px; border-radius: 14px; font-size: 13px; font-weight: 600;
       text-align: center; display: none;
     }
+
+    .link-btn-mini {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #fff; border: none; border-radius: 10px;
+      padding: 7px 12px; font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+    .status-pill-wait {
+      background: rgba(245, 158, 11, 0.16); color: #fbbf24;
+      padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 800;
+    }
+    .status-pill-ok {
+      background: rgba(16, 185, 129, 0.16); color: #34d399;
+      padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 800;
+    }
   </style>
 </head>
 <body>
@@ -841,6 +855,9 @@
         <label style="display:block;font-size:12.5px;color:#94a3b8;margin-bottom:6px;" id="mDaysLabel">Necha kunga? (1–30)</label>
         <input id="mDaysInput" type="number" min="1" max="30" value="1" class="input" oninput="recalcModal()" />
 
+        <label style="display:block;font-size:12.5px;color:#94a3b8;margin-bottom:6px;" id="mTonLabel">TON hamyon manzili (ixtiyoriy — avto-yuborish uchun)</label>
+        <input id="mTonInput" type="text" placeholder="UQ... yoki EQ... (bo'sh qoldirsangiz keyin Ulash orqali ulaysiz)" class="input" />
+
         <div class="calc-box">
           <div class="calc-row"><span id="cRentLabel">Ijara:</span><b id="cRentVal">0 so'm</b></div>
           <div class="calc-row"><span id="cFeeLabel">Xizmat haqi:</span><b id="cFeeVal">2 200 so'm</b></div>
@@ -865,6 +882,26 @@
           <span id="mOpenTgBtn" onclick="openOnTelegram()">Telegram'da ko'rish</span>
         </div>
       </div>
+    </div>
+  </div>
+
+
+  <!-- ULASH (CONNECT TO PROFILE / WALLET) MODAL -->
+  <div class="modal-bg" id="linkModal" onclick="if(event.target===this) closeLinkModal()">
+    <div class="modal-sheet" style="padding:20px 16px 28px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h3 id="linkModalTitle" style="font-size:19px;font-weight:900;">🔗 Profilingizga ulash</h3>
+        <button class="modal-close" style="position:static;" onclick="closeLinkModal()">✕</button>
+      </div>
+      <p id="linkModalDesc" style="font-size:12.5px;color:#94a3b8;line-height:1.5;margin-bottom:12px;">
+        TON hamyon manzilingizni (Tonkeeper / @wallet) yoki Fragment / TonConnect ulash havolasini (tc://...) kiriting:
+      </p>
+      <div style="background:#141824;border:1px solid #202636;border-radius:14px;padding:10px 12px;margin-bottom:12px;">
+        <small style="color:#64748b;display:block;font-size:10.5px;">TANLANGAN IJARA</small>
+        <b id="linkItemName" style="font-size:14px;color:#fff;">@username</b>
+      </div>
+      <input id="linkPayloadInput" class="input" placeholder="UQ... / tc://... / @username" />
+      <button id="linkSubmitBtn" class="primary-btn" onclick="submitRentalLink()">🔗 Ulash so'rovini yuborish</button>
     </div>
   </div>
 
@@ -915,6 +952,9 @@
         rentalsTitle: "Ijaralarim",
         rentalsSub: "Faol NFT, @username va +888 ijaralaringiz",
         noRentals: "Hozircha faol ijaralar yo'q",
+        connectBtn: "🔗 Ulash",
+        connectedBadge: "✅ Ulangan",
+        pendingLinkBadge: "⏳ Ulash kutilmoqda",
         activeBadge: "Faol",
         daysUnit: "kun",
         topTitle: "Top reyting",
@@ -1026,6 +1066,9 @@
         rentalsTitle: "Мои аренды",
         rentalsSub: "Ваши активные NFT, @username и номера +888",
         noRentals: "Активных аренд пока нет",
+        connectBtn: "🔗 Подключить",
+        connectedBadge: "✅ Подключено",
+        pendingLinkBadge: "⏳ Ожидает подключения",
         activeBadge: "Активно",
         daysUnit: "дн.",
         topTitle: "Топ рейтинг",
@@ -1169,7 +1212,37 @@
       currentLang = lang === 'ru' ? 'ru' : 'uz';
       localStorage.setItem('frent_lang', currentLang);
       document.documentElement.lang = currentLang;
-      applyTranslations();
+  
+    let linkingRentalId = '';
+    function openLinkModal(rId, rName) {
+      linkingRentalId = rId;
+      document.getElementById('linkItemName').textContent = rName;
+      document.getElementById('linkPayloadInput').value = localStorage.getItem('frent_ton_addr') || '';
+      document.getElementById('linkModal').classList.add('open');
+    }
+    function closeLinkModal() {
+      document.getElementById('linkModal').classList.remove('open');
+    }
+    async function submitRentalLink() {
+      const val = document.getElementById('linkPayloadInput').value.trim();
+      if (!val) return showToast('TON manzil yoki havolani kiriting');
+      try {
+        const res = await fetch('/api/rentals/link', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ userId, rentalId: linkingRentalId, linkData: val })
+        });
+        const data = await res.json();
+        if (!data.ok) return showToast(data.error || t().serverErrToast);
+        closeLinkModal();
+        showToast(currentLang === 'ru' ? '✅ Запрос на подключение отправлен!' : '✅ Ulash so'rovi yuborildi!');
+        loadUser();
+      } catch (e) {
+        showToast(t().serverErrToast);
+      }
+    }
+
+    applyTranslations();
     }
 
     function applyTranslations() {
@@ -1633,10 +1706,12 @@
         return;
       }
       try {
+        const tonAddr = (document.getElementById('mTonInput').value || '').trim();
+        if (tonAddr) localStorage.setItem('frent_ton_addr', tonAddr);
         const res = await fetch('/api/rent', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ userId, itemId: activeItem.id, days: d })
+          body: JSON.stringify({ userId, itemId: activeItem.id, days: d, tonAddress: tonAddr })
         });
         const data = await res.json();
         if (!data.ok) return showToast(data.error || tr.serverErrToast);
@@ -1644,7 +1719,8 @@
         document.getElementById('userBalance').textContent = fmtNum(userBalance);
         closeModal();
         showToast(tr.rentSuccessToast(activeItem.name, d));
-        loadUser();
+        await loadUser();
+        openPage('rentals');
       } catch (e) {
         showToast(tr.serverErrToast);
       }
@@ -1879,15 +1955,29 @@
       const rList = data.rentals || [];
       document.getElementById('rentalsList').innerHTML = rList.length === 0
         ? `<div class="panel" style="text-align:center;color:#64748b;padding:32px 16px;">${tr.noRentals}</div>`
-        : rList.map(r => `
-          <div class="panel" style="display:flex;justify-content:space-between;align-items:center;">
-            <div>
-              <b style="font-size:14px;display:block;">${r.name}</b>
-              <small style="font-size:12px;color:#94a3b8;">${r.days} ${tr.daysUnit} • ${fmtUzs(r.totalCost)}</small>
+        : rList.map(r => {
+          const isConnected = r.deliveryStatus === 'connected';
+          const badgeHtml = isConnected
+            ? `<span class="status-pill-ok">${tr.connectedBadge}</span>`
+            : `<span class="status-pill-wait">${tr.pendingLinkBadge}</span>`;
+          return `
+          <div class="panel">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <div>
+                <b style="font-size:14px;display:block;">${r.name}</b>
+                <small style="font-size:12px;color:#94a3b8;">${r.days} ${tr.daysUnit} • ${fmtUzs(r.totalCost)}</small>
+              </div>
+              ${badgeHtml}
             </div>
-            <span style="background:rgba(16,185,129,0.16);color:#34d399;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:800;">${tr.activeBadge}</span>
+            ${!isConnected ? `
+              <div style="margin-top:10px;padding-top:10px;border-top:1px solid #202636;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                <small style="font-size:11px;color:#94a3b8;">${r.tonAddress ? ('TON: ' + r.tonAddress.slice(0, 8) + '...') : 'Profilga / hamyonga ulash'}</small>
+                <button class="link-btn-mini" onclick="openLinkModal('${r.id}', '${r.name.replace(/'/g, "\'")}')">${tr.connectBtn}</button>
+              </div>
+            ` : ''}
           </div>
-        `).join('');
+        `;
+        }).join('');
     }
 
     async function loadUser() {
@@ -1913,6 +2003,36 @@
         }
       } catch (e) {
         setTimeout(loadCatalog, 3000);
+      }
+    }
+
+
+    let linkingRentalId = '';
+    function openLinkModal(rId, rName) {
+      linkingRentalId = rId;
+      document.getElementById('linkItemName').textContent = rName;
+      document.getElementById('linkPayloadInput').value = localStorage.getItem('frent_ton_addr') || '';
+      document.getElementById('linkModal').classList.add('open');
+    }
+    function closeLinkModal() {
+      document.getElementById('linkModal').classList.remove('open');
+    }
+    async function submitRentalLink() {
+      const val = document.getElementById('linkPayloadInput').value.trim();
+      if (!val) return showToast('TON manzil yoki havolani kiriting');
+      try {
+        const res = await fetch('/api/rentals/link', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ userId, rentalId: linkingRentalId, linkData: val })
+        });
+        const data = await res.json();
+        if (!data.ok) return showToast(data.error || t().serverErrToast);
+        closeLinkModal();
+        showToast(currentLang === 'ru' ? '✅ Запрос на подключение отправлен!' : '✅ Ulash so'rovi yuborildi!');
+        loadUser();
+      } catch (e) {
+        showToast(t().serverErrToast);
       }
     }
 
