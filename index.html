@@ -100,7 +100,7 @@
     .b-purple { background: linear-gradient(135deg, #1e1b4b, #4c1d95, #6d28d9); }
     .b-blue { background: linear-gradient(135deg, #0c4a6e, #0369a1, #2563eb); }
     .b-indigo { background: linear-gradient(135deg, #172554, #1e40af, #4338ca); }
-    .b-amber { background: linear-gradient(135deg, #1e1b4b, #312e81, #4f46e5); }
+    .b-amber { background: linear-gradient(135deg, #1e1b4b, #312e81, #4f4655); }
     .banner-text h3 { font-size: 20px; font-weight: 900; margin-bottom: 4px; }
     .banner-text p { font-size: 12.5px; color: rgba(255,255,255,0.82); }
     .banner-icon {
@@ -303,6 +303,45 @@
       border-radius: 14px; padding: 8px 12px; margin-bottom: 10px;
     }
     .self-chip.show { display: flex; }
+
+    .red-alert {
+      display: none;
+      margin-top: 10px;
+      background: rgba(239, 68, 68, 0.16);
+      border: 1.5px solid #ef4444;
+      color: #fca5a5;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      font-weight: 800;
+      text-align: center;
+      cursor: pointer;
+    }
+    .red-alert.show { display: block; }
+
+    .prem-note-1m {
+      margin-top: 8px;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fcd34d;
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.45;
+    }
+
+    .refund-badge {
+      margin-top: 10px;
+      background: rgba(239, 68, 68, 0.1);
+      border: 1px solid rgba(239, 68, 68, 0.32);
+      color: #fca5a5;
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 11.5px;
+      font-weight: 700;
+      line-height: 1.45;
+    }
 
     .input {
       width: 100%; background: #0d111a; border: 1px solid #23293a; color: #fff;
@@ -632,6 +671,8 @@
         <button class="pkg-card" onclick="pickStars(5000, this)"><b>⭐ 5 000</b><small style="display:block;color:#94a3b8;font-size:10px;">1 250 000 so'm</small></button>
       </div>
       <button class="primary-btn" onclick="orderStars()">Stars yuborish (12 500 so'm)</button>
+      <div class="red-alert" id="starsAlert" onclick="goTopupWithAlert(selectedStars * 250)"></div>
+      <div class="refund-badge">⚠️ Diqqat: amalga oshirilgan to'lovlar va buyurtmalar qaytarilmaydi (no refund).</div>
     </div>
 
     <div class="panel" id="premBox">
@@ -655,7 +696,12 @@
         <button class="pkg-card" onclick="pickPrem('6 oy', 219000, this)"><b>6 oy</b><small style="display:block;color:#94a3b8;font-size:10px;">219 000</small></button>
         <button class="pkg-card" onclick="pickPrem('12 oy', 389000, this)"><b>12 oy</b><small style="display:block;color:#94a3b8;font-size:10px;">389 000</small></button>
       </div>
-      <button class="primary-btn" id="premBuyBtn" onclick="orderPrem()">Premium sotib olish (49 000 so'm)</button>
+      <div class="prem-note-1m" id="premOneMonthNote">
+        ℹ️ <b>1 oylik Premium:</b> Hadya (gift) shaklida yuborilmaydi — akkauntga profilga kirish orqali ulanadi. (3, 6 va 12 oy hadya/to'g'ridan-to'g'ri ulanadi.)
+      </div>
+      <button class="primary-btn" style="margin-top:10px;" id="premBuyBtn" onclick="orderPrem()">Premium sotib olish (49 000 so'm)</button>
+      <div class="red-alert" id="premAlert" onclick="goTopupWithAlert(selectedPremCost)"></div>
+      <div class="refund-badge">⚠️ Diqqat: to'lov qilingandan so'ng mablag' qaytarilmaydi (no refund).</div>
     </div>
   </div>
 
@@ -682,6 +728,7 @@
       </div>
       <input id="topupAmount" type="number" min="10000" class="input" placeholder="Summa (min 10 000 so'm)" />
       <button class="primary-btn" onclick="requestTopup()">To'lov qildim • So'rov yuborish</button>
+      <div class="refund-badge">⛔ Muhim qoida: kartaga o'tkazilgan mablag'lar qaytarilmaydi (pul qaytarish yo'q). Faqat aniq qaror bilan to'lov qiling.</div>
     </div>
   </div>
 
@@ -776,10 +823,11 @@
 
         <div class="note-box">
           <b>Eslatma</b>
-          Ijara olishdan oldin: hammasini bitta to'lov bilan qiling. Har bir alohida to'lov uchun komissiya bor — buni biz emas, Marketplace belgilaydi.
+          Ijara olishdan oldin: hammasini bitta to'lov bilan qiling. Har bir alohida to'lov uchun komissiya bor — buni biz emas, Marketplace belgilaydi. To'lovlar qaytarilmaydi.
         </div>
 
         <button class="primary-btn" id="mActionBtn" onclick="handleModalAction()">Hozir ijaraga olish</button>
+        <div class="red-alert" id="modalAlert" onclick="handleModalTopupJump()"></div>
 
         <div class="link-row">
           <span onclick="copyNftLink()">Havolani nusxalash</span>
@@ -852,6 +900,32 @@
       return fmtNum(n) + " so'm";
     }
 
+    function refreshAlerts() {
+      const starsCost = selectedStars * 250;
+      const sAlert = document.getElementById('starsAlert');
+      if (userBalance < starsCost) {
+        sAlert.textContent = "⛔ Balans yetarli emas: yana " + fmtUzs(starsCost - userBalance) + " kerak (Balansni to'ldirish uchun bosing)";
+        sAlert.classList.add('show');
+      } else {
+        sAlert.classList.remove('show');
+      }
+
+      const pAlert = document.getElementById('premAlert');
+      if (userBalance < selectedPremCost) {
+        pAlert.textContent = "⛔ Balans yetarli emas: yana " + fmtUzs(selectedPremCost - userBalance) + " kerak (Balansni to'ldirish uchun bosing)";
+        pAlert.classList.add('show');
+      } else {
+        pAlert.classList.remove('show');
+      }
+    }
+
+    function goTopupWithAlert(neededCost) {
+      const missing = Math.max(10000, neededCost - userBalance);
+      openPage('balance');
+      document.getElementById('topupAmount').value = missing;
+      showToast("Balansni to'ldirish uchun summani kiriting");
+    }
+
     function copyText(text) {
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).catch(() => {});
@@ -905,7 +979,7 @@
       });
       if (page === 'rentals') document.getElementById('pageRentals').classList.add('active');
       if (page === 'top') { document.getElementById('pageTop').classList.add('active'); loadLeaderboard('week'); }
-      if (page === 'services') document.getElementById('pageServices').classList.add('active');
+      if (page === 'services') { document.getElementById('pageServices').classList.add('active'); refreshAlerts(); }
       if (page === 'balance') document.getElementById('pageBalance').classList.add('active');
       if (page === 'friends') document.getElementById('pageFriends').classList.add('active');
 
@@ -1120,14 +1194,29 @@
 
       const missRow = document.getElementById('cMissingRow');
       const btn = document.getElementById('mActionBtn');
+      const mAlert = document.getElementById('modalAlert');
       if (missing > 0) {
         missRow.style.display = 'flex';
         document.getElementById('cMissingVal').textContent = fmtUzs(missing);
         btn.textContent = 'Balansni ' + fmtUzs(missing) + 'ga to\'ldirish';
+        mAlert.textContent = "⛔ Balans yetarli emas: yana " + fmtUzs(missing) + " kerak (Balansni to'ldirish uchun bosing)";
+        mAlert.classList.add('show');
       } else {
         missRow.style.display = 'none';
         btn.textContent = 'Hozir ijaraga olish (' + fmtUzs(total) + ')';
+        mAlert.classList.remove('show');
       }
+    }
+
+    function handleModalTopupJump() {
+      if (!activeItem) return;
+      const d = Math.min(activeItem.maxDays, Math.max(activeItem.minDays, Number(document.getElementById('mDaysInput').value || activeItem.minDays)));
+      const total = activeItem.uzsPerDay * d + serviceFeeUzs;
+      const missing = Math.max(10000, total - userBalance);
+      closeModal();
+      openPage('balance');
+      document.getElementById('topupAmount').value = missing;
+      showToast("Balansni to'ldirish uchun summani kiriting");
     }
 
     async function handleModalAction() {
@@ -1135,11 +1224,7 @@
       const d = Math.min(activeItem.maxDays, Math.max(activeItem.minDays, Number(document.getElementById('mDaysInput').value || activeItem.minDays)));
       const total = activeItem.uzsPerDay * d + serviceFeeUzs;
       if (userBalance < total) {
-        const missing = total - userBalance;
-        closeModal();
-        openPage('balance');
-        document.getElementById('topupAmount').value = Math.max(10000, missing);
-        showToast('Balansni to\'ldiring');
+        handleModalTopupJump();
         return;
       }
       try {
@@ -1200,11 +1285,16 @@
       document.querySelectorAll('#starsBox .pkg-card').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       document.querySelector('#starsBox .primary-btn').textContent = 'Stars yuborish (' + fmtUzs(count * 250) + ')';
+      refreshAlerts();
     }
     async function orderStars() {
       const target = document.getElementById('starsTarget').value.trim();
       if (!target) return showToast('Qabul qiluvchini kiriting yoki O\'zimga bosing');
       const costUzs = selectedStars * 250;
+      if (userBalance < costUzs) {
+        refreshAlerts();
+        return goTopupWithAlert(costUzs);
+      }
       const res = await fetch('/api/service-order', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -1214,6 +1304,7 @@
       if (!data.ok) return showToast(data.error);
       userBalance = data.user.balance;
       document.getElementById('userBalance').textContent = fmtNum(userBalance);
+      refreshAlerts();
       showToast('⭐ ' + selectedStars + ' Stars buyurtmasi qabul qilindi!');
     }
 
@@ -1223,10 +1314,21 @@
       document.querySelectorAll('#premBox .pkg-card').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       document.getElementById('premBuyBtn').textContent = 'Premium sotib olish (' + fmtUzs(cost) + ')';
+      const noteEl = document.getElementById('premOneMonthNote');
+      if (label === '1 oy') {
+        noteEl.innerHTML = "ℹ️ <b>1 oylik Premium:</b> Hadya (gift) shaklida yuborilmaydi — akkauntga profilga kirish orqali ulanadi. Admin (@frentmarket) ga xabar yuboriladi.";
+      } else {
+        noteEl.innerHTML = "✅ <b>" + label + " Premium:</b> To'g'ridan-to'g'ri akkauntga/hadya sifatida ulanadi. To'lovlar qaytarilmaydi.";
+      }
+      refreshAlerts();
     }
     async function orderPrem() {
       const target = document.getElementById('premTarget').value.trim();
       if (!target) return showToast('Qabul qiluvchini kiriting yoki O\'zimga bosing');
+      if (userBalance < selectedPremCost) {
+        refreshAlerts();
+        return goTopupWithAlert(selectedPremCost);
+      }
       const res = await fetch('/api/service-order', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -1236,7 +1338,11 @@
       if (!data.ok) return showToast(data.error);
       userBalance = data.user.balance;
       document.getElementById('userBalance').textContent = fmtNum(userBalance);
-      showToast('💎 Telegram Premium (' + selectedPremLabel + ') buyurtmasi yuborildi!');
+      refreshAlerts();
+      showToast(selectedPremLabel === '1 oy'
+        ? "💎 1 oylik Premium buyurtmasi @frentmarket ga yuborildi (profilga kirish orqali ulanadi)!"
+        : "💎 Telegram Premium (" + selectedPremLabel + ") buyurtmasi yuborildi!"
+      );
     }
 
     function pickTopup(val, btn) {
@@ -1258,7 +1364,7 @@
       const data = await res.json();
       if (!data.ok) return showToast(data.error);
       document.getElementById('topupAmount').value = '';
-      showToast('✅ So\'rov yuborildi! ID: ' + data.orderId);
+      showToast("✅ So'rov yuborildi! ID: " + data.orderId + " (Pul qaytarilmaydi)");
     }
 
     function switchTopPeriod(p) {
@@ -1340,6 +1446,7 @@
         document.getElementById('userBalance').textContent = fmtNum(userBalance);
         document.getElementById('cardNumText').textContent = data.cardNumber || '5614 6820 0349 5852';
         document.getElementById('cardHolderText').textContent = data.cardHolder || 'Sindarov Tölqin';
+        refreshAlerts();
 
         const realRefUrl = botUsername
           ? ('https://t.me/' + botUsername + '?start=ref_' + userId)

@@ -11,6 +11,7 @@ const PORT = process.env.PORT || 3000;
 const BOT_TOKEN = (process.env.BOT_TOKEN || process.env.TELEGRAM_BOT_TOKEN || '').trim();
 const MARKETAPP_TOKEN = (process.env.MARKETAPP_TOKEN || '').trim();
 const APP_URL = (process.env.APP_URL || process.env.RENDER_EXTERNAL_URL || 'https://nftuzb.onrender.com').trim();
+const ADMIN_CHAT_ID = (process.env.ADMIN_CHAT_ID || '').trim();
 const WELCOME_GIF_URL = (process.env.WELCOME_GIF_URL || 'https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExaG5wYnB6b2l4a3B6d3F2b2R2eGZ6Y3F4Y3F4Y3F4Y3F4Y3F4/3o7TKSjRrfIPjeiVyM/giphy.gif').trim();
 const UPSTASH_URL = (process.env.UPSTASH_REDIS_REST_URL || '').trim().replace(/\/+$/, '');
 const UPSTASH_TOKEN = (process.env.UPSTASH_REDIS_REST_TOKEN || '').trim();
@@ -172,6 +173,16 @@ async function sendTg(chatId, text, replyMarkup = null) {
   }
 }
 
+async function notifyAdmin(htmlText) {
+  const targets = [ADMIN_CHAT_ID, '@frentmarket'].filter(Boolean);
+  for (const target of targets) {
+    try {
+      const res = await sendTg(target, htmlText);
+      if (res && res.ok) break;
+    } catch (e) {}
+  }
+}
+
 async function sendTgAnimation(chatId, animationUrl, caption, replyMarkup = null) {
   if (!BOT_TOKEN || !chatId || !animationUrl) return null;
   try {
@@ -263,7 +274,7 @@ app.post('/bot/webhook', async (req, res) => {
           '🎁 <b>Gift Arenda</b> (1–30 kunlik ijara)\n' +
           '🔹 <b>@Username va +888 raqamlar</b> bir bosishda\n' +
           '⭐ <b>Telegram Stars & Premium</b> arzon narxlarda\n' +
-          '💳 <b>To\'lov:</b> Uzcard / Humo orqali so\'mda\n' +
+          '💳 <b>To\'lov:</b> Uzcard / Humo orqali so\'mda (to\'lovlar qaytarilmaydi)\n' +
           '🤝 <b>Referal:</b> Har bir do\'stingizdan <b>10% keshbek</b>\n\n' +
           '👇 <i>Bozorni ochish uchun pastdagi tugmani bosing:</i>';
 
@@ -555,13 +566,19 @@ app.post('/api/topup/request', async (req, res) => {
     const orderId = 'TOP_' + Date.now();
     db.topups.unshift({ id: orderId, userId: u.id, amountUzs: amount, status: 'pending', createdAt: Date.now() });
     saveDb();
+    await notifyAdmin(
+      '💳 <b>Yangi Balans To\'ldirish So\'rovi</b>\n' +
+      'ID: <code>' + orderId + '</code>\n' +
+      'Foydalanuvchi: <b>' + u.name + '</b> (' + (u.username ? '@' + u.username : u.id) + ')\n' +
+      'Summa: <b>' + amount.toLocaleString('uz-UZ') + " so'm</b>"
+    );
     res.json({ ok: true, orderId, amountUzs: amount });
   } catch (err) {
     res.status(500).json({ ok: false, error: err.message });
   }
 });
 
-app.post('/api/service-order', (req, res) => {
+app.post('/api/service-order', async (req, res) => {
   try {
     const { userId, type, target, amountLabel, costUzs } = req.body || {};
     const u = getUser(userId);
@@ -590,13 +607,22 @@ app.post('/api/service-order', (req, res) => {
     };
     db.orders.unshift(ord);
     saveDb();
+    const isOneMonthPrem = String(type || '').includes('Premium') && String(amountLabel || '').startsWith('1 oy');
+    await notifyAdmin(
+      (isOneMonthPrem ? '🚨 <b>1 OYLIK PREMIUM BUYURTMASI (Profilga kirish orqali)</b>' : '🛒 <b>Yangi Xizmat Buyurtmasi</b>') + '\n' +
+      'ID: <code>' + ord.id + '</code>\n' +
+      'Xaridor: <b>' + u.name + '</b> (' + (u.username ? '@' + u.username : u.id) + ')\n' +
+      'Xizmat: <b>' + type + ' — ' + amountLabel + '</b>\n' +
+      'Qabul qiluvchi: <code>' + ord.target + '</code>\n' +
+      'Summa: <b>' + cost.toLocaleString('uz-UZ') + " so'm</b>"
+    );
     res.json({ ok: true, order: ord, user: u });
   } catch (err) {
     res.status(500).json({ ok: false, error: err.message });
   }
 });
 
-app.post('/api/rent', (req, res) => {
+app.post('/api/rent', async (req, res) => {
   try {
     const { userId, itemId, days } = req.body || {};
     const u = getUser(userId);
@@ -633,6 +659,12 @@ app.post('/api/rent', (req, res) => {
     };
     db.rentals.unshift(rental);
     saveDb();
+    await notifyAdmin(
+      '🎁 <b>Yangi NFT Ijara</b>\n' +
+      'Foydalanuvchi: <b>' + u.name + '</b> (' + (u.username ? '@' + u.username : u.id) + ')\n' +
+      'NFT: <b>' + item.name + '</b> (' + d + ' kun)\n' +
+      'Jami: <b>' + totalCost.toLocaleString('uz-UZ') + " so'm</b>"
+    );
 
     res.json({ ok: true, rental, user: u });
   } catch (err) {
