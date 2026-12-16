@@ -48,10 +48,7 @@ app.post('/bot/webhook', async (req, res) => {
       } : undefined;
       await sendTg(
         chatId,
-        '👋 <b>Xush kelibsiz, FRENT Market!</b>
-
-💎 Telegram Gift, @username va +888 raqamlarni 1–30 kunga ijaraga oling.
-🎁 Do‘stlarni taklif qiling va <b>5% Cashback</b> oling!',
+        '👋 <b>Xush kelibsiz, FRENT Market!</b>\n\n💎 Telegram Gift, @username va +888 raqamlarni 1–30 kunga ijaraga oling.\n🎁 Do‘stlarni taklif qiling va <b>5% Cashback</b> oling!',
         markup
       );
     }
