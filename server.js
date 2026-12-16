@@ -12,7 +12,10 @@ const BOT_TOKEN = (process.env.BOT_TOKEN || process.env.TELEGRAM_BOT_TOKEN || ''
 const MARKETAPP_TOKEN = (process.env.MARKETAPP_TOKEN || '').trim();
 const APP_URL = (process.env.APP_URL || process.env.RENDER_EXTERNAL_URL || 'https://nftuzb.onrender.com').trim();
 const WELCOME_GIF_URL = (process.env.WELCOME_GIF_URL || 'https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExaG5wYnB6b2l4a3B6d3F2b2R2eGZ6Y3F4Y3F4Y3F4Y3F4Y3F4/3o7TKSjRrfIPjeiVyM/giphy.gif').trim();
+const UPSTASH_URL = (process.env.UPSTASH_REDIS_REST_URL || '').trim().replace(/\/+$/, '');
+const UPSTASH_TOKEN = (process.env.UPSTASH_REDIS_REST_TOKEN || '').trim();
 const DB_FILE = path.join(__dirname, 'db.json');
+const REDIS_DB_KEY = 'frent_market_db_v1';
 
 let db = {
   users: {},
@@ -25,7 +28,7 @@ let db = {
   cardHolder: 'Sindarov Tölqin'
 };
 
-function loadDb() {
+function loadDbFromDisk() {
   try {
     if (fs.existsSync(DB_FILE)) {
       const parsed = JSON.parse(fs.readFileSync(DB_FILE, 'utf8'));
@@ -38,12 +41,55 @@ function loadDb() {
   }
 }
 
-function saveDb() {
+function saveDbToDisk() {
   try {
     fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 2));
   } catch (err) {
     console.error('DB saqlash xatosi:', err.message);
   }
+}
+
+async function loadDbFromRedis() {
+  if (!UPSTASH_URL || !UPSTASH_TOKEN) return false;
+  try {
+    const resp = await fetch(UPSTASH_URL + '/get/' + encodeURIComponent(REDIS_DB_KEY), {
+      headers: { Authorization: 'Bearer ' + UPSTASH_TOKEN }
+    });
+    if (!resp.ok) return false;
+    const data = await resp.json();
+    if (data && data.result) {
+      const parsed = typeof data.result === 'string' ? JSON.parse(data.result) : data.result;
+      if (parsed && typeof parsed === 'object') {
+        db = { ...db, ...parsed };
+        saveDbToDisk();
+        return true;
+      }
+    }
+  } catch (err) {
+    console.error('Redis oqish xatosi:', err.message);
+  }
+  return false;
+}
+
+async function saveDbToRedis() {
+  if (!UPSTASH_URL || !UPSTASH_TOKEN) return;
+  try {
+    await fetch(UPSTASH_URL + '/set/' + encodeURIComponent(REDIS_DB_KEY), {
+      method: 'POST',
+      headers: {
+        Authorization: 'Bearer ' + UPSTASH_TOKEN,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(JSON.stringify(db))
+    });
+  } catch (err) {
+    console.error('Redis yozish xatosi:', err.message);
+  }
+}
+
+function saveDb() {
+  saveDbToDisk();
+  saveDbToRedis();
 }
 
 function getUser(id, name = '', username = '', ref = '') {
@@ -91,7 +137,7 @@ function getUser(id, name = '', username = '', ref = '') {
   return db.users[uid];
 }
 
-loadDb();
+loadDbFromDisk();
 
 let BOT_USERNAME = '';
 async function fetchBotUsername() {
@@ -493,7 +539,8 @@ app.get('/api/user/:id', async (req, res) => {
     cardNumber: db.cardNumber,
     cardHolder: db.cardHolder,
     rateUzs: db.rateUzs,
-    serviceFeeUzs: db.serviceFeeUzs
+    serviceFeeUzs: db.serviceFeeUzs,
+    persistentStorage: Boolean(UPSTASH_URL && UPSTASH_TOKEN)
   });
 });
 
@@ -593,8 +640,9 @@ app.post('/api/rent', (req, res) => {
   }
 });
 
-app.listen(PORT, () => {
+app.listen(PORT, async () => {
   console.log('FRENT Market Pro running on port', PORT);
+  await loadDbFromRedis();
   fetchBotUsername();
   setupBotWebhook();
   setTimeout(() => {
