@@ -1,6 +1,7 @@
 const express = require('express');
 const fs = require('fs');
 const path = require('path');
+const zlib = require('zlib');
 
 const app = express();
 app.use(express.json());
@@ -10,17 +11,18 @@ const PORT = process.env.PORT || 3000;
 const BOT_TOKEN = (process.env.BOT_TOKEN || process.env.TELEGRAM_BOT_TOKEN || '').trim();
 const MARKETAPP_TOKEN = (process.env.MARKETAPP_TOKEN || '').trim();
 const APP_URL = (process.env.APP_URL || process.env.RENDER_EXTERNAL_URL || 'https://nftuzb.onrender.com').trim();
-const ADMIN_CHAT_ID = (process.env.ADMIN_CHAT_ID || '').trim();
-const CARD_NUMBER = (process.env.CARD_NUMBER || '5614 6820 0349 5852').trim();
-const CARD_HOLDER = (process.env.CARD_HOLDER || 'S.T').trim();
 const DB_FILE = path.join(__dirname, 'db.json');
+
+let BOT_USERNAME = '';
 
 let db = {
   users: {},
   topups: [],
   rentals: [],
   rateUzs: 46000,
-  serviceFeeUzs: 2000
+  serviceFeeUzs: 1800,
+  cardNumber: '5614 6820 0349 5852',
+  cardHolder: 'Sindarov Tölqin'
 };
 
 function loadDb() {
@@ -28,7 +30,12 @@ function loadDb() {
     if (fs.existsSync(DB_FILE)) {
       const parsed = JSON.parse(fs.readFileSync(DB_FILE, 'utf8'));
       if (parsed && typeof parsed === 'object') {
-        db = { ...db, ...parsed };
+        db = {
+          ...db,
+          ...parsed,
+          cardNumber: '5614 6820 0349 5852',
+          cardHolder: 'Sindarov Tölqin'
+        };
       }
     }
   } catch (err) {
@@ -62,7 +69,8 @@ function getUser(id, name = '', username = '', ref = '') {
             rentCount: 0,
             refCount: 0,
             refEarned: 0,
-            referredBy: ''
+            referredBy: '',
+            joinedAt: Date.now()
           };
         }
         db.users[refId].refCount = (db.users[refId].refCount || 0) + 1;
@@ -77,17 +85,40 @@ function getUser(id, name = '', username = '', ref = '') {
       rentCount: 0,
       refCount: 0,
       refEarned: 0,
-      referredBy
+      referredBy,
+      joinedAt: Date.now()
     };
     saveDb();
   } else {
-    if (name && db.users[uid].name === 'Foydalanuvchi') db.users[uid].name = name;
+    if (name && db.users[uid].name.startsWith('Foydalanuvchi')) db.users[uid].name = name;
     if (username) db.users[uid].username = username;
+    if (!db.users[uid].referredBy && ref && String(ref).startsWith('ref_')) {
+      const refId = String(ref).slice(4);
+      if (refId && refId !== uid) {
+        db.users[uid].referredBy = refId;
+        if (db.users[refId]) {
+          db.users[refId].refCount = (db.users[refId].refCount || 0) + 1;
+        }
+        saveDb();
+      }
+    }
   }
   return db.users[uid];
 }
 
 loadDb();
+
+async function fetchBotUsername() {
+  if (!BOT_TOKEN) return '';
+  try {
+    const resp = await fetch('https://api.telegram.org/bot' + BOT_TOKEN + '/getMe');
+    const data = await resp.json();
+    if (data && data.ok && data.result && data.result.username) {
+      BOT_USERNAME = data.result.username;
+    }
+  } catch (e) {}
+  return BOT_USERNAME;
+}
 
 async function sendTg(chatId, text, replyMarkup = null) {
   if (!BOT_TOKEN || !chatId) return null;
@@ -161,40 +192,72 @@ app.get('/api/set-webhook', async (req, res) => {
   res.json({ appUrl: APP_URL, webhook: result });
 });
 
+// Fragment .lottie.json / .tgs shaffof animatsiyani yechib beruvchi proxy
+const lottieCache = new Map();
+app.get('/api/nft-lottie', async (req, res) => {
+  const slug = String(req.query.slug || '').toLowerCase().replace(/[^a-z0-9-]/g, '');
+  if (!slug) return res.status(400).json({ ok: false });
+  if (lottieCache.has(slug)) {
+    res.setHeader('Content-Type', 'application/json');
+    return res.send(lottieCache.get(slug));
+  }
+  const candidates = [
+    'https://nft.fragment.com/gift/' + slug + '.lottie.json',
+    'https://nft.fragment.com/gift/' + slug + '.tgs'
+  ];
+  for (const target of candidates) {
+    try {
+      const resp = await fetch(target);
+      if (!resp.ok) continue;
+      const buf = Buffer.from(await resp.arrayBuffer());
+      let jsonStr = '';
+      if (buf[0] === 0x1f && buf[1] === 0x8b) {
+        jsonStr = zlib.gunzipSync(buf).toString('utf8');
+      } else {
+        jsonStr = buf.toString('utf8');
+      }
+      JSON.parse(jsonStr);
+      if (lottieCache.size > 400) lottieCache.clear();
+      lottieCache.set(slug, jsonStr);
+      res.setHeader('Content-Type', 'application/json');
+      return res.send(jsonStr);
+    } catch (e) {}
+  }
+  res.status(404).json({ ok: false });
+});
+
 let cachedCatalog = [];
 let isFetching = false;
 let lastMarketappDebug = { status: null, error: '', count: 0, bodyPreview: '' };
 
-function buildNftImageUrl(name, category) {
-  const clean = String(name || '').trim();
-  if (category === 'gifts' && clean.includes('#')) {
-    const parts = clean.split('#');
-    const slug = parts[0].toLowerCase().replace(/[^a-z0-9]/g, '');
-    const num = (parts[1] || '').replace(/[^0-9]/g, '');
-    if (slug && num) {
-      return 'https://nft.fragment.com/gift/' + slug + '-' + num + '.medium.jpg';
-    }
-  }
-  if (category === 'usernames') {
-    const uname = clean.replace(/^@+/, '').toLowerCase().replace(/[^a-z0-9_]/g, '');
-    if (uname) {
-      return 'https://nft.fragment.com/username/' + uname + '.webp';
-    }
+function buildFragmentSlug(name) {
+  const m = String(name || '').match(/^(.+?)\s*#(\d+)$/);
+  if (!m) return '';
+  const base = m[1].toLowerCase().replace(/[^a-z0-9]/g, '');
+  return base ? (base + '-' + m[2]) : '';
+}
+
+function buildFragmentImage(name, category) {
+  if (category === 'gifts') {
+    const slug = buildFragmentSlug(name);
+    if (slug) return 'https://nft.fragment.com/gift/' + slug + '.medium.jpg';
   }
   return '';
 }
 
-function buildNftAnimUrl(name, category) {
-  const clean = String(name || '').trim();
-  if (category === 'gifts' && clean.includes('#')) {
-    const parts = clean.split('#');
-    const slug = parts[0].toLowerCase().replace(/[^a-z0-9]/g, '');
-    const num = (parts[1] || '').replace(/[^0-9]/g, '');
-    if (slug && num) {
-      return 'https://nft.fragment.com/gift/' + slug + '-' + num + '.large.jpg';
-    }
+function extractAttributes(raw, nft, meta) {
+  const attrs = raw.attributes || nft.attributes || meta.attributes || [];
+  let model = '', backdrop = '', symbol = '';
+  if (Array.isArray(attrs)) {
+    attrs.forEach(a => {
+      const t = String(a.trait_type || a.name || a.key || '').toLowerCase();
+      const v = String(a.value || a.val || '');
+      if (t.includes('model')) model = v;
+      else if (t.includes('backdrop') || t.includes('fon') || t.includes('bg')) backdrop = v;
+      else if (t.includes('symbol') || t.includes('pattern') || t.includes('belgi')) symbol = v;
+    });
   }
-  return buildNftImageUrl(name, category);
+  return { model, backdrop, symbol };
 }
 
 function normalizeMarketappItem(raw, category, idx) {
@@ -210,47 +273,34 @@ function normalizeMarketappItem(raw, category, idx) {
   const minSec = Number(raw.min_duration || raw.min_days || 86400);
   const maxSec = Number(raw.max_duration || raw.max_days || 2592000);
   const minDays = Math.max(1, minSec > 1000 ? Math.round(minSec / 86400) : minSec);
-  const maxDays = Math.max(minDays, maxSec > 1000 ? Math.round(maxSec / 86400) : maxSec);
+  const maxDays = Math.min(30, Math.max(minDays, maxSec > 1000 ? Math.round(maxSec / 86400) : maxSec));
 
-  const attrs = Array.isArray(raw.attributes || nft.attributes) ? (raw.attributes || nft.attributes) : [];
-  const attrMap = {};
-  attrs.forEach(a => {
-    if (a && a.trait_type && a.value) attrMap[String(a.trait_type)] = String(a.value);
-  });
+  const apiImg = raw.image_url || raw.preview_url || nft.image || meta.image || '';
+  const img = apiImg || buildFragmentImage(name, category);
+  const slug = category === 'gifts' ? buildFragmentSlug(name) : '';
+  const { model, backdrop, symbol } = extractAttributes(raw, nft, meta);
 
-  const clean = String(name || '').trim();
-  let lottieUrl = '';
-  if (category === 'gifts' && clean.includes('#')) {
-    const parts = clean.split('#');
-    const slug = parts[0].toLowerCase().replace(/[^a-z0-9]/g, '');
-    const num = (parts[1] || '').replace(/[^0-9]/g, '');
-    if (slug && num) {
-      lottieUrl = 'https://nft.fragment.com/gift/' + slug + '-' + num + '.lottie.json';
-    }
-  }
-
-  const img = raw.image_url || raw.preview_url || nft.image || meta.image || buildNftImageUrl(name, category);
-  const animImg = buildNftAnimUrl(name, category) || img;
   return {
     id: String(addr || raw.id || (category + '_' + idx)),
     address: addr,
     name,
+    slug,
     category,
     tonPerDay,
     uzsPerDay: Math.round(tonPerDay * db.rateUzs),
     minDays,
     maxDays,
-    attrs: attrMap,
-    lottieUrl,
     img,
-    animImg
+    model,
+    backdrop,
+    symbol
   };
 }
 
 async function requestMarketappUrl(targetUrl) {
   const cleanToken = MARKETAPP_TOKEN.replace(/^Bearer\s+/i, '').trim();
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 9000);
+  const timer = setTimeout(() => controller.abort(), 8000);
   try {
     return await fetch(targetUrl, {
       signal: controller.signal,
@@ -270,7 +320,7 @@ async function fetchAllPagesForCategory(endpoint, category) {
   let cursor = '';
   let pageCount = 0;
 
-  while (pageCount < 45) {
+  while (pageCount < 40) {
     try {
       const url = new URL('https://api.marketapp.org' + endpoint);
       url.searchParams.set('limit', '100');
@@ -335,7 +385,7 @@ async function refreshMarketappCatalog() {
   }
 }
 
-app.get('/api/catalog', (req, res) => {
+app.get('/api/catalog', async (req, res) => {
   if (cachedCatalog.length === 0 && !isFetching) {
     refreshMarketappCatalog();
   }
@@ -344,15 +394,16 @@ app.get('/api/catalog', (req, res) => {
   let list = cachedCatalog.slice();
   if (cat !== 'all') list = list.filter(x => x.category === cat);
   if (q) list = list.filter(x => x.name.toLowerCase().includes(q));
-  res.json({ ok: true, isFetching, items: list, total: list.length });
+  res.json({ ok: true, items: list, total: list.length, isFetching });
 });
 
 app.get('/api/debug-stats', (req, res) => {
   res.json({
     ok: true,
-    version: 'v13-full',
+    version: 'v12-live',
     totalCached: cachedCatalog.length,
     isFetching,
+    botUsername: BOT_USERNAME,
     hasMarketappToken: Boolean(MARKETAPP_TOKEN),
     hasBotToken: Boolean(BOT_TOKEN),
     appUrl: APP_URL,
@@ -360,52 +411,46 @@ app.get('/api/debug-stats', (req, res) => {
   });
 });
 
-app.get('/api/user/:id', (req, res) => {
+app.get('/api/user/:id', async (req, res) => {
+  if (!BOT_USERNAME && BOT_TOKEN) {
+    await fetchBotUsername();
+  }
   const u = getUser(req.params.id, req.query.name || '', req.query.username || '', req.query.ref || '');
+  const referrals = Object.values(db.users)
+    .filter(x => x.referredBy === u.id)
+    .map(x => ({
+      id: x.id,
+      name: x.name,
+      username: x.username,
+      totalSpent: x.totalSpent || 0,
+      earnedFromUser: Math.round((x.totalSpent || 0) * 0.05),
+      joinedAt: x.joinedAt || Date.now()
+    }));
+
   res.json({
     ok: true,
     user: u,
+    referrals,
+    botUsername: BOT_USERNAME,
     rateUzs: db.rateUzs,
     serviceFeeUzs: db.serviceFeeUzs,
-    cardNumber: CARD_NUMBER,
-    cardHolder: CARD_HOLDER,
-    topups: db.topups.filter(t => t.userId === u.id).slice(-10).reverse(),
-    rentals: db.rentals.filter(r => r.userId === u.id).slice(0, 20)
+    cardNumber: db.cardNumber,
+    cardHolder: db.cardHolder
   });
 });
 
 app.post('/api/topup/request', async (req, res) => {
   try {
-    const { userId, amountUzs, method } = req.body || {};
+    const { userId, amountUzs } = req.body || {};
     const amount = Number(amountUzs || 0);
     if (!userId || amount < 10000) {
       return res.status(400).json({ ok: false, error: "Minimal summa 10 000 so'm" });
     }
     const u = getUser(userId);
     const orderId = 'TOP_' + Date.now();
-    const record = {
-      id: orderId,
-      userId: u.id,
-      userName: u.name,
-      amountUzs: amount,
-      method: method || 'Karta (UZCARD / HUMO)',
-      status: 'pending',
-      createdAt: Date.now()
-    };
-    db.topups.push(record);
+    db.topups.push({ id: orderId, userId: u.id, amountUzs: amount, status: 'pending', createdAt: Date.now() });
     saveDb();
-
-    if (ADMIN_CHAT_ID) {
-      await sendTg(
-        ADMIN_CHAT_ID,
-        '💳 <b>Yangi balans to\'ldirish so\'rovi</b>\n\n' +
-        '👤 Foydalanuvchi: ' + u.name + ' (<code>' + u.id + '</code>)\n' +
-        '💰 Summa: <b>' + amount.toLocaleString('uz-UZ') + ' so\'m</b>\n' +
-        '🆔 Buyurtma: <code>' + orderId + '</code>'
-      );
-    }
-
-    res.json({ ok: true, orderId, amountUzs: amount, cardNumber: CARD_NUMBER, cardHolder: CARD_HOLDER });
+    res.json({ ok: true, orderId, amountUzs: amount });
   } catch (err) {
     res.status(500).json({ ok: false, error: err.message });
   }
@@ -415,14 +460,14 @@ app.post('/api/rent', (req, res) => {
   try {
     const { userId, itemId, days } = req.body || {};
     const u = getUser(userId);
-    const d = Math.max(1, Number(days || 1));
     const item = cachedCatalog.find(x => x.id === String(itemId));
     if (!item) return res.status(404).json({ ok: false, error: 'NFT topilmadi' });
 
+    const d = Math.min(item.maxDays || 30, Math.max(item.minDays || 1, Number(days || 1)));
     const rentCost = item.uzsPerDay * d;
     const totalCost = rentCost + db.serviceFeeUzs;
     if (u.balance < totalCost) {
-      return res.status(400).json({ ok: false, error: 'Balans yetarli emas (' + totalCost.toLocaleString('uz-UZ') + " so'm kerak)" });
+      return res.status(400).json({ ok: false, error: 'Balans yetarli emas' });
     }
 
     u.balance -= totalCost;
@@ -453,8 +498,9 @@ app.post('/api/rent', (req, res) => {
   }
 });
 
-app.listen(PORT, () => {
-  console.log('FRENT Market v13 running on port', PORT);
+app.listen(PORT, async () => {
+  console.log('FRENT Market v12-live running on port', PORT);
+  await fetchBotUsername();
   setupBotWebhook();
   setTimeout(() => {
     refreshMarketappCatalog();
