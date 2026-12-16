@@ -138,10 +138,8 @@ async function enrichNftMetadata(items) {
       const resp = await fetch('https://tonapi.io/v2/nfts/_bulk', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-app.listen(PORT, () => {
-  console.log('FRENT Market v10 running on ' + PORT);
-  setupBotWebhook();
-});
+        body: JSON.stringify({ account_ids: chunk.map(x => x.address) })
+      });
       if (!resp.ok) continue;
       const data = await resp.json();
       (data.nft_items || []).forEach(info => {
