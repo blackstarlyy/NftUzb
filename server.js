@@ -172,7 +172,26 @@ function buildNftImageUrl(name, category) {
       return 'https://nft.fragment.com/gift/' + slug + '-' + num + '.medium.jpg';
     }
   }
+  if (category === 'usernames') {
+    const uname = clean.replace(/^@+/, '').toLowerCase().replace(/[^a-z0-9_]/g, '');
+    if (uname) {
+      return 'https://nft.fragment.com/username/' + uname + '.webp';
+    }
+  }
   return '';
+}
+
+function buildNftAnimUrl(name, category) {
+  const clean = String(name || '').trim();
+  if (category === 'gifts' && clean.includes('#')) {
+    const parts = clean.split('#');
+    const slug = parts[0].toLowerCase().replace(/[^a-z0-9]/g, '');
+    const num = (parts[1] || '').replace(/[^0-9]/g, '');
+    if (slug && num) {
+      return 'https://nft.fragment.com/gift/' + slug + '-' + num + '.large.jpg';
+    }
+  }
+  return buildNftImageUrl(name, category);
 }
 
 function normalizeMarketappItem(raw, category, idx) {
@@ -191,6 +210,7 @@ function normalizeMarketappItem(raw, category, idx) {
   const maxDays = Math.max(minDays, maxSec > 1000 ? Math.round(maxSec / 86400) : maxSec);
 
   const img = raw.image_url || raw.preview_url || nft.image || meta.image || buildNftImageUrl(name, category);
+  const animImg = buildNftAnimUrl(name, category) || img;
   return {
     id: String(addr || raw.id || (category + '_' + idx)),
     address: addr,
@@ -200,7 +220,8 @@ function normalizeMarketappItem(raw, category, idx) {
     uzsPerDay: Math.round(tonPerDay * db.rateUzs),
     minDays,
     maxDays,
-    img
+    img,
+    animImg
   };
 }
 

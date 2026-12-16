@@ -96,67 +96,83 @@
       justify-content: space-between;
     }
     .thumb {
-      width: 100%; height: 110px; border-radius: 12px;
+      width: 100%; height: 118px; border-radius: 12px;
       background: #0b1120; display: flex; align-items: center; justify-content: center;
-      overflow: hidden; margin-bottom: 10px; font-size: 28px;
+      overflow: hidden; margin-bottom: 10px; font-size: 28px; position: relative;
     }
     .thumb img { width: 100%; height: 100%; object-fit: cover; }
-    .title { font-size: 14px; font-weight: 700; margin-bottom: 4px; word-break: break-word; }
-    .price { font-size: 12px; color: #38bdf8; font-weight: 600; margin-bottom: 10px; }
-    .rent-btn {
-      width: 100%; background: #0284c7; color: #fff; border: none;
-      border-radius: 10px; padding: 9px; font-size: 12px; font-weight: 700; cursor: pointer;
+    .ton-card {
+      width: 100%; height: 100%;
+      background: linear-gradient(135deg, #0c2444 0%, #173b6c 55%, #0ea5e9 100%);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 8px; text-align: center; color: #fff;
     }
-    .empty { grid-column: 1 / -1; text-align: center; padding: 40px 20px; color: #64748b; font-size: 14px; }
-    .section { display: none; padding: 16px; }
-    .section.active { display: block; }
-    .panel {
-      background: #131c31; border: 1px solid #1e293b; border-radius: 16px;
-      padding: 16px; margin-bottom: 12px;
+    .ton-card .ton-badge {
+      font-size: 10px; font-weight: 800; letter-spacing: 0.8px;
+      background: rgba(255,255,255,0.16); padding: 2px 8px; border-radius: 999px; margin-bottom: 6px;
     }
-    .panel h3 { font-size: 16px; margin-bottom: 8px; }
-    .panel p { font-size: 13px; color: #94a3b8; line-height: 1.5; margin-bottom: 12px; }
-    .input {
-      width: 100%; background: #0b1120; border: 1px solid #1e293b; color: #fff;
-      border-radius: 12px; padding: 12px; font-size: 14px; margin-bottom: 10px;
+    .ton-card .ton-label {
+      font-size: 13px; font-weight: 800; word-break: break-all; line-height: 1.2;
     }
-    .primary-btn {
-      width: 100%; background: #0ea5e9; color: #fff; border: none;
-      border-radius: 12px; padding: 12px; font-size: 14px; font-weight: 700; cursor: pointer;
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(3, 7, 18, 0.82);
+      backdrop-filter: blur(6px); display: none; align-items: flex-end; justify-content: center;
+      z-index: 60;
     }
-    .nav {
-      position: fixed; bottom: 0; left: 0; right: 0;
-      background: #0f172a; border-top: 1px solid #1e293b;
-      display: flex; justify-content: space-around; padding: 10px 0 18px;
-      z-index: 30;
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet {
+      width: 100%; max-width: 480px; background: #11192e;
+      border-top: 1px solid #1e3a5f; border-radius: 24px 24px 0 0;
+      padding: 20px 18px 28px; animation: slideUp 0.22s ease-out;
     }
-    .nav button {
-      background: none; border: none; color: #64748b;
-      font-size: 12px; font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer;
+    @keyframes slideUp { from { transform: translateY(40px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    @keyframes floatGif {
+      0%, 100% { transform: scale(1) translateY(0px); }
+      50% { transform: scale(1.06) translateY(-6px); }
     }
-    .nav button.active { color: #38bdf8; }
-    .toast {
-      position: fixed; top: 76px; left: 16px; right: 16px;
-      background: #1e293b; border: 1px solid #38bdf8; color: #fff;
-      padding: 12px 14px; border-radius: 12px; font-size: 13px;
-      display: none; z-index: 50; text-align: center;
+    .gif-stage {
+      width: 100%; height: 220px; border-radius: 18px;
+      background: radial-gradient(circle at center, #17355e 0%, #090e1a 100%);
+      border: 1px solid #1e3a5f; display: flex; align-items: center; justify-content: center;
+      overflow: hidden; margin-bottom: 14px; position: relative;
     }
-  </style>
-</head>
-<body>
+    .gif-stage img {
+      width: 185px; height: 185px; object-fit: contain; border-radius: 16px;
+      animation: floatGif 2.4s ease-in-out infinite;
+      filter: drop-shadow(0 12px 24px rgba(14, 165, 233, 0.35));
+    }
+    .gif-pill {
+      position: absolute; top: 10px; right: 10px;
+      background: rgba(14, 165, 233, 0.2); border: 1px solid #38bdf8;
+      color: #7dd3fc; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+    }
+    .days-row { display: flex; gap: 6px; margin: 12px 0 16px; }
+    .day-chip {
+      flex: 1; background: #0b1120; border: 1px solid #1e293b; color: #cbd5e1;
+      border-radius: 10px; padding: 8px 4px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .day-chip.active { background: #0ea5e9; border-color: #38bdf8; color: #fff; }
   <div id="toast" class="toast"></div>
 
-  <div class="header">
-    <div class="welcome">
-      <small>XUSH KELIBSIZ</small>
-      <strong id="userName">Foydalanuvchi</strong>
-    </div>
-    <div class="bal-box">
-      <div>
-        <span>Balans</span>
-        <b id="userBalance">0 so'm</b>
+  <div id="nftModal" class="modal-backdrop" onclick="if(event.target===this) closeNftModal()">
+    <div class="modal-sheet">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <strong id="modalTitle" style="font-size:17px;">NFT Nomi</strong>
+        <button onclick="closeNftModal()" style="background:#1e293b;border:none;color:#94a3b8;width:30px;height:30px;border-radius:999px;font-size:16px;cursor:pointer;">✕</button>
       </div>
-      <button class="plus-btn" onclick="switchNav('balance')">+</button>
+      <div class="gif-stage" id="modalStage"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#94a3b8;">
+        <span>Ijara muddati:</span>
+        <b id="modalPriceInfo" style="color:#38bdf8;">0 so'm</b>
+      </div>
+      <div class="days-row" id="daysRow">
+        <button class="day-chip active" onclick="selectDays(1, this)">1 kun</button>
+        <button class="day-chip" onclick="selectDays(3, this)">3 kun</button>
+        <button class="day-chip" onclick="selectDays(7, this)">7 kun</button>
+        <button class="day-chip" onclick="selectDays(14, this)">14 kun</button>
+        <button class="day-chip" onclick="selectDays(30, this)">30 kun</button>
+      </div>
+      <button id="modalRentBtn" class="primary-btn" onclick="confirmModalRent()">Hozir ijaraga olish</button>
     </div>
   </div>
 
@@ -217,12 +233,53 @@
     let allItems = [];
     let activeCat = 'all';
     let sortAsc = true;
+    let selectedModalItem = null;
+    let selectedModalDays = 1;
 
-    function showToast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.style.display = 'block';
-      setTimeout(() => { el.style.display = 'none'; }, 2800);
+    function buildTonCardHtml(item) {
+      const badge = item.category === 'numbers' ? '💎 +888 ANONYMOUS' : '💎 FRAGMENT NFT';
+      return `<div class="ton-card"><span class="ton-badge">${badge}</span><span class="ton-label">${item.name}</span></div>`;
+    }
+
+    function openNftModal(itemId) {
+      const item = allItems.find(x => x.id === itemId);
+      if (!item) return;
+      selectedModalItem = item;
+      selectedModalDays = 1;
+      document.getElementById('modalTitle').textContent = item.name;
+      const stage = document.getElementById('modalStage');
+      const mediaUrl = item.animImg || item.img;
+      if (mediaUrl) {
+        stage.innerHTML = `<span class="gif-pill">✨ LIVE PREVIEW</span><img src="${mediaUrl}" onerror="this.onerror=null;this.parentElement.innerHTML=buildTonCardHtml(selectedModalItem);" alt="" />`;
+      } else {
+        stage.innerHTML = buildTonCardHtml(item);
+      }
+      document.querySelectorAll('.day-chip').forEach((c, i) => c.classList.toggle('active', i === 0));
+      updateModalPrice();
+      document.getElementById('nftModal').classList.add('open');
+    }
+
+    function closeNftModal() {
+      document.getElementById('nftModal').classList.remove('open');
+    }
+
+    function selectDays(days, btn) {
+      selectedModalDays = days;
+      document.querySelectorAll('.day-chip').forEach(c => c.classList.remove('active'));
+      btn.classList.add('active');
+      updateModalPrice();
+    }
+
+    function updateModalPrice() {
+      if (!selectedModalItem) return;
+      const total = (selectedModalItem.uzsPerDay * selectedModalDays) + 2000;
+      document.getElementById('modalPriceInfo').textContent = fmtUzs(total) + ' (' + selectedModalDays + ' kun)';
+    }
+
+    async function confirmModalRent() {
+      if (!selectedModalItem) return;
+      await rentItem(selectedModalItem.id, selectedModalDays);
+      closeNftModal();
     }
 
     function fmtUzs(n) {
@@ -266,13 +323,13 @@
         return;
       }
       grid.innerHTML = list.map(item => `
-        <div class="card">
+        <div class="card" onclick="openNftModal('${item.id}')" style="cursor:pointer;">
           <div>
-            <div class="thumb">${item.img ? `<img src="${item.img}" loading="lazy" onerror="this.onerror=null;this.parentElement.textContent='🎁';" alt="" />` : (item.category === 'usernames' ? '💎' : item.category === 'numbers' ? '📱' : '🎁')}</div>
+            <div class="thumb">${item.img ? `<img src="${item.img}" loading="lazy" onerror="this.onerror=null;this.parentElement.innerHTML=buildTonCardHtml({name:'${item.name.replace(/'/g, '')}',category:'${item.category}'});" alt="" />` : buildTonCardHtml(item)}</div>
             <div class="title">${item.name}</div>
             <div class="price">${fmtUzs(item.uzsPerDay)} / kun</div>
           </div>
-          <button class="rent-btn" onclick="rentItem('${item.id}')">Ijaraga olish</button>
+          <button class="rent-btn" onclick="event.stopPropagation(); openNftModal('${item.id}')">Ijaraga olish</button>
         </div>
       `).join('');
     }
@@ -298,17 +355,17 @@
       }
     }
 
-    async function rentItem(itemId) {
+    async function rentItem(itemId, days = 1) {
       try {
         const res = await fetch('/api/rent', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ userId, itemId, days: 1 })
+          body: JSON.stringify({ userId, itemId, days })
         });
         const data = await res.json();
         if (!data.ok) return showToast(data.error || 'Xatolik yuz berdi');
         document.getElementById('userBalance').textContent = fmtUzs(data.user.balance);
-        showToast('Muvaffaqiyatli ijaraga olindi!');
+        showToast('Muvaffaqiyatli ijaraga olindi (' + days + ' kun)!');
       } catch (e) {
         showToast('Server bilan aloqa xatosi');
       }
