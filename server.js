@@ -66,6 +66,14 @@ function normalizeMarketappItem(raw, category, idx) {
   const nft = raw.nft || raw.item || raw.asset || raw;
   const meta = nft.metadata || raw.metadata || {};
 
+  const addr =
+    nft.address ||
+    raw.nft_address ||
+    raw.address ||
+    raw.item_address ||
+    (typeof nft.id === 'string' && nft.id.length > 20 ? nft.id : '') ||
+    '';
+
   let rawPrice = raw.price_per_day ?? raw.daily_price ?? raw.min_price ?? raw.price ?? raw.rent_price ?? 0;
   let tonPerDay = Number(rawPrice);
   if (tonPerDay > 10000) tonPerDay = tonPerDay / 1e9;
@@ -86,12 +94,31 @@ function normalizeMarketappItem(raw, category, idx) {
   if (!title && raw.phone) title = raw.phone;
   if (!title) title = category === 'username' ? '@telegram_nft' : category === 'number' ? '+888 0000' : 'Gift #' + (idx + 1);
 
-  let img = nft.preview_url || nft.image_url || nft.image || meta.image || meta.preview || raw.preview_url || raw.image_url || raw.image || '';
+  let img =
+    nft.preview_url ||
+    nft.image_url ||
+    nft.image ||
+    meta.image ||
+    meta.preview ||
+    raw.preview_url ||
+    raw.image_url ||
+    raw.image ||
+    '';
   if (img && img.startsWith('ipfs://')) img = img.replace('ipfs://', 'https://ipfs.io/ipfs/');
 
+  // Gift ismi "Plush Pepe #123" seklindeyse Fragment CDN gorselini yedek olarak olustur
+  if (!img && category === 'gift' && title.includes('#')) {
+    const parts = title.split('#');
+    const gName = parts[0].trim().toLowerCase().replace(/[^a-z0-9]/g, '');
+    const gNum = parts[1].trim().replace(/[^0-9]/g, '');
+    if (gName && gNum) {
+      img = 'https://nft.fragment.com/gift/' + gName + '-' + gNum + '.medium.jpg';
+    }
+  }
+
   return {
-    id: String(raw.id || nft.address || raw.nft_address || ('mapp_' + category + '_' + idx)),
-    address: nft.address || raw.nft_address || '',
+    id: String(raw.id || addr || ('mapp_' + category + '_' + idx)),
+    address: addr,
     category,
     name: title.replace(/^Telegram Gift\s*[·-]\s*/i, ''),
     collection: collection || (category === 'gift' ? 'Telegram Gift' : category === 'username' ? 'Fragment Username' : 'Anonymous +888'),
@@ -104,7 +131,7 @@ function normalizeMarketappItem(raw, category, idx) {
 
 const nftMetaCache = {};
 async function enrichNftMetadata(items) {
-  const targets = items.filter(x => x.address && !nftMetaCache[x.address]);
+  const targets = items.filter(x => x.address && !nftMetaCache[x.address.toLowerCase()]);
   for (let i = 0; i < targets.length; i += 100) {
     const chunk = targets.slice(i, i + 100);
     try {
@@ -112,22 +139,26 @@ async function enrichNftMetadata(items) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ account_ids: chunk.map(c => c.address) }),
-        timeout: 10000
+        timeout: 12000
       });
       if (!resp.ok) continue;
       const data = await resp.json();
       (data.nft_items || []).forEach(info => {
         const meta = info.metadata || {};
         const previews = info.previews || [];
-        const bestImg = (previews.find(p => p.resolution === '500x500') || previews[previews.length - 1] || {}).url || meta.image || '';
-        const normAddr = (info.address || '').toLowerCase();
-        if (normAddr) {
-          nftMetaCache[normAddr] = {
-            name: meta.name || '',
+        const bestImg =
+          (previews.find(p => p.resolution === '500x500') || previews[previews.length - 1] || {}).url ||
+          info.image ||
+          meta.image ||
+          '';
+        const keys = [info.address, info.raw_address].filter(Boolean).map(k => k.toLowerCase());
+        keys.forEach(k => {
+          nftMetaCache[k] = {
+            name: meta.name || info.name || '',
             collection: (info.collection && info.collection.name) || '',
             img: bestImg
           };
-        }
+        });
       });
     } catch (e) {}
   }
@@ -135,7 +166,7 @@ async function enrichNftMetadata(items) {
   items.forEach(item => {
     const c = nftMetaCache[(item.address || '').toLowerCase()];
     if (c) {
-      if (c.name) item.name = c.name;
+      if (c.name && !c.name.startsWith('Telegram Gift #')) item.name = c.name;
       if (c.collection) item.collection = c.collection;
       if (c.img) item.img = c.img;
     }
@@ -151,7 +182,7 @@ async function fetchAllPagesForCategory(endpoint, category) {
   let page = 1;
   let cursor = '';
 
-  while (page <= 40) {
+  while (page <= 150) {
     try {
       const url = new URL('https://api.marketapp.org' + endpoint);
       url.searchParams.set('limit', '30');
@@ -179,7 +210,7 @@ async function fetchAllPagesForCategory(endpoint, category) {
 
       if (added === 0) break;
       cursor = data.next_cursor || data.cursor || '';
-      if (list.length < 25 && !cursor) break;
+      if (list.length < 15 && !cursor) break;
       page++;
     } catch (e) {
       break;
