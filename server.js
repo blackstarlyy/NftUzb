@@ -149,6 +149,19 @@ app.post('/bot/webhook', async (req, res) => {
     res.json({ ok: true });
   } catch (err) {
     console.error('Webhook xatosi:', err.message);
+    res.status(500).json({ ok: false });
+  }
+});
+
+app.get('/api/set-webhook', async (req, res) => {
+  const result = await setupBotWebhook();
+  res.json({ appUrl: APP_URL, webhook: result });
+});
+
+let cachedCatalog = [];
+let isFetching = false;
+let lastMarketappDebug = { status: null, error: '', count: 0, bodyPreview: '' };
+
 function buildNftImageUrl(name, category) {
   const clean = String(name || '').trim();
   if (category === 'gifts' && clean.includes('#')) {
