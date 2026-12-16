@@ -25,14 +25,19 @@ function parseCardXabarMessage(text, expectedCardLast4 = '5852') {
     return null;
   }
 
-  // "➕ 3 000.00 UZS", "+ 50 137.00 UZS" veya "+ 10 000 so'm" satirindan tutari cek
+  // "➕ 3 000.00 UZS", "+ 50,137.00 UZS" veya "+ 10 000 so'm" satirindan tutari cek
   const amountMatch = text.match(/[➕+]\s*([\d\s.,]+)\s*(?:UZS|so'm|som|сум)/i);
   if (!amountMatch) return null;
 
-  // Bosluklari temizle ("3 000.00" -> 3000)
-  const normalized = amountMatch[1].replace(/\s+/g, '').replace(',', '.');
-  const amount = Math.round(parseFloat(normalized));
+  // Bosluklari ve binlik/ondalik ayiricilari guvenli sekilde temizle
+  let rawNum = amountMatch[1].replace(/\s+/g, '');
+  if (rawNum.includes(',') && rawNum.includes('.')) {
+    rawNum = rawNum.replace(/,/g, '');
+  } else if (rawNum.includes(',')) {
+    rawNum = /,\d{2}$/.test(rawNum) ? rawNum.replace(',', '.') : rawNum.replace(/,/g, '');
+  }
 
+  const amount = Math.round(parseFloat(rawNum));
   if (!amount || isNaN(amount) || amount <= 0) return null;
 
   return {

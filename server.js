@@ -23,6 +23,23 @@ const UPSTASH_TOKEN = (process.env.UPSTASH_REDIS_REST_TOKEN || '').trim();
 const DB_FILE = path.join(__dirname, 'db.json');
 const REDIS_DB_KEY = 'frent_market_db_v1';
 
+const SERVICE_PRICES = {
+  stars: {
+    '50 Stars': 12500,
+    '100 Stars': 25000,
+    '500 Stars': 125000,
+    '1000 Stars': 250000,
+    '2500 Stars': 625000,
+    '5000 Stars': 1250000
+  },
+  premium: {
+    '1 oy': 49000,
+    '3 oy': 165000,
+    '6 oy': 219000,
+    '12 oy': 389000
+  }
+};
+
 let isDbReady = false;
 let saveQueue = Promise.resolve();
 
@@ -822,10 +839,22 @@ app.post('/api/topup/request', async (req, res) => {
 
 app.post('/api/service-order', async (req, res) => {
   try {
-    const { userId, type, target, amountLabel, costUzs } = req.body || {};
+    const { userId, type, target, amountLabel } = req.body || {};
     const u = getUser(userId);
-    const cost = Number(costUzs || 0);
-    if (cost <= 0) return res.status(400).json({ ok: false, error: 'Miqdorni tanlang' });
+
+    const cleanType = String(type || '').trim();
+    const cleanLabel = String(amountLabel || '').trim();
+
+    let cost = 0;
+    if (cleanType === 'Telegram Stars') {
+      cost = SERVICE_PRICES.stars[cleanLabel] || 0;
+    } else if (cleanType === 'Telegram Premium') {
+      cost = SERVICE_PRICES.premium[cleanLabel] || 0;
+    }
+
+    if (cost <= 0) {
+      return res.status(400).json({ ok: false, error: 'Noto\'g\'ri paket tanlandi' });
+    }
     if (u.balance < cost) {
       return res.status(400).json({ ok: false, error: 'Balans yetarli emas: yana ' + (cost - u.balance).toLocaleString('uz-UZ') + " so'm kerak" });
     }
@@ -840,21 +869,21 @@ app.post('/api/service-order', async (req, res) => {
     const ord = {
       id: 'ORD_' + Date.now(),
       userId: u.id,
-      type,
+      type: cleanType,
       target: target || u.name,
-      amountLabel,
+      amountLabel: cleanLabel,
       costUzs: cost,
       status: 'Jarayonda',
       createdAt: Date.now()
     };
     db.orders.unshift(ord);
     await saveDb();
-    const isOneMonthPrem = String(type || '').includes('Premium') && String(amountLabel || '').startsWith('1 oy');
+    const isOneMonthPrem = cleanType.includes('Premium') && cleanLabel.startsWith('1 oy');
     await notifyAdmin(
       (isOneMonthPrem ? '🚨 <b>1 OYLIK PREMIUM BUYURTMASI (Profilga kirish orqali)</b>' : '🛒 <b>Yangi Xizmat Buyurtmasi</b>') + '\n' +
       'ID: <code>' + ord.id + '</code>\n' +
       'Xaridor: <b>' + u.name + '</b> (' + (u.username ? '@' + u.username : u.id) + ')\n' +
-      'Xizmat: <b>' + type + ' — ' + amountLabel + '</b>\n' +
+      'Xizmat: <b>' + cleanType + ' — ' + cleanLabel + '</b>\n' +
       'Qabul qiluvchi: <code>' + ord.target + '</code>\n' +
       'Summa: <b>' + cost.toLocaleString('uz-UZ') + " so'm</b>"
     );
