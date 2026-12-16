@@ -301,13 +301,30 @@
     }
     function openConnectTonModal(rentalId) { activeConnectRentalId = rentalId; document.getElementById('connectTonModal').classList.remove('hidden'); }
     async function submitConnectTon() {
-      const url = document.getElementById('tonConnectInput').value.trim(); if (!url) return;
-      await fetch('/api/rentals/connect-ton', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ rentalId: activeConnectRentalId, tonConnectUrl: url }) });
-      document.getElementById('connectTonModal').classList.add('hidden'); await loadBootstrap(); showToast('Fragment Connect TON ulandi!');
+      const url = document.getElementById('tonConnectInput').value.trim();
+      if (!url) return showToast("Connect TON havolasini kiriting!");
+      const res = await fetch('/api/rentals/connect-ton', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ rentalId: activeConnectRentalId, tonConnectUrl: url })
+      });
+      const data = await res.json();
+      if (data.ok) {
+        document.getElementById('connectTonModal').classList.add('hidden');
+        document.getElementById('tonConnectInput').value = '';
+        await loadBootstrap();
+        showToast("✓ Fragment Connected!");
+      }
     }
     function renderRentalsList() {
       document.getElementById('activeRentalsList').innerHTML = activeRentals.length
-        ? activeRentals.map(r => `<div class="bg-[#121319] rounded-2xl p-3.5 space-y-2"><div class="font-extrabold text-white">${r.nft_name} (${r.days} kun)</div><button onclick="openConnectTonModal('${r.id}')" class="w-full bg-[#2563eb]/20 text-blue-300 text-xs font-extrabold py-2.5 rounded-xl">🔗 Fragment Connect TON ulash</button></div>`).join('')
+        ? activeRentals.map(r => `<div class="bg-[#121319] border ${r.is_connected ? 'border-emerald-500/35' : 'border-white/[0.06]'} rounded-2xl p-3.5 space-y-2">
+            <div class="flex items-center justify-between">
+              <div class="font-extrabold text-white">${r.nft_name} (${r.days} kun)</div>
+              <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full ${r.is_connected ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}">${r.is_connected ? '✓ Connected' : 'Kutilmoqda'}</span>
+            </div>
+            <button onclick="openConnectTonModal('${r.id}')" class="w-full ${r.is_connected ? 'bg-emerald-500/15 text-emerald-300' : 'bg-[#2563eb]/20 text-blue-300'} text-xs font-extrabold py-2.5 rounded-xl">${r.is_connected ? '✓ Fragment Connected (Qayta ulash)' : '🔗 Fragment Connect TON ulash'}</button>
+          </div>`).join('')
         : '<div class="bg-[#121319] rounded-3xl p-8 text-center text-xs text-slate-400">Hozircha faol ijaralar yo‘q.</div>';
     }
     function renderTransactions(txs) {
