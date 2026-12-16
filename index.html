@@ -600,9 +600,10 @@
       <h3 style="margin-bottom:4px;">⭐ Telegram Stars (1 Stars = 250 so'm)</h3>
       <p style="font-size:12px;color:#94a3b8;margin-bottom:10px;">Kimga yuboramiz (@username):</p>
       <div style="display:flex;gap:8px;margin-bottom:8px;">
-        <input id="starsUser" class="input" style="margin:0;" placeholder="@username" />
-        <button onclick="document.getElementById('starsUser').value = userHandle ? ('@' + userHandle) : '@self'" style="background:#1e2436;color:#fff;border:1px solid #334155;border-radius:12px;padding:0 12px;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer;">O'zimga</button>
+        <input id="starsUser" class="input" style="margin:0;" placeholder="@username" oninput="clearSelfBadge('starsSelfPreview')" />
+        <button onclick="selectSelfTarget('starsUser', 'starsSelfPreview')" style="background:#1e2436;color:#fff;border:1px solid #334155;border-radius:12px;padding:0 12px;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer;">O'zimga</button>
       </div>
+      <div id="starsSelfPreview" style="display:none;align-items:center;gap:10px;background:#090c14;border:1px solid #38bdf8;border-radius:12px;padding:8px 12px;margin-bottom:10px;"></div>
       <div class="pkg-grid">
         <div class="pkg-card active" onclick="pickStars(50, this)"><b>⭐ 50</b><small style="display:block;color:#94a3b8;font-size:10.5px;">12 500 so'm</small></div>
         <div class="pkg-card" onclick="pickStars(100, this)"><b>⭐ 100</b><small style="display:block;color:#94a3b8;font-size:10.5px;">25 000 so'm</small></div>
@@ -623,7 +624,11 @@
         <div class="pkg-card" onclick="pickPrem(6, 219000, this)"><b>6 oy</b><small style="display:block;color:#94a3b8;font-size:10.5px;">219 000 so'm</small></div>
         <div class="pkg-card" onclick="pickPrem(12, 389000, this)"><b>12 oy</b><small style="display:block;color:#94a3b8;font-size:10.5px;">389 000 so'm</small></div>
       </div>
-      <input id="premUser" class="input" placeholder="Kimga ulaymiz (@username)" />
+      <div style="display:flex;gap:8px;margin-bottom:8px;">
+        <input id="premUser" class="input" style="margin:0;" placeholder="Kimga ulaymiz (@username)" oninput="clearSelfBadge('premSelfPreview')" />
+        <button onclick="selectSelfTarget('premUser', 'premSelfPreview')" style="background:#1e2436;color:#fff;border:1px solid #334155;border-radius:12px;padding:0 12px;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer;">O'zimga</button>
+      </div>
+      <div id="premSelfPreview" style="display:none;align-items:center;gap:10px;background:#090c14;border:1px solid #38bdf8;border-radius:12px;padding:8px 12px;margin-bottom:10px;"></div>
       <button class="primary-btn" id="premBuyBtn" onclick="orderPrem()">Premium sotib olish (165 000 so'm)</button>
     </div>
   </div>
@@ -776,6 +781,8 @@
     }
 
     let allItems = [];
+    let filteredItems = [];
+    let renderedCount = 0;
     let activeCat = 'all';
     let sortAsc = true;
     let userBalance = 0;
@@ -824,65 +831,35 @@
     }, 4500);
 
     function openPage(page) {
-      document.getElementById('pageMarket').style.display = page === 'market' ? 'block' : 'none';
-      ['Rentals', 'Top', 'Services', 'Balance', 'Friends'].forEach(p => {
-        document.getElementById('page' + p).classList.toggle('active', page.toLowerCase() === p.toLowerCase());
-      });
-      document.getElementById('dockMarket').classList.toggle('active', page === 'market');
-      document.getElementById('dockRentals').classList.toggle('active', page === 'rentals');
-      document.getElementById('dockTop').classList.toggle('active', page === 'top');
-      document.getElementById('dockServices').classList.toggle('active', page === 'services' || page === 'balance');
-      document.getElementById('dockFriends').classList.toggle('active', page === 'friends');
-      if (page === 'top') loadLeaderboard();
-    }
-
-    function selectCategory(cat) {
-      openPage('market');
-      activeCat = cat;
-      ['all', 'usernames', 'numbers', 'gifts'].forEach(c => {
-        document.getElementById('tile_' + c).classList.toggle('active', c === cat);
-      });
-      renderItems();
-    }
-
-    function toggleSort() {
-      sortAsc = !sortAsc;
-      renderItems();
-    }
-
-    function populateFilters() {
-      const cols = new Set();
-      const bgs = new Set();
-      allItems.forEach(x => {
-        if (x.category === 'gifts' && x.collection) cols.add(x.collection);
-        if (x.backdrop) bgs.add(x.backdrop);
-      });
-      const colSel = document.getElementById('colFilter');
-      const bgSel = document.getElementById('bgFilter');
-      colSel.innerHTML = '<option value="">Kolleksiya (Barchasi)</option>' + Array.from(cols).sort().map(c => `<option value="${c}">${c}</option>`).join('');
-      bgSel.innerHTML = '<option value="">Fon (Barchasi)</option>' + Array.from(bgs).sort().map(b => `<option value="${b}">${b}</option>`).join('');
-    }
-
-    function renderItems() {
+    function renderItems(reset = true) {
       const q = document.getElementById('searchInput').value.trim().toLowerCase();
       const col = document.getElementById('colFilter').value;
       const bg = document.getElementById('bgFilter').value;
 
-      let list = allItems.filter(item => {
-        if (activeCat !== 'all' && item.category !== activeCat) return false;
-        if (col && item.collection !== col) return false;
-        if (bg && item.backdrop !== bg) return false;
-        if (q && !item.name.toLowerCase().includes(q)) return false;
-        return true;
-      });
-      list.sort((a, b) => sortAsc ? a.uzsPerDay - b.uzsPerDay : b.uzsPerDay - a.uzsPerDay);
+      if (reset) {
+        filteredItems = allItems.filter(item => {
+          if (activeCat !== 'all' && item.category !== activeCat) return false;
+          if (col && item.collection !== col) return false;
+          if (bg && item.backdrop !== bg) return false;
+          if (q && !item.name.toLowerCase().includes(q)) return false;
+          return true;
+        });
+        filteredItems.sort((a, b) => sortAsc ? a.uzsPerDay - b.uzsPerDay : b.uzsPerDay - a.uzsPerDay);
+        renderedCount = 0;
+        document.getElementById('itemsGrid').innerHTML = '';
+      }
 
       const grid = document.getElementById('itemsGrid');
-      if (list.length === 0) {
+      if (filteredItems.length === 0) {
         grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:40px;color:#64748b;">NFTlar yuklanmoqda, biroz kuting...</div>';
         return;
       }
-      grid.innerHTML = list.slice(0, 120).map(item => {
+
+      const batch = filteredItems.slice(renderedCount, renderedCount + 60);
+      if (batch.length === 0) return;
+      renderedCount += batch.length;
+
+      const html = batch.map(item => {
         const typeIcon = item.category === 'usernames' ? '@' : (item.category === 'numbers' ? '#' : '🎁');
         let media = '';
         if (item.category === 'usernames') {
@@ -890,7 +867,7 @@
         } else if (item.category === 'numbers') {
           media = `<div class="ton-art num-art"><div class="ton-art-pill">${item.name}</div></div>`;
         } else if (item.img) {
-          media = `<img src="${item.img}" alt="" onerror="this.parentElement.innerHTML='<div class=ton-art><div class=ton-art-pill>${item.name}</div></div>'" />`;
+          media = `<img src="${item.img}" alt="" loading="lazy" onerror="this.parentElement.innerHTML='<div class=ton-art><div class=ton-art-pill>${item.name}</div></div>'" />`;
         } else {
           media = `<div class="ton-art"><div class="ton-art-pill">${item.name}</div></div>`;
         }
@@ -914,6 +891,35 @@
           </div>
         `;
       }).join('');
+      grid.insertAdjacentHTML('beforeend', html);
+    }
+
+    window.addEventListener('scroll', () => {
+      if (document.getElementById('pageMarket').style.display === 'none') return;
+      if ((window.innerHeight + window.scrollY) >= (document.body.offsetHeight - 500)) {
+        if (renderedCount < filteredItems.length) {
+          renderItems(false);
+        }
+      }
+    });
+
+    function getBackdropGradient(backdrop) {
+      const b = String(backdrop || '').toLowerCase();
+      if (b.includes('chocolate') || b.includes('brown') || b.includes('mocha') || b.includes('coffee'))
+        return 'radial-gradient(circle at 50% 42%, #8d5524 0%, #4a2c11 58%, #090c14 100%)';
+      if (b.includes('sienna') || b.includes('orange') || b.includes('amber') || b.includes('caramel') || b.includes('gold'))
+        return 'radial-gradient(circle at 50% 42%, #c2410c 0%, #6c2709 58%, #090c14 100%)';
+      if (b.includes('mint') || b.includes('green') || b.includes('emerald') || b.includes('jade') || b.includes('olive'))
+        return 'radial-gradient(circle at 50% 42%, #15803d 0%, #064e3b 58%, #090c14 100%)';
+      if (b.includes('grey') || b.includes('gray') || b.includes('silver') || b.includes('platinum') || b.includes('steel'))
+        return 'radial-gradient(circle at 50% 42%, #64748b 0%, #334155 58%, #090c14 100%)';
+      if (b.includes('sapphire') || b.includes('blue') || b.includes('cobalt') || b.includes('azure') || b.includes('cyan'))
+        return 'radial-gradient(circle at 50% 42%, #0284c7 0%, #1e3a8a 58%, #090c14 100%)';
+      if (b.includes('crimson') || b.includes('red') || b.includes('ruby') || b.includes('rose') || b.includes('coral'))
+        return 'radial-gradient(circle at 50% 42%, #be123c 0%, #701a2c 58%, #090c14 100%)';
+      if (b.includes('black') || b.includes('onyx') || b.includes('midnight') || b.includes('obsidian'))
+        return 'radial-gradient(circle at 50% 42%, #334155 0%, #0f172a 58%, #090c14 100%)';
+      return 'radial-gradient(circle at 50% 42%, #7c3aed 0%, #3b0764 58%, #090c14 100%)';
     }
 
     async function openNftModal(itemId) {
@@ -921,6 +927,7 @@
       if (!item) return;
       selectedItem = item;
 
+      document.querySelector('.hero-stage').style.background = getBackdropGradient(item.backdrop);
       document.getElementById('mTitle').textContent = item.name;
       document.getElementById('mSub').textContent = item.category === 'gifts'
         ? (item.collection + (item.backdrop ? ' • ' + item.backdrop : ''))
@@ -1065,6 +1072,21 @@
     }
 
     // Xizmatlar (Stars & Premium)
+    function selectSelfTarget(inputId, previewId) {
+      const inp = document.getElementById(inputId);
+      const box = document.getElementById(previewId);
+      inp.value = userHandle ? ('@' + userHandle) : userName;
+      const avaHtml = tgUser.photo_url
+        ? `<img src="${tgUser.photo_url}" style="width:32px;height:32px;border-radius:999px;object-fit:cover;" />`
+        : `<div style="width:32px;height:32px;border-radius:999px;background:#6366f1;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;">${userName.charAt(0).toUpperCase()}</div>`;
+      box.innerHTML = `${avaHtml}<div><b style="display:block;font-size:13px;color:#fff;">${userName}</b><small style="font-size:11px;color:#38bdf8;">${userHandle ? '@' + userHandle : 'ID: ' + userId} • O'zingizga yuboriladi</small></div>`;
+      box.style.display = 'flex';
+    }
+
+    function clearSelfBadge(previewId) {
+      document.getElementById(previewId).style.display = 'none';
+    }
+
     function toggleSrvBox(boxId) {
       document.getElementById('starsBox').style.display = boxId === 'starsBox' ? 'block' : 'none';
       document.getElementById('premBox').style.display = boxId === 'premBox' ? 'block' : 'none';
