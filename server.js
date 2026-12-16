@@ -7,7 +7,7 @@ app.use(express.static(__dirname));
 const PORT = process.env.PORT || 3000;
 const BOT_TOKEN = process.env.BOT_TOKEN || '';
 const MARKETAPP_TOKEN = process.env.MARKETAPP_TOKEN || '';
-const APP_URL = (process.env.APP_URL || process.env.RENDER_EXTERNAL_URL || '').trim();
+const APP_URL = (process.env.APP_URL || process.env.RENDER_EXTERNAL_URL || 'https://nftuzb.onrender.com').trim();
 const DB_FILE = path.join(__dirname, 'db.json');
 let db = { users: {}, topups: [], rentals: [], rateUzs: 46000, serviceFeeUzs: 2000 };
 try { if (fs.existsSync(DB_FILE)) db = { ...db, ...JSON.parse(fs.readFileSync(DB_FILE, 'utf8')) }; } catch (e) {}
@@ -86,7 +86,8 @@ async function fetchAllPagesForCategory(endpoint, category) {
       url.searchParams.set('limit', '30');
       url.searchParams.set('page', String(page));
       url.searchParams.set('offset', String(offset));
-      const resp = await fetch(url.toString(), { headers: { Authorization: MARKETAPP_TOKEN.startsWith('Bearer ') ? MARKETAPP_TOKEN : ('Bearer ' + MARKETAPP_TOKEN), 'X-API-Key': MARKETAPP_TOKEN, Accept: 'application/json' } });
+      const cleanToken = MARKETAPP_TOKEN.replace(/^Bearer\s+/i, '').trim();
+      const resp = await fetch(url.toString(), { headers: { Authorization: 'Bearer ' + cleanToken, 'X-API-Key': cleanToken, 'api-key': cleanToken, 'x-api-key': cleanToken, Accept: 'application/json' } });
       if (page === 1) lastMarketappDebug.status = resp.status;
       if (!resp.ok) { if (page === 1) lastMarketappDebug.error = 'HTTP ' + resp.status; break; }
       const data = await resp.json();
