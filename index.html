@@ -1,3 +1,51 @@
 <!DOCTYPE html>
-<html lang="uz"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>FRENT Market</title></head>
-<body><h1>FRENT Market v12</h1><p>UZ / RU dil destegi ve 1 ay profil uyarisi aktif.</p></body></html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FRENT Market</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    body{font-family:sans-serif;background:#090e1a;color:#f8fafc;padding:16px}
+    .card{background:#131c31;border:1px solid #1e293b;border-radius:14px;padding:14px}
+    .btn{width:100%;padding:11px;border:none;border-radius:10px;background:#0284c7;color:#fff;font-weight:700;margin-top:10px}
+    .warn{background:rgba(239,68,68,.18);border:1px solid #ef4444;color:#fecaca;padding:10px;border-radius:10px;margin-top:10px;display:none}
+    .note{background:rgba(245,158,11,.15);border:1px solid #f59e0b;color:#fde68a;padding:9px;border-radius:10px;margin-top:10px;font-size:12px}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <b id="bal">0 so'm</b>
+      <div><button onclick="setLang('uz')">UZ</button> <button onclick="setLang('ru')">RU</button></div>
+    </div>
+    <div class="note" id="n1">⚠️ 1 oylik profilga kirish orqali ulanadi (hadya emas).</div>
+    <button class="btn" id="buy" onclick="buy()">Premium sotib olish (49 000 so'm)</button>
+    <div class="warn" id="w"></div>
+    <p style="font-size:11px;color:#94a3b8;margin-top:8px" id="refn">To'lovlar qaytarilmaydi (No refund).</p>
+  </div>
+  <script>
+    let lang = 'uz', bal = 0;
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (tg) tg.ready();
+    function setLang(l) {
+      lang = l;
+      document.getElementById('n1').textContent = l === 'ru' ? '⚠️ 1 месяц подключается через вход в профиль (не подарок).' : '⚠️ 1 oylik profilga kirish orqali ulanadi (hadya emas).';
+      document.getElementById('buy').textContent = l === 'ru' ? 'Купить Premium (49 000 сум)' : "Premium sotib olish (49 000 so'm)";
+      document.getElementById('refn').textContent = l === 'ru' ? 'Возврат средств не предусмотрен (No refund).' : "To'lovlar qaytarilmaydi (No refund).";
+      upd();
+    }
+    function upd() {
+      document.getElementById('bal').textContent = bal.toLocaleString() + (lang === 'ru' ? ' сум' : " so'm");
+    }
+    function buy() {
+      if (bal < 49000) {
+        const w = document.getElementById('w');
+        w.style.display = 'block';
+        w.textContent = lang === 'ru' ? '❌ Недостаточно средств: нужно ещё ' + (49000 - bal).toLocaleString() + ' сум' : "❌ Balans yetarli emas: yana " + (49000 - bal).toLocaleString() + " so'm kerak";
+      }
+    }
+    upd();
+  </script>
+</body>
+</html>
