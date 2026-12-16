@@ -4,6 +4,8 @@ const path = require('path');
 const zlib = require('zlib');
 const { TonClient, WalletContractV4, internal, toNano, fromNano, Address } = require('@ton/ton');
 const { mnemonicToPrivateKey } = require('@ton/crypto');
+const { startCardXabarListener } = require('./cardxabar_listener');
+
 
 const app = express();
 app.use(express.json());
@@ -337,6 +339,25 @@ app.post('/bot/webhook', async (req, res) => {
     if (update.callback_query) {
       const cq = update.callback_query;
       const dataStr = String(cq.data || '');
+      if (dataStr.startsWith('topup_ok_')) {
+        const topId = dataStr.replace('topup_ok_', '');
+        const top = db.topups.find(t => t.id === topId);
+        if (top && top.status === 'pending') {
+          top.status = 'approved';
+          top.approvedAt = Date.now();
+          top.approvedBy = 'admin_manual';
+          const u = getUser(top.userId);
+          u.balance += top.amountUzs;
+          await saveDb();
+          await sendTg(u.id, '✅ <b>Balansingiz to\'ldirildi!</b>\nSumma: <b>+' + top.amountUzs.toLocaleString('uz-UZ') + " so'm</b>\nYangi balans: <b>" + u.balance.toLocaleString('uz-UZ') + " so'm</b>");
+        }
+        await fetch('https://api.telegram.org/bot' + BOT_TOKEN + '/answerCallbackQuery', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ callback_query_id: cq.id, text: '✅ Balans tasdiqlandi!' })
+        }).catch(() => {});
+        return res.json({ ok: true });
+      }
       if (dataStr.startsWith('rnt_done_')) {
         const rntId = dataStr.replace('rnt_done_', '');
         const rnt = db.rentals.find(r => r.id === rntId);
@@ -755,11 +776,18 @@ app.post('/api/topup/request', async (req, res) => {
     const orderId = 'TOP_' + Date.now();
     db.topups.unshift({ id: orderId, userId: u.id, amountUzs: amount, status: 'pending', createdAt: Date.now() });
     await saveDb();
+    const topupMarkup = {
+      inline_keyboard: [
+        [{ text: '✅ Tasdiqlash (+' + amount.toLocaleString('uz-UZ') + " so'm)", callback_data: 'topup_ok_' + orderId }]
+      ]
+    };
     await notifyAdmin(
       '💳 <b>Yangi Balans To\'ldirish So\'rovi</b>\n' +
       'ID: <code>' + orderId + '</code>\n' +
       'Foydalanuvchi: <b>' + u.name + '</b> (' + (u.username ? '@' + u.username : u.id) + ')\n' +
-      'Summa: <b>' + amount.toLocaleString('uz-UZ') + " so'm</b>"
+      'Summa: <b>' + amount.toLocaleString('uz-UZ') + " so'm</b>\n" +
+      '🤖 <i>CardXabar avtomatik tasdiqlash kutilmoqda...</i>',
+      topupMarkup
     );
     res.json({ ok: true, orderId, amountUzs: amount });
   } catch (err) {
@@ -929,15 +957,60 @@ app.post('/api/rentals/link', async (req, res) => {
   }
 });
 
+async function handleCardXabarAutoDeposit(amount, meta) {
+  // En eski 'pending' ve tutari eslesen topup talebini bul (2 saat icinde acilmis)
+  const twoHoursAgo = Date.now() - 2 * 60 * 60 * 1000;
+  const candidates = db.topups
+    .filter(t => t.status === 'pending' && Number(t.amountUzs) === Number(amount) && (t.createdAt || 0) >= twoHoursAgo)
+    .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+
+  const matched = candidates[0];
+  if (!matched) {
+    console.log(`[CardXabar] ${amount} UZS odeme geldi ama eslesen bekleyen talep bulunamadi.`);
+    await notifyAdmin(
+      '⚠️ <b>CardXabar: Mos so\'rov topilmadi</b>\n' +
+      'Kelgan summa: <b>+' + Number(amount).toLocaleString('uz-UZ') + " so'm</b>\n" +
+      '<i>Foydalanuvchi saytda so\'rov yubormagan bo\'lishi mumkin.</i>'
+    );
+    return;
+  }
+
+  matched.status = 'approved';
+  matched.approvedAt = Date.now();
+  matched.approvedBy = 'cardxabar_auto';
+
+  const u = getUser(matched.userId);
+  u.balance += Number(amount);
+  await saveDb();
+
+  await sendTg(
+    u.id,
+    '✅ <b>To\'lov avtomatik tasdiqlandi!</b>\n' +
+    'Summa: <b>+' + Number(amount).toLocaleString('uz-UZ') + " so'm</b>\n" +
+    'Joriy balans: <b>' + u.balance.toLocaleString('uz-UZ') + " so'm</b>"
+  );
+
+  await notifyAdmin(
+    '⚡ <b>CARDXABAR AVTO-TASDIQLASH BAJARILDI!</b>\n' +
+    'ID: <code>' + matched.id + '</code>\n' +
+    'Foydalanuvchi: <b>' + u.name + '</b> (' + (u.username ? '@' + u.username : u.id) + ')\n' +
+    'Summa: <b>+' + Number(amount).toLocaleString('uz-UZ') + " so'm</b>\n" +
+    'Yangi balans: <b>' + u.balance.toLocaleString('uz-UZ') + " so'm</b>"
+  );
+}
+
 async function startServer() {
   loadDbFromDisk();
   await loadDbFromRedis();
   await initTreasuryWallet();
 
   app.listen(PORT, () => {
-    console.log('FRENT Market Pro v2.4 running on port', PORT);
+    console.log('FRENT Market Pro v2.6 (CardXabar Auto) running on port', PORT);
     fetchBotUsername();
     setupBotWebhook();
+    startCardXabarListener(handleCardXabarAutoDeposit).catch((err) => {
+      console.error('[CardXabar] Dinleyici baslatma hatasi:', err.message);
+    });
     setTimeout(() => {
       refreshMarketappCatalog();
     }, 1200);
