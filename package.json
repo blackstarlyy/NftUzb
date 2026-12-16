@@ -1,12 +1,12 @@
 {
-  "name": "frent-market-uz",
-  "version": "2.2.0",
-  "description": "FRENT Market Pro Telegram Mini App",
-  "main": "server.js",
-  "scripts": {
-    "start": "node server.js"
-  },
-  "dependencies": {
-    "express": "^4.19.2"
-  }
+"name": "frent-market-uz",
+"version": "1.2.0",
+"description": "FRENT Market Telegram Mini App",
+"main": "server.js",
+"scripts": {
+"start": "node server.js"
+},
+"dependencies": {
+"express": "^4.19.2"
+}
 }
