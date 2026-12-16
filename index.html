@@ -2,50 +2,116 @@
 <html lang="uz">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FRENT Market</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>FRENT Market | Gift Arena</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
-    body{font-family:sans-serif;background:#090e1a;color:#f8fafc;padding:16px}
-    .card{background:#131c31;border:1px solid #1e293b;border-radius:14px;padding:14px}
-    .btn{width:100%;padding:11px;border:none;border-radius:10px;background:#0284c7;color:#fff;font-weight:700;margin-top:10px}
-    .warn{background:rgba(239,68,68,.18);border:1px solid #ef4444;color:#fecaca;padding:10px;border-radius:10px;margin-top:10px;display:none}
-    .note{background:rgba(245,158,11,.15);border:1px solid #f59e0b;color:#fde68a;padding:9px;border-radius:10px;margin-top:10px;font-size:12px}
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #090e1a; color: #f8fafc; padding-bottom: 88px; }
+    .header { padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; background: #0f172a; border-bottom: 1px solid #1e293b; position: sticky; top: 0; z-index: 20; gap: 8px; }
+    .welcome small { color: #38bdf8; font-size: 11px; font-weight: 700; display: block; }
+    .welcome strong { font-size: 16px; }
+    .right-group { display: flex; align-items: center; gap: 6px; }
+    .lang-btn { background: #131f38; border: 1px solid #1e3a5f; color: #e2e8f0; border-radius: 10px; padding: 6px 8px; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .lang-btn.active { border-color: #38bdf8; background: #0c2d48; }
+    .bal-box { background: #131f38; border: 1px solid #1e3a5f; border-radius: 12px; padding: 6px 10px; display: flex; align-items: center; gap: 8px; }
+    .bal-box b { font-size: 13px; color: #38bdf8; }
+    .plus-btn { width: 24px; height: 24px; border-radius: 7px; border: none; background: #0ea5e9; color: #fff; font-size: 16px; font-weight: 700; cursor: pointer; }
+    .section { padding: 14px 16px; }
+    .box { background: #131c31; border: 1px solid #1e293b; border-radius: 16px; padding: 14px; margin-bottom: 14px; }
+    .box-title { font-size: 15px; font-weight: 800; margin-bottom: 6px; }
+    .box-sub { font-size: 12px; color: #94a3b8; margin-bottom: 12px; }
+    .months-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+    .m-btn { background: #0d1526; border: 1px solid #24324d; border-radius: 12px; padding: 10px 6px; color: #f8fafc; cursor: pointer; text-align: center; }
+    .m-btn.active { border-color: #f59e0b; background: rgba(245, 158, 11, 0.14); }
+    .m-btn b { display: block; font-size: 13px; }
+    .m-btn span { font-size: 11px; color: #94a3b8; }
+    .note-1m { background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.45); color: #fde68a; border-radius: 10px; padding: 8px 10px; font-size: 12px; margin-bottom: 12px; display: none; }
+    .buy-btn { width: 100%; background: #0284c7; color: #fff; border: none; border-radius: 12px; padding: 12px; font-size: 14px; font-weight: 700; cursor: pointer; }
+    .warn-red { margin-top: 10px; background: rgba(239, 68, 68, 0.16); border: 1.5px solid #ef4444; color: #fecaca; border-radius: 12px; padding: 10px 12px; font-size: 12px; font-weight: 700; display: none; cursor: pointer; }
+    .refund-note { margin-top: 10px; font-size: 11px; color: #94a3b8; text-align: center; }
+    .nav { position: fixed; bottom: 0; left: 0; right: 0; background: #0f172a; border-top: 1px solid #1e293b; display: flex; justify-content: space-around; padding: 10px 0 18px; }
+    .nav button { background: none; border: none; color: #94a3b8; font-size: 12px; font-weight: 600; cursor: pointer; }
   </style>
 </head>
 <body>
-  <div class="card">
-    <div style="display:flex;justify-content:space-between;align-items:center">
-      <b id="bal">0 so'm</b>
-      <div><button onclick="setLang('uz')">UZ</button> <button onclick="setLang('ru')">RU</button></div>
+  <div class="header">
+    <div class="welcome"><small id="lblSalom">SALOM,</small><strong id="userName">Ck</strong></div>
+    <div class="right-group">
+      <button class="lang-btn active" id="btnUz" onclick="setLang('uz')">🇺🇿 UZ</button>
+      <button class="lang-btn" id="btnRu" onclick="setLang('ru')">🇷🇺 RU</button>
+      <div class="bal-box"><b id="userBalance">0 so'm</b><button class="plus-btn" onclick="showLowBalance(10000)">+</button></div>
     </div>
-    <div class="note" id="n1">⚠️ 1 oylik profilga kirish orqali ulanadi (hadya emas).</div>
-    <button class="btn" id="buy" onclick="buy()">Premium sotib olish (49 000 so'm)</button>
-    <div class="warn" id="w"></div>
-    <p style="font-size:11px;color:#94a3b8;margin-top:8px" id="refn">To'lovlar qaytarilmaydi (No refund).</p>
+  </div>
+  <div class="section">
+    <div class="box">
+      <div class="box-title" id="premTitle">💎 Telegram Premium</div>
+      <div class="box-sub" id="premSub">Muddatni tanlang:</div>
+      <div class="months-row">
+        <button class="m-btn active" id="m1" onclick="selectMonths(1, 49000)"><b id="m1Lbl">1 oy</b><span>49 000</span></button>
+        <button class="m-btn" id="m3" onclick="selectMonths(3, 165000)"><b id="m3Lbl">3 oy</b><span>165 000</span></button>
+        <button class="m-btn" id="m6" onclick="selectMonths(6, 219000)"><b id="m6Lbl">6 oy</b><span>219 000</span></button>
+        <button class="m-btn" id="m12" onclick="selectMonths(12, 389000)"><b id="m12Lbl">12 oy</b><span>389 000</span></button>
+      </div>
+      <div class="note-1m" id="note1m"></div>
+      <button class="buy-btn" id="buyPremBtn" onclick="buyPremium()"></button>
+      <div class="warn-red" id="warnBox" onclick="showLowBalance(currentPrice)"></div>
+      <div class="refund-note" id="refundNote"></div>
+    </div>
+  </div>
+  <div class="nav">
+    <button onclick="setLang('uz')">🇺🇿 O'zbekcha</button>
+    <button onclick="setLang('ru')">🇷🇺 Русский</button>
   </div>
   <script>
-    let lang = 'uz', bal = 0;
     const tg = window.Telegram && window.Telegram.WebApp;
     if (tg) tg.ready();
+    let lang = localStorage.getItem('frent_lang') || 'uz';
+    let selectedMonths = 1, currentPrice = 49000, userBalance = 0;
     function setLang(l) {
-      lang = l;
-      document.getElementById('n1').textContent = l === 'ru' ? '⚠️ 1 месяц подключается через вход в профиль (не подарок).' : '⚠️ 1 oylik profilga kirish orqali ulanadi (hadya emas).';
-      document.getElementById('buy').textContent = l === 'ru' ? 'Купить Premium (49 000 сум)' : "Premium sotib olish (49 000 so'm)";
-      document.getElementById('refn').textContent = l === 'ru' ? 'Возврат средств не предусмотрен (No refund).' : "To'lovlar qaytarilmaydi (No refund).";
-      upd();
+      lang = l; localStorage.setItem('frent_lang', l);
+      document.getElementById('btnUz').classList.toggle('active', l === 'uz');
+      document.getElementById('btnRu').classList.toggle('active', l === 'ru');
+      document.getElementById('lblSalom').textContent = l === 'ru' ? 'ПРИВЕТ,' : 'SALOM,';
+      document.getElementById('premSub').textContent = l === 'ru' ? 'Выберите срок:' : 'Muddatni tanlang:';
+      document.getElementById('m1Lbl').textContent = l === 'ru' ? '1 мес' : '1 oy';
+      document.getElementById('m3Lbl').textContent = l === 'ru' ? '3 мес' : '3 oy';
+      document.getElementById('m6Lbl').textContent = l === 'ru' ? '6 мес' : '6 oy';
+      document.getElementById('m12Lbl').textContent = l === 'ru' ? '12 мес' : '12 oy';
+      document.getElementById('note1m').textContent = l === 'ru' ? '⚠️ 1 месяц подключается через вход в профиль (не подарок). От 3 мес можно подарком.' : "⚠️ 1 oylik profilga kirish orqali ulanadi (hadya emas). 3 oydan boshlab sovg'a mumkin.";
+      document.getElementById('refundNote').textContent = l === 'ru' ? 'Возврат средств не предусмотрен (No refund).' : "To'lovlar qaytarilmaydi (No refund).";
+      updateUi();
     }
-    function upd() {
-      document.getElementById('bal').textContent = bal.toLocaleString() + (lang === 'ru' ? ' сум' : " so'm");
+    function selectMonths(m, price) {
+      selectedMonths = m; currentPrice = price;
+      [1, 3, 6, 12].forEach(k => document.getElementById('m' + k).classList.toggle('active', k === m));
+      updateUi();
     }
-    function buy() {
-      if (bal < 49000) {
-        const w = document.getElementById('w');
-        w.style.display = 'block';
-        w.textContent = lang === 'ru' ? '❌ Недостаточно средств: нужно ещё ' + (49000 - bal).toLocaleString() + ' сум' : "❌ Balans yetarli emas: yana " + (49000 - bal).toLocaleString() + " so'm kerak";
-      }
+    function updateUi() {
+      document.getElementById('note1m').style.display = selectedMonths === 1 ? 'block' : 'none';
+      const pStr = currentPrice.toLocaleString('uz-UZ');
+      document.getElementById('buyPremBtn').textContent = lang === 'ru' ? `Купить Premium (${pStr} сум)` : `Premium sotib olish (${pStr} so'm)`;
+      document.getElementById('userBalance').textContent = lang === 'ru' ? `${userBalance.toLocaleString('ru-RU')} сум` : `${userBalance.toLocaleString('uz-UZ')} so'm`;
     }
-    upd();
+    function showLowBalance(needTotal) {
+      const diff = Math.max(1000, needTotal - userBalance);
+      const w = document.getElementById('warnBox');
+      w.style.display = 'block';
+      w.textContent = lang === 'ru' ? `❌ Недостаточно средств: нужно ещё ${diff.toLocaleString('ru-RU')} сум. Нажмите, чтобы пополнить.` : `❌ Balans yetarli emas: yana ${diff.toLocaleString('uz-UZ')} so'm kerak. To'ldirish uchun bosing.`;
+    }
+    async function buyPremium() {
+      if (userBalance < currentPrice) { showLowBalance(currentPrice); return; }
+      const tgUser = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || {};
+      const uid = tgUser.id || 'guest_user';
+      const resp = await fetch('/api/order/create', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId: uid, type: 'premium', target: tgUser.username ? '@' + tgUser.username : String(uid), months: selectedMonths, priceUzs: currentPrice })
+      });
+      const data = await resp.json();
+      if (data.ok && data.user) { userBalance = data.user.balance || 0; updateUi(); } else { showLowBalance(currentPrice); }
+    }
+    setLang(lang);
   </script>
 </body>
 </html>
