@@ -18,47 +18,50 @@ const REF_CASHBACK_PERCENT = 5;
 const DB_FILE = path.join(__dirname, 'db.json');
 
 let db = { users: {}, topups: [], rentals: [], rateUzs: 46000, serviceFeeUzs: 2000 };
-if (fs.existsSync(DB_FILE)) {
-  try { db = { ...db, ...JSON.parse(fs.readFileSync(DB_FILE, 'utf8')) }; } catch (e) {}
-}
-function saveDb() {
-  try { fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 2)); } catch (e) {}
-}
-
-function getUser(id, name = 'Foydalanuvchi', username = '', refBy = '') {
-  const uid = String(id || 'guest');
-  if (!db.users[uid]) {
-    const cleanRef = String(refBy || '').replace('ref_', '').trim();
-    db.users[uid] = {
-      id: uid,
-      name,
-      username,
-      balance: 0,
-      totalSpent: 0,
-      rentCount: 0,
-      referredBy: (cleanRef && cleanRef !== uid && db.users[cleanRef]) ? cleanRef : '',
-      refCount: 0,
-      refEarned: 0
-    };
-    if (db.users[uid].referredBy) {
-      db.users[db.users[uid].referredBy].refCount = (db.users[db.users[uid].referredBy].refCount || 0) + 1;
-    }
-    saveDb();
-  } else if (name && name !== 'Foydalanuvchi' && name !== 'Mehmon') {
-    db.users[uid].name = name;
-    if (username) db.users[uid].username = username;
-  }
-  return db.users[uid];
-}
-
-async function sendTg(chatId, text) {
+async function sendTg(chatId, text, replyMarkup = null) {
   if (!BOT_TOKEN || !chatId) return;
   try {
+    const body = { chat_id: chatId, text, parse_mode: 'HTML' };
+    if (replyMarkup) body.reply_markup = replyMarkup;
     await fetch('https://api.telegram.org/bot' + BOT_TOKEN + '/sendMessage', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ chat_id: chatId, text, parse_mode: 'HTML' })
+      body: JSON.stringify(body)
     });
+  } catch (e) {}
+}
+
+const APP_URL = process.env.APP_URL || process.env.RENDER_EXTERNAL_URL || '';
+
+app.post('/bot/webhook', async (req, res) => {
+  res.sendStatus(200);
+  try {
+    const msg = req.body && (req.body.message || req.body.edited_message);
+    if (!msg || !msg.chat || !msg.text) return;
+    const chatId = msg.chat.id;
+    const text = msg.text.trim();
+    if (text.startsWith('/start')) {
+      const refPart = text.split(' ')[1] || '';
+      const webUrl = APP_URL ? (APP_URL + (refPart ? ('?ref=' + encodeURIComponent(refPart)) : '')) : '';
+      const markup = webUrl ? {
+        inline_keyboard: [[{ text: '🚀 FRENT Marketni Ochish', web_app: { url: webUrl } }]]
+      } : undefined;
+      await sendTg(
+        chatId,
+        '👋 <b>Xush kelibsiz, FRENT Market!</b>
+
+💎 Telegram Gift, @username va +888 raqamlarni 1–30 kunga ijaraga oling.
+🎁 Do‘stlarni taklif qiling va <b>5% Cashback</b> oling!',
+        markup
+      );
+    }
+  } catch (e) {}
+});
+
+async function setupBotWebhook() {
+  if (!BOT_TOKEN || !APP_URL) return;
+  try {
+    await fetch('https://api.telegram.org/bot' + BOT_TOKEN + '/setWebhook?url=' + encodeURIComponent(APP_URL + '/bot/webhook'));
   } catch (e) {}
 }
 
@@ -138,9 +141,10 @@ async function enrichNftMetadata(items) {
       const resp = await fetch('https://tonapi.io/v2/nfts/_bulk', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ account_ids: chunk.map(c => c.address) }),
-        timeout: 12000
-      });
+app.listen(PORT, () => {
+  console.log('FRENT Market v10 running on ' + PORT);
+  setupBotWebhook();
+});
       if (!resp.ok) continue;
       const data = await resp.json();
       (data.nft_items || []).forEach(info => {
@@ -248,6 +252,19 @@ app.get('/api/nfts', async (req, res) => {
     uzsPerDay: Math.round(item.tonPerDay * db.rateUzs)
   }));
   res.json({ ok: true, total: items.length, rateUzs: db.rateUzs, serviceFeeUzs: db.serviceFeeUzs, items });
+});
+
+// Canli deploy ve katalog durumunu hizlica kontrol etmek icin test ucu
+app.get('/api/debug-stats', (req, res) => {
+  res.json({
+    ok: true,
+    version: 'v10-debug',
+    totalCached: cachedCatalog.length,
+    isFetching,
+    hasMarketappToken: Boolean(MARKETAPP_TOKEN),
+    hasBotToken: Boolean(BOT_TOKEN),
+    sampleWithImg: cachedCatalog.filter(x => x.img).slice(0, 5)
+  });
 });
 
 app.get('/api/user/:id', (req, res) => {
