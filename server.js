@@ -5,6 +5,8 @@ const Database = require('better-sqlite3');
 const { TelegramClient } = require('telegram');
 const { StringSession } = require('telegram/sessions');
 const { NewMessage } = require('telegram/events');
+const { mnemonicToPrivateKey } = require('@ton/crypto');
+const { TonClient, WalletContractV4, internal, toNano } = require('@ton/ton');
 
 const app = express();
 app.use(cors());
@@ -19,6 +21,7 @@ const ADMIN_CHAT_ID = process.env.ADMIN_CHAT_ID || '9227590774';
 const CARD_NUMBER = process.env.CARD_NUMBER || '5614 6820 0349 5852';
 const CARD_HOLDER = process.env.CARD_HOLDER || 'SINDAROV TÖLQIN';
 const MARKETAPP_TOKEN = process.env.MARKETAPP_TOKEN || '519901-77de575a8b975de22bcc351d9352f884-1797432613';
+const TON_WALLET_MNEMONIC = (process.env.TON_WALLET_MNEMONIC || '').trim();
 const WALLET_ADDRESS = process.env.TON_WALLET_ADDRESS || 'UQDV...4yNZ';
 const API_ID = 35608676;
 const API_HASH = 'dbc37349395fe063fd911e7cf4eea727';
@@ -78,8 +81,56 @@ db.exec(`
 
 let liveCache = { items: [], fetchedAt: 0 };
 
+async function fetchAllPagesFromEndpoint(baseUrl, cat, defCol, headers) {
+  let allForCat = [];
+  let offset = 0;
+  const pageSize = 100;
+  while (true) {
+    const sep = baseUrl.includes('?') ? '&' : '?';
+    const r = await fetch(`${baseUrl}${sep}limit=${pageSize}&offset=${offset}`, { headers });
+    if (!r.ok) break;
+    const data = await r.json();
+    const rawList = Array.isArray(data) ? data : (data.items || data.results || data.nfts || []);
+    if (!rawList.length) break;
+
+    const mapped = rawList.map((it, idx) => {
+      const nftObj = it.nft || it.item || it.gift || it;
+      const rawTitle = nftObj.name || nftObj.title || nftObj.username || nftObj.phone || nftObj.metadata?.name || it.title || it.username || it.phone || '';
+      const colName = nftObj.collection?.name || nftObj.collection_name || it.collection_name || (rawTitle.includes('#') ? rawTitle.split('#')[0].trim() : defCol);
+      const name = rawTitle || (colName !== defCol ? `${colName} #${offset + idx + 1}` : `${defCol} #${offset + idx + 1}`);
+      let rawPrice = parseFloat(it.price_per_day || it.rent_price || it.daily_price || it.price || 0.15) || 0.15;
+      const tonPerDay = rawPrice > 10000 ? Number((rawPrice / 1e9).toFixed(4)) : rawPrice;
+      const uzsPerDay = Math.max(500, Math.round(tonPerDay * TON_TO_UZS_RATE));
+      let imgUrl = nftObj.image || nftObj.preview || nftObj.preview_url || nftObj.image_url || nftObj.metadata?.image || it.image || it.preview || '';
+      if (!imgUrl && cat === 'gift' && name.includes('#')) {
+        const parts = name.split('#');
+        const slug = parts[0].toLowerCase().replace(/[^a-z0-9]/g, '');
+        const num = parts[1].replace(/[^0-9]/g, '');
+        if (slug && num) imgUrl = `https://nft.fragment.com/gift/${slug}-${num}.medium.jpg`;
+      }
+      return {
+        id: String(nftObj.address || it.nft_address || it.address || it.id || `mapp-${cat}-${offset + idx}`),
+        name,
+        collection_name: colName,
+        category: cat,
+        ton_per_day: tonPerDay,
+        daily_price_uzs: uzsPerDay,
+        min_days: it.min_days || 1,
+        max_days: it.max_days || 30,
+        real_img_url: imgUrl
+      };
+    });
+
+    allForCat = allForCat.concat(mapped);
+    if (rawList.length < pageSize) break;
+    offset += pageSize;
+    if (offset >= 10000) break;
+  }
+  return allForCat;
+}
+
 async function fetchLiveMarketappRentals() {
-  if (Date.now() - liveCache.fetchedAt < 30000 && liveCache.items.length > 0) {
+  if (Date.now() - liveCache.fetchedAt < 90000 && liveCache.items.length > 0) {
     return liveCache.items;
   }
   const endpoints = [
@@ -93,47 +144,56 @@ async function fetchLiveMarketappRentals() {
   let combined = [];
   for (const ep of endpoints) {
     try {
-      const r = await fetch(ep.url, { headers });
-      if (!r.ok) continue;
-      const data = await r.json();
-      const rawList = Array.isArray(data) ? data : (data.items || data.results || data.nfts || []);
-      const mapped = rawList.map((it, idx) => {
-        const name = it.name || it.title || it.username || it.phone || it.metadata?.name || `NFT #${idx + 1}`;
-        const colName = it.collection?.name || it.collection_name || (name.includes('#') ? name.split('#')[0].trim() : ep.defCol);
-        const tonPerDay = parseFloat(it.price_per_day || it.rent_price || it.daily_price || 0.15) || 0.15;
-        const uzsPerDay = Math.max(500, Math.round(tonPerDay * TON_TO_UZS_RATE));
-        return {
-          id: String(it.address || it.nft_address || it.id || `mapp-${ep.cat}-${idx}`),
-          name,
-          collection_name: colName,
-          category: ep.cat,
-          ton_per_day: tonPerDay,
-          daily_price_uzs: uzsPerDay,
-          min_days: it.min_days || 1,
-          max_days: it.max_days || 30,
-          real_img_url: it.image || it.preview || it.metadata?.image || ''
-        };
-      });
-      combined = combined.concat(mapped);
+      const part = await fetchAllPagesFromEndpoint(ep.url, ep.cat, ep.defCol, headers);
+      combined = combined.concat(part);
     } catch (e) {}
   }
 
   if (combined.length > 0) {
-    liveCache = { items: combined, fetchedAt: Date.now() };
-    return combined;
+    const seen = new Set();
+    const unique = combined.filter(x => { if (seen.has(x.id)) return false; seen.add(x.id); return true; });
+    liveCache = { items: unique, fetchedAt: Date.now() };
+    return unique;
   }
 
   return [
     { id: 'mapp-snoop-231127', name: 'Snoop Dogg #231127', collection_name: 'Snoop Dogg', category: 'gift', ton_per_day: 0.25, daily_price_uzs: Math.round(0.25 * TON_TO_UZS_RATE), min_days: 1, max_days: 30, real_img_url: 'https://nft.fragment.com/gift/snoopdogg-231127.medium.jpg' },
     { id: 'mapp-snoop-84702', name: 'Snoop Dogg #84702', collection_name: 'Snoop Dogg', category: 'gift', ton_per_day: 0.15, daily_price_uzs: Math.round(0.15 * TON_TO_UZS_RATE), min_days: 1, max_days: 30, real_img_url: 'https://nft.fragment.com/gift/snoopdogg-84702.medium.jpg' },
-    { id: 'mapp-pepe-2553', name: 'Plush Pepe #2553', collection_name: 'Plush Pepe', category: 'gift', ton_per_day: 1.2, daily_price_uzs: Math.round(1.2 * TON_TO_UZS_RATE), min_days: 1, max_days: 30, real_img_url: 'https://nft.fragment.com/gift/plushpepe-2553.medium.jpg' },
-    { id: 'mapp-durov-88', name: "Durov's Cap #88", collection_name: "Durov's Cap", category: 'gift', ton_per_day: 0.85, daily_price_uzs: Math.round(0.85 * TON_TO_UZS_RATE), min_days: 1, max_days: 30, real_img_url: 'https://nft.fragment.com/gift/durovscap-88.medium.jpg' },
-    { id: 'mapp-watch-1420', name: 'Swiss Watch #1420', collection_name: 'Swiss Watch', category: 'gift', ton_per_day: 0.05, daily_price_uzs: Math.round(0.05 * TON_TO_UZS_RATE), min_days: 1, max_days: 30, real_img_url: 'https://nft.fragment.com/gift/swisswatch-1420.medium.jpg' },
-    { id: 'mapp-cat-904', name: 'Scared Cat #904', collection_name: 'Scared Cat', category: 'gift', ton_per_day: 0.35, daily_price_uzs: Math.round(0.35 * TON_TO_UZS_RATE), min_days: 1, max_days: 30, real_img_url: 'https://nft.fragment.com/gift/scaredcat-904.medium.jpg' },
-    { id: 'mapp-user-sotttun', name: '@sotttun', collection_name: 'Fragment Username', category: 'username', ton_per_day: 0.09, daily_price_uzs: Math.round(0.09 * TON_TO_UZS_RATE), min_days: 1, max_days: 30, real_img_url: '' },
-    { id: 'mapp-user-viplocale', name: '@viplocale', collection_name: 'Fragment Username', category: 'username', ton_per_day: 0.02, daily_price_uzs: Math.round(0.02 * TON_TO_UZS_RATE), min_days: 1, max_days: 30, real_img_url: '' },
-    { id: 'mapp-num-88805372697', name: '+888 0537 2697', collection_name: 'Anonymous Number', category: 'number', ton_per_day: 0.55, daily_price_uzs: Math.round(0.55 * TON_TO_UZS_RATE), min_days: 1, max_days: 30, real_img_url: '' }
+    { id: 'mapp-pepe-2553', name: 'Plush Pepe #2553', collection_name: 'Plush Pepe', category: 'gift', ton_per_day: 1.2, daily_price_uzs: Math.round(1.2 * TON_TO_UZS_RATE), min_days: 1, max_days: 30, real_img_url: 'https://nft.fragment.com/gift/plushpepe-2553.medium.jpg' }
   ];
+}
+
+async function executeAutoTonRentOnChain(nftAddress, tonAmount, days, tonConnectUrl) {
+  if (!TON_WALLET_MNEMONIC) return { ok: false, reason: 'NO_MNEMONIC' };
+  try {
+    const words = TON_WALLET_MNEMONIC.split(/\s+/).filter(Boolean);
+    const keyPair = await mnemonicToPrivateKey(words);
+    const client = new TonClient({ endpoint: 'https://toncenter.com/api/v2/jsonRPC' });
+    const wallet = WalletContractV4.create({ workchain: 0, publicKey: keyPair.publicKey });
+    const contract = client.open(wallet);
+    const seqno = await contract.getSeqno();
+
+    const prepRes = await fetch('https://api.marketapp.org/v1/rent/tx/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': MARKETAPP_TOKEN },
+      body: JSON.stringify({ nft_address: nftAddress, days, ton_connect_url: tonConnectUrl, buyer_address: wallet.address.toString() })
+    }).catch(() => null);
+
+    if (prepRes && prepRes.ok) {
+      const txData = await prepRes.json();
+      const dest = txData.to || txData.address || nftAddress;
+      const val = txData.amount ? BigInt(txData.amount) : toNano(String(tonAmount));
+      await contract.sendTransfer({
+        seqno,
+        secretKey: keyPair.secretKey,
+        messages: [internal({ to: dest, value: val, bounce: true })]
+      });
+      return { ok: true };
+    }
+    return { ok: false, reason: 'API_PREP_FAILED' };
+  } catch (err) {
+    return { ok: false, reason: err.message };
+  }
 }
 
 app.get('/api/nfts/explore', async (req, res) => {
@@ -329,25 +389,20 @@ app.post('/api/rentals/connect-ton', async (req, res) => {
   const cleanUrl = String(tonConnectUrl || '').trim();
   db.prepare('UPDATE rentals SET ton_connect_url = ?, is_connected = 1 WHERE id = ?').run(cleanUrl, r.id);
 
-  // Marketapp API Token mavjud bo'lsa avtomatik Fragment assign so'rovini yuborish
-  if (MARKETAPP_TOKEN && cleanUrl.startsWith('tc://')) {
-    try {
-      await fetch('https://api.marketapp.org/v1/rent/connect/', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Authorization': MARKETAPP_TOKEN },
-        body: JSON.stringify({ nft_id: r.nft_id, days: r.days, ton_connect_url: cleanUrl })
-      });
-    } catch (e) {}
+  let chainResult = { ok: false };
+  if (cleanUrl.startsWith('tc://')) {
+    const estTon = Math.max(0.05, Number(((r.total_paid_uzs - SERVICE_FEE_UZS) / TON_TO_UZS_RATE).toFixed(3)));
+    chainResult = await executeAutoTonRentOnChain(r.nft_id, estTon, r.days, cleanUrl);
   }
 
   if (ADMIN_CHAT_ID) {
     sendTelegramBotMessage(
       ADMIN_CHAT_ID,
-      `🔗 <b>Fragment Connect TON Havolasi!</b>\n\n🆔 Ijara: <code>${r.id}</code>\n🎁 NFT: <b>${r.nft_name}</b> (${r.days} kun)\n🌐 URL: <code>${cleanUrl}</code>`
+      `🔗 <b>Fragment Connect TON Havolasi!</b>\n\n🆔 Ijara: <code>${r.id}</code>\n🎁 NFT: <b>${r.nft_name}</b> (${r.days} kun)\n⚡ Avto-TON Holati: <b>${chainResult.ok ? '✅ Blokzincirga yuborildi' : '⏳ Qo‘lda / Kutilmoqda'}</b>\n🌐 URL: <code>${cleanUrl}</code>`
     );
   }
 
-  res.json({ ok: true });
+  res.json({ ok: true, autoChain: chainResult.ok });
 });
 
 let lastUpdateId = 0;
