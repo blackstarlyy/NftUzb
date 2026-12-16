@@ -1,232 +1,432 @@
 <!DOCTYPE html>
-<html lang="uz" class="dark">
+<html lang="uz">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>NftUzb (@NftUzb_bot) — Telegram NFT va Username Ijarasi</title>
+  <title>NftUzb Next-Gen | NFT Ijara</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <script>
-    tailwind.config = { darkMode: 'class', theme: { extend: { fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'] }, colors: { app: { bg: '#07090e', surface: '#0d111a', card: '#121824', cardHover: '#182030', border: '#1f293b', accent: '#10b981', muted: '#8b9bb4' } } } } }
-  </script>
   <style>
     * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
-    body { background: #05070b; color: #f8fafc; font-family: 'Plus Jakarta Sans', sans-serif; margin: 0; padding: 0; overflow-x: hidden; }
-    .brand-gradient { background: linear-gradient(135deg, #10b981 0%, #059669 100%); }
-    .uzcard-gradient { background: linear-gradient(135deg, #0f172a 0%, #064e3b 65%, #10b981 140%); border: 1px solid rgba(52, 211, 153, 0.35); }
-    .humo-gradient { background: linear-gradient(135deg, #022c22 0%, #0f766e 65%, #2dd4bf 140%); border: 1px solid rgba(45, 212, 191, 0.4); }
+    body {
+      background: #050709;
+      color: #f8fafc;
+      font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+      margin: 0;
+      padding: 0;
+    }
     .no-scrollbar::-webkit-scrollbar { display: none; }
+    .glass-panel {
+      background: linear-gradient(145deg, rgba(16, 23, 28, 0.92), rgba(9, 13, 17, 0.95));
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    .emerald-btn {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: #03150e;
+      box-shadow: 0 8px 24px rgba(16, 185, 129, 0.28);
+    }
+    .gold-pill {
+      background: linear-gradient(90deg, rgba(245, 158, 11, 0.16), rgba(16, 185, 129, 0.16));
+      border: 1px solid rgba(245, 158, 11, 0.28);
+    }
+    input[type=range] {
+      accent-color: #10b981;
+    }
+    @keyframes modalSlide { from { transform: translateY(100%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    .sheet-enter { animation: modalSlide 0.26s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
   </style>
 </head>
-<body class="min-h-screen flex justify-center items-start sm:py-4">
-  <div id="bankSmsToast" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] hidden w-[92%] max-w-[400px]">
-    <div class="bg-[#0f1623]/95 backdrop-blur-xl border border-emerald-400/50 rounded-2xl p-3.5 shadow-2xl flex items-start gap-3">
-      <div class="w-10 h-10 rounded-xl bg-emerald-500/20 flex items-center justify-center shrink-0 text-emerald-400">✓</div>
-      <div class="flex-1"><span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">AVTO-TASDIQ</span><p id="smsBodyText" class="text-xs text-slate-100 mt-1">Balansingiz to'ldirildi.</p></div>
-    </div>
-  </div>
-  <div class="w-full max-w-[440px] min-h-screen bg-app-bg sm:rounded-[32px] sm:border sm:border-app-border flex flex-col relative overflow-hidden">
-    <div class="bg-[#06080d] px-4 py-2.5 flex items-center justify-between border-b border-app-border/80">
-      <button onclick="if(window.Telegram?.WebApp){window.Telegram.WebApp.close()}" class="text-emerald-400 text-xs font-semibold">‹ Yopish</button>
-      <div class="text-center"><div class="text-xs font-extrabold text-white">NftUzb <span class="text-[9px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">PRO</span></div><div class="text-[10px] text-app-muted">@NftUzb_bot</div></div>
-      <span class="text-[10px] font-bold text-emerald-300 bg-emerald-500/10 px-2 py-0.5 rounded-full">LIVE</span>
-    </div>
-    <header class="bg-app-surface px-4 py-3.5 border-b border-app-border flex items-center justify-between">
+<body class="min-h-screen flex justify-center">
+  <div class="w-full max-w-[440px] min-h-screen bg-[#050709] flex flex-col relative pb-28">
+
+    <!-- Top Luxury Header -->
+    <header class="px-4 pt-3.5 pb-3 flex items-center justify-between sticky top-0 z-30 bg-[#050709]/90 backdrop-blur-xl border-b border-white/[0.06]">
       <div class="flex items-center gap-3">
-        <div class="w-11 h-11 rounded-2xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-400 font-black">N</div>
-        <div><div class="text-base font-extrabold text-white">Nft<span class="text-emerald-400">Uzb</span></div><div class="text-xs text-app-muted">Balans: <span id="headerBalance" class="text-white font-extrabold">0 so'm</span></div></div>
+        <div class="relative">
+          <img id="userAvatarImg" src="https://ui-avatars.com/api/?name=N&background=10b981&color=03150e" class="w-10 h-10 rounded-2xl object-cover border border-emerald-400/40" />
+          <span class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-400 border-2 border-[#050709]"></span>
+        </div>
+        <div>
+          <div class="text-[11px] text-emerald-400 font-bold tracking-wide uppercase">Xush kelibsiz</div>
+          <div id="userFirstNameDisplay" class="text-sm font-extrabold text-white leading-tight">NftUzb</div>
+        </div>
       </div>
-      <button onclick="openTopUpModal()" class="brand-gradient text-slate-950 text-xs font-extrabold px-4 py-2.5 rounded-xl">+ To'ldirish</button>
+
+      <button onclick="switchTab('topup')" class="glass-panel rounded-2xl px-3.5 py-2 flex items-center gap-2.5 active:scale-95 transition">
+        <div class="text-right">
+          <div class="text-[10px] text-slate-400 font-medium">Balans</div>
+          <div class="text-xs font-extrabold text-white"><span id="headerBalanceNum">0</span> so'm</div>
+        </div>
+        <div class="w-7 h-7 rounded-xl emerald-btn font-black text-sm flex items-center justify-center">+</div>
+      </button>
     </header>
-    <main id="mainContent" onscroll="handleMainScroll(this)" class="flex-1 overflow-y-auto pb-24 px-4 pt-3.5 space-y-4">
-      <section id="tab-bozor" class="space-y-3.5">
-        <div class="bg-app-surface border border-app-border rounded-2xl p-3.5 space-y-3">
-          <div class="grid grid-cols-3 gap-2 text-center">
-            <div class="bg-app-bg border border-app-border rounded-xl p-2.5"><div class="text-[10px] text-app-muted">Foydalanuvchilar</div><div id="statTotalUsers" class="text-sm font-extrabold text-white">1 ta</div></div>
-            <div class="bg-app-bg border border-app-border rounded-xl p-2.5"><div class="text-[10px] text-app-muted">Jami aylanma</div><div id="statTotalDeposited" class="text-xs font-extrabold text-emerald-400">0 so'm</div></div>
-            <div class="bg-app-bg border border-app-border rounded-xl p-2.5"><div class="text-[10px] text-app-muted">TON Katalog</div><div class="text-sm font-extrabold text-white">485 000+</div></div>
+
+    <!-- Live Ticker -->
+    <div id="liveTickerBar" class="mx-4 mt-3 px-3.5 py-2 rounded-xl gold-pill flex items-center justify-between text-[11px]">
+      <span class="text-amber-300 font-bold flex items-center gap-1.5"><span>⚡</span> <span id="tickerText">Marketapp Live ulanmoqda...</span></span>
+      <span id="liveSourceBadge" class="text-emerald-300 font-extrabold">LIVE</span>
+    </div>
+
+    <!-- BOZOR TAB -->
+    <main id="tab-bozor" class="px-4 pt-3.5 space-y-4">
+
+      <!-- Featured Horizontal Spotlight -->
+      <div>
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-extrabold text-slate-200 uppercase tracking-wider">🔥 Top Takliflar (1–30 kun)</span>
+          <span class="text-[11px] text-emerald-400 font-bold" id="totalItemsLabel">0 ta NFT</span>
+        </div>
+        <div id="featuredCarousel" class="flex gap-3 overflow-x-auto no-scrollbar pb-1"></div>
+      </div>
+
+      <!-- Filter & Search -->
+      <div class="space-y-2.5">
+        <div class="flex items-center gap-2">
+          <div class="relative flex-1">
+            <input type="text" id="marketSearchInput" oninput="onSearchInput()" placeholder="Gift, @username yoki +888 qidiring..." class="w-full glass-panel rounded-2xl pl-4 pr-3 py-3 text-xs text-white placeholder-slate-500 outline-none focus:border-emerald-500/50" />
           </div>
-          <input type="text" id="marketSearchInput" oninput="onSearchQueryInput(this.value)" placeholder="Istalgan NFT (pepe #420, @username, +888...) qidiring..." class="w-full bg-app-bg border border-app-border rounded-xl px-3.5 py-2.5 text-xs text-white outline-none" />
+          <button onclick="togglePriceSort()" class="glass-panel px-3.5 py-3 rounded-2xl text-xs font-extrabold text-emerald-400 active:scale-95">Narx ⇅</button>
         </div>
-        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
-          <button onclick="setCategoryFilter('all')" data-filter="all" class="filter-pill brand-gradient text-slate-950 text-xs font-extrabold px-3.5 py-2 rounded-xl">Barchasi (485k+)</button>
-          <button onclick="setCategoryFilter('gift')" data-filter="gift" class="filter-pill bg-app-card border border-app-border text-app-muted text-xs font-semibold px-3.5 py-2 rounded-xl">NFT Sovg'alar</button>
-          <button onclick="setCategoryFilter('username')" data-filter="username" class="filter-pill bg-app-card border border-app-border text-app-muted text-xs font-semibold px-3.5 py-2 rounded-xl">@Username</button>
-          <button onclick="setCategoryFilter('number')" data-filter="number" class="filter-pill bg-app-card border border-app-border text-app-muted text-xs font-semibold px-3.5 py-2 rounded-xl">+888 Raqamlar</button>
+
+        <div class="flex gap-2 overflow-x-auto no-scrollbar">
+          <button onclick="setCategory('all')" data-cat="all" class="cat-pill px-4 py-2 rounded-xl text-xs font-extrabold emerald-btn shrink-0">Barchasi</button>
+          <button onclick="setCategory('gift')" data-cat="gift" class="cat-pill px-4 py-2 rounded-xl text-xs font-bold glass-panel text-slate-300 shrink-0">🎁 Gifts</button>
+          <button onclick="setCategory('username')" data-cat="username" class="cat-pill px-4 py-2 rounded-xl text-xs font-bold glass-panel text-slate-300 shrink-0">@ Usernames</button>
+          <button onclick="setCategory('number')" data-cat="number" class="cat-pill px-4 py-2 rounded-xl text-xs font-bold glass-panel text-slate-300 shrink-0"># +888 Raqam</button>
         </div>
-        <div id="marketGrid" class="grid grid-cols-2 gap-3"></div>
-        <button id="loadMoreBtn" onclick="loadMoreNfts()" class="w-full bg-app-surface border border-app-border text-xs font-bold text-emerald-300 py-3 rounded-xl">Yana ko'proq NFT yuklash...</button>
-      </section>
-      <section id="tab-ijaralarim" class="hidden space-y-3.5"><h2 class="text-base font-bold text-white">Faol ijaralar (<span id="activeRentalsCount">0 ta</span>)</h2><div id="activeRentalsList" class="space-y-3"></div></section>
-      <section id="tab-berish" class="hidden space-y-4">
-        <div class="bg-app-surface border border-app-border rounded-2xl p-4 space-y-3">
-          <h2 class="text-sm font-bold text-white">NFT Egasi — Escrow (90% Daromad)</h2>
-          <div class="text-xs text-emerald-400 font-bold">Ishlab topilgan: <span id="ownerTotalEarned">0 so'm</span></div>
-          <form onsubmit="handleListNft(event)" class="space-y-3">
-            <select id="listNftCategory" class="w-full bg-app-bg border border-app-border rounded-xl px-3 py-2.5 text-xs text-white"><option value="gift">Telegram NFT Sovg'a</option><option value="username">Fragment @Username</option><option value="number">+888 Anonim Raqam</option></select>
-            <input type="text" id="listNftNameInput" required placeholder="Plush Pepe #777 yoki @vip_uz" class="w-full bg-app-bg border border-app-border rounded-xl px-3.5 py-2.5 text-xs text-white" />
-            <input type="number" id="listDailyPrice" min="3000" value="15000" required class="w-full bg-app-bg border border-app-border rounded-xl px-3.5 py-2.5 text-sm font-bold text-white" />
-            <button type="submit" class="w-full brand-gradient text-slate-950 font-extrabold text-xs py-3 rounded-xl">Bozorga qo'yish</button>
-          </form>
-        </div>
-        <div id="myListingsContainer" class="hidden space-y-2"><div id="myListingsList" class="space-y-2"></div></div>
-      </section>
-      <section id="tab-tolovlar" class="hidden space-y-4">
-        <div class="bg-app-surface border border-app-border rounded-2xl p-4 space-y-3">
-          <div class="text-xs text-app-muted">Joriy balans</div>
-          <div id="walletTabBalance" class="text-2xl font-extrabold text-white">0 so'm</div>
-          <div class="grid grid-cols-2 gap-2">
-            <button onclick="openTopUpModal()" class="brand-gradient text-slate-950 text-xs font-extrabold py-2.5 rounded-xl">+ To'ldirish</button>
-            <button onclick="openWithdrawModal()" class="bg-app-bg border border-app-border text-white text-xs font-bold py-2.5 rounded-xl">Kartaga yechish</button>
-          </div>
-        </div>
-        <div id="txHistoryList" class="space-y-2"></div>
-      </section>
+      </div>
+
+      <!-- All Items Grid -->
+      <div id="marketGrid" class="grid grid-cols-2 gap-3"></div>
     </main>
-    <nav class="bg-[#0a0e17] border-t border-app-border px-2 py-2 grid grid-cols-4 gap-1 fixed bottom-0 w-full max-w-[440px] z-30">
-      <button onclick="switchTab('bozor')" data-tab="bozor" class="nav-btn text-emerald-400 text-[11px] font-bold py-1.5">Bozor</button>
-      <button onclick="switchTab('ijaralarim')" data-tab="ijaralarim" class="nav-btn text-app-muted text-[11px] font-semibold py-1.5">Ijaralarim</button>
-      <button onclick="switchTab('berish')" data-tab="berish" class="nav-btn text-app-muted text-[11px] font-semibold py-1.5">Qo'yish</button>
-      <button onclick="switchTab('tolovlar')" data-tab="tolovlar" class="nav-btn text-app-muted text-[11px] font-semibold py-1.5">Hamyon</button>
+
+    <!-- BALANS / TOPUP TAB -->
+    <section id="tab-topup" class="hidden px-4 pt-4 space-y-4">
+      <div class="glass-panel rounded-3xl p-5 space-y-4 border border-emerald-500/20">
+        <div class="flex justify-between items-center">
+          <span class="text-xs font-semibold text-slate-400">Hamyon balansi</span>
+          <span class="text-[11px] font-extrabold text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-full">⚡ 1 soniyada avto-tasdiq</span>
+        </div>
+        <div class="text-3xl font-black text-white"><span id="topUpCardBal">0</span> <span class="text-base font-bold text-slate-400">so'm</span></div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <button onclick="selectTopUpAmount(20000)" class="bg-white/[0.04] hover:bg-emerald-500/15 border border-white/10 py-3 rounded-2xl text-xs font-extrabold text-white">20 000</button>
+          <button onclick="selectTopUpAmount(50000)" class="bg-white/[0.04] hover:bg-emerald-500/15 border border-white/10 py-3 rounded-2xl text-xs font-extrabold text-white">50 000</button>
+          <button onclick="selectTopUpAmount(100000)" class="bg-white/[0.04] hover:bg-emerald-500/15 border border-white/10 py-3 rounded-2xl text-xs font-extrabold text-white">100 000</button>
+        </div>
+
+        <div>
+          <label class="text-[11px] text-slate-400 font-semibold">Boshqa summa (min. 5 000 so'm)</label>
+          <input type="number" id="customTopUpInput" value="20000" min="5000" max="1000000" oninput="onCustomTopUpChange(this.value)" class="mt-1 w-full bg-black/40 border border-white/10 rounded-2xl px-4 py-3.5 text-base font-extrabold text-white outline-none focus:border-emerald-400" />
+        </div>
+
+        <button onclick="openChekPayModal()" class="w-full emerald-btn text-sm font-black py-4 rounded-2xl active:scale-95 transition">Uzcard / Humo orqali to'lash</button>
+      </div>
+    </section>
+
+    <!-- IJARALAR TAB -->
+    <section id="tab-ijaralar" class="hidden px-4 pt-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-extrabold text-white">Faol ijaralarim</h2>
+        <span id="activeRentalsBadge" class="text-xs font-extrabold text-emerald-400 bg-emerald-500/10 px-3 py-1 rounded-full">0 ta</span>
+      </div>
+      <div id="activeRentalsList" class="space-y-3"></div>
+    </section>
+
+    <!-- STATISTIKA & REYTING TAB -->
+    <section id="tab-top" class="hidden px-4 pt-4 space-y-4">
+      <div class="grid grid-cols-2 gap-3">
+        <div class="glass-panel rounded-2xl p-4">
+          <div class="text-[11px] text-slate-400">Jami foydalanuvchilar</div>
+          <div id="statTotalUsers" class="text-xl font-black text-white mt-1">0</div>
+        </div>
+        <div class="glass-panel rounded-2xl p-4">
+          <div class="text-[11px] text-slate-400">Umumiy aylanma</div>
+          <div id="statTotalVolume" class="text-xl font-black text-emerald-400 mt-1">0 so'm</div>
+        </div>
+      </div>
+
+      <h3 class="text-sm font-extrabold text-white">🏆 Top foydalanuvchilar</h3>
+      <div id="leaderboardList" class="space-y-2"></div>
+    </section>
+
+    <!-- Floating Bottom Pill Navigation -->
+    <nav class="fixed bottom-3 left-1/2 -translate-x-1/2 w-[92%] max-w-[410px] glass-panel rounded-3xl px-3 py-2 grid grid-cols-4 gap-1 z-40 shadow-2xl">
+      <button onclick="switchTab('bozor')" id="nav-bozor" class="py-2 rounded-2xl flex flex-col items-center text-emerald-400 font-extrabold text-[11px] bg-emerald-500/10"><span>💎</span><span>Bozor</span></button>
+      <button onclick="switchTab('ijaralar')" id="nav-ijaralar" class="py-2 rounded-2xl flex flex-col items-center text-slate-400 font-semibold text-[11px]"><span>⏳</span><span>Ijaralar</span></button>
+      <button onclick="switchTab('topup')" id="nav-topup" class="py-2 rounded-2xl flex flex-col items-center text-slate-400 font-semibold text-[11px]"><span>💳</span><span>Balans</span></button>
+      <button onclick="switchTab('top')" id="nav-top" class="py-2 rounded-2xl flex flex-col items-center text-slate-400 font-semibold text-[11px]"><span>📊</span><span>Reyting</span></button>
     </nav>
-    <div id="topUpModal" class="hidden fixed inset-0 z-[80] bg-black/80 flex items-center justify-center p-4">
-      <div class="bg-app-surface border border-app-border w-full max-w-[400px] rounded-3xl p-4 space-y-3.5">
-        <div class="flex justify-between items-center"><h3 class="text-base font-bold text-white">Hisobni to'ldirish</h3><button onclick="closeTopUpModal()" class="text-app-muted">✕</button></div>
-        <div id="visualBankCard" class="uzcard-gradient rounded-2xl p-4 text-white space-y-2">
-          <div class="text-xs font-black">UZCARD / HUMO</div>
-          <div class="flex justify-between items-center"><span id="displayCardNumber" class="font-mono font-bold">5614 6820 0349 5852</span><button onclick="copyCardNumber()" class="bg-white/20 text-[11px] font-bold px-2.5 py-1 rounded-lg">Nusxalash</button></div>
-          <div class="text-[11px]">Karta egasi: <strong>SINDAROV TÖLQIN</strong></div>
+
+    <!-- Chek Pay Modal -->
+    <div id="chekPayModal" class="hidden fixed inset-0 z-[90] bg-black/85 backdrop-blur-sm flex items-end justify-center">
+      <div class="sheet-enter glass-panel border-t border-emerald-500/30 w-full max-w-[440px] rounded-t-3xl p-5 space-y-4">
+        <div class="flex justify-between items-center">
+          <h3 class="text-base font-black text-white">Avtomatik karta to'lovi</h3>
+          <button onclick="closeChekPayModal()" class="w-8 h-8 rounded-full bg-white/10 text-xs">✕</button>
         </div>
-        <input type="number" id="customBaseAmount" value="100000" min="10000" oninput="onBaseAmountInput(this.value)" class="w-full bg-app-bg border border-app-border rounded-xl px-3.5 py-2.5 text-sm font-bold text-white" />
-        <div class="bg-amber-500/10 border border-amber-400/35 rounded-xl p-3">
-          <div class="text-[11px] text-amber-200">O'tkazilishi shart bo'lgan ANIQ SUMMA:</div>
-          <div id="exactAmountDisplay" class="text-xl font-black text-amber-300 font-mono">100 147 so'm</div>
+        <div id="chekExactAmountText" class="text-3xl font-black text-emerald-400">20 147 so'm</div>
+        <div class="bg-black/40 border border-white/10 rounded-2xl p-3.5 flex items-center justify-between">
+          <div>
+            <div class="text-[10px] text-slate-400">Karta · <span id="chekCardHolder">SINDAROV TÖLQIN</span></div>
+            <div id="chekCardNum" class="text-sm font-mono font-black text-white mt-1">5614 6820 0349 5852</div>
+          </div>
+          <button onclick="copyCard()" class="bg-emerald-500/20 text-emerald-300 text-xs font-extrabold px-3 py-2 rounded-xl">Nusxalash</button>
         </div>
-        <div id="p2pWaitingStatusBox" class="hidden text-xs text-emerald-300 font-bold">To'lov kutilmoqda...</div>
-        <button onclick="startRealDepositVerification()" class="w-full brand-gradient text-slate-950 font-extrabold text-xs py-3.5 rounded-xl">Pulni o'tkazdim — Tekshirish</button>
+        <p class="text-xs text-slate-300 leading-relaxed">Kartaga <strong id="chekStepAmount" class="text-emerald-300">aynan 20 147 so'm</strong> o'tkazing — tizim 1 soniyada avtomatik tasdiqlaydi.</p>
+        <input type="file" id="receiptFileInput" accept="image/*" class="hidden" onchange="onReceiptSelected(this)" />
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="document.getElementById('receiptFileInput').click()" class="bg-white/10 text-white text-xs font-bold py-3.5 rounded-2xl">Chek yuklash</button>
+          <button onclick="submitReceiptToAdmin()" class="emerald-btn text-xs font-black py-3.5 rounded-2xl">Chekni yuborish</button>
+        </div>
       </div>
     </div>
-    <div id="rentModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
-      <div class="bg-app-surface border border-app-border w-full max-w-[400px] rounded-3xl p-4 space-y-3.5">
-        <div class="flex justify-between items-center"><h3 class="text-base font-bold text-white">Ijarani rasmiylashtirish</h3><button onclick="closeRentModal()" class="text-app-muted">✕</button></div>
-        <div id="rentModalItemPreview" class="text-sm font-bold text-white"></div>
-        <div class="grid grid-cols-4 gap-1.5">
-          <button onclick="selectRentDuration(1,0)" class="bg-emerald-500/20 border border-emerald-400 rounded-xl p-2 text-xs font-bold">1 kun</button>
-          <button onclick="selectRentDuration(3,5)" class="bg-app-card border border-app-border rounded-xl p-2 text-xs font-bold">3 kun</button>
-          <button onclick="selectRentDuration(7,10)" class="bg-app-card border border-app-border rounded-xl p-2 text-xs font-bold">7 kun</button>
-          <button onclick="selectRentDuration(30,20)" class="bg-app-card border border-app-border rounded-xl p-2 text-xs font-bold">30 kun</button>
+
+    <!-- Rent Detail Modal with Interactive Slider -->
+    <div id="rentDetailModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-end justify-center">
+      <div class="sheet-enter glass-panel border-t border-white/15 w-full max-w-[440px] rounded-t-3xl p-5 space-y-4">
+        <div id="detailModalContent" class="space-y-4"></div>
+      </div>
+    </div>
+
+    <!-- Connect TON Modal -->
+    <div id="connectTonModal" class="hidden fixed inset-0 z-[95] bg-black/85 backdrop-blur-sm flex items-end justify-center">
+      <div class="sheet-enter glass-panel border-t border-emerald-500/30 w-full max-w-[440px] rounded-t-3xl p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-black text-white">Fragment Connect TON</h3>
+          <button onclick="document.getElementById('connectTonModal').classList.add('hidden')" class="w-8 h-8 rounded-full bg-white/10 text-xs">✕</button>
         </div>
-        <div id="rentTotalCost" class="text-base font-black text-emerald-400"></div>
-        <div id="rentActionContainer"></div>
+        <p class="text-xs text-slate-300">Fragment.com saytidagi <b>Connect TON -> Copy Link</b> havolasini shu yerga joylashtiring:</p>
+        <input type="text" id="tonConnectInput" placeholder="tc://?v=2&id=..." class="w-full bg-black/50 border border-white/15 rounded-2xl px-4 py-3.5 text-xs text-white font-mono outline-none focus:border-emerald-400" />
+        <button onclick="submitConnectTon()" class="w-full emerald-btn font-black text-xs py-4 rounded-2xl">Fragment'ga ulash</button>
       </div>
     </div>
-    <div id="withdrawModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
-      <div class="bg-app-surface border border-app-border w-full max-w-[400px] rounded-3xl p-4 space-y-3">
-        <div class="flex justify-between items-center"><h3 class="text-base font-bold text-white">Kartaga yechib olish</h3><button onclick="closeWithdrawModal()" class="text-app-muted">✕</button></div>
-        <form onsubmit="handleWithdraw(event)" class="space-y-3">
-          <input type="text" id="withdrawCardInput" required placeholder="8600 •••• •••• ••••" class="w-full bg-app-bg border border-app-border rounded-xl px-3.5 py-2.5 text-sm text-white" />
-          <input type="number" id="withdrawAmountInput" min="10000" required placeholder="50000" class="w-full bg-app-bg border border-app-border rounded-xl px-3.5 py-2.5 text-sm text-white" />
-          <button type="submit" class="w-full brand-gradient text-slate-950 font-extrabold text-xs py-3 rounded-xl">Tasdiqlash</button>
-        </form>
-      </div>
-    </div>
-    <div id="generalToast" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-[110] bg-slate-900 border border-emerald-400/40 text-white text-xs font-bold px-4 py-2.5 rounded-xl"></div>
+
+    <div id="toastBox" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 z-[130] bg-slate-900 border border-emerald-500/40 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-2xl"></div>
   </div>
+
   <script>
-    const tgApp = window.Telegram?.WebApp; if (tgApp) { tgApp.ready(); tgApp.expand(); }
-    const currentTgUser = tgApp?.initDataUnsafe?.user ? { id: String(tgApp.initDataUnsafe.user.id), username: tgApp.initDataUnsafe.user.username || 'user' } : { id: 'demo_user_1', username: 'foydalanuvchi' };
-    let userBalance = 0, currentCategory = 'all', currentPage = 1, marketItems = [], activeRentals = [], selectedRentItem = null, selectedRentDays = 1, baseTopUpAmount = 100000, currentExactDepositAmount = 100147, activeDepositId = null, depositPollInterval = null;
-    const formatUzs = (a) => Number(a).toLocaleString('ru-RU') + " so'm";
-    async function fetchExploreNfts(reset = false) {
-      if (reset) currentPage = 1;
-      const q = (document.getElementById('marketSearchInput')?.value || '').trim();
-      const res = await fetch(`/api/nfts/explore?q=${encodeURIComponent(q)}&category=${encodeURIComponent(currentCategory)}&page=${currentPage}`);
-      const data = await res.json();
-      if (data.ok) {
-        if (reset) marketItems = data.items; else marketItems.push(...data.items);
-        document.getElementById('marketGrid').innerHTML = marketItems.map(i => `
-          <div class="bg-app-card border border-app-border rounded-2xl p-2.5 flex flex-col justify-between">
-            <div>
-              <div class="aspect-square rounded-xl overflow-hidden bg-app-bg mb-2 flex items-center justify-center">
-                ${i.real_img_url ? `<img src="${i.real_img_url}" class="w-full h-full object-cover" />` : `<span class="text-xs font-black text-emerald-300">${i.name}</span>`}
-              </div>
-              <div class="text-xs font-bold text-white truncate">${i.name}</div>
-              <div class="text-xs font-extrabold text-emerald-400 mt-1">${formatUzs(i.daily_price_uzs)}/kun</div>
-            </div>
-            ${i.is_rented ? `<button disabled class="mt-2 w-full bg-rose-500/20 text-rose-300 text-[11px] font-bold py-2 rounded-xl">Band</button>` : `<button onclick="openRentModal('${i.id}')" class="mt-2 w-full bg-emerald-500/20 text-emerald-300 text-[11px] font-extrabold py-2 rounded-xl">Ijaraga olish</button>`}
-          </div>`).join('');
-      }
-    }
-    function loadMoreNfts() { currentPage++; fetchExploreNfts(false); }
-    function handleMainScroll(el) { if (el.scrollTop + el.clientHeight >= el.scrollHeight - 150) loadMoreNfts(); }
-    function onSearchQueryInput() { fetchExploreNfts(true); }
-    function setCategoryFilter(c) { currentCategory = c; fetchExploreNfts(true); }
-    async function loadFromBackend() {
-      const res = await fetch(`/api/bootstrap?telegramId=${encodeURIComponent(currentTgUser.id)}&username=${encodeURIComponent(currentTgUser.username)}`);
-      const data = await res.json();
-      if (data.ok) {
-        userBalance = data.user.balance_uzs || 0;
-        document.getElementById('headerBalance').textContent = formatUzs(userBalance);
-        document.getElementById('walletTabBalance').textContent = formatUzs(userBalance);
-        document.getElementById('ownerTotalEarned').textContent = formatUzs(data.user.earned_uzs || 0);
-        document.getElementById('statTotalUsers').textContent = (data.stats?.totalUsers || 1) + ' ta';
-        document.getElementById('statTotalDeposited').textContent = formatUzs(data.stats?.totalDeposited || 0);
-        activeRentals = data.rentals || [];
-        document.getElementById('activeRentalsCount').textContent = activeRentals.length + ' ta';
-        document.getElementById('activeRentalsList').innerHTML = activeRentals.map(r => `<div class="bg-app-surface border border-app-border rounded-xl p-3 text-xs font-bold">${r.nft_name} • ${r.days} kun</div>`).join('');
-        document.getElementById('txHistoryList').innerHTML = (data.transactions || []).map(t => `<div class="bg-app-surface border border-app-border rounded-xl p-3 flex justify-between text-xs"><span>${t.title}</span><span class="${t.type==='credit'?'text-emerald-400':'text-rose-400'} font-bold">${formatUzs(t.amount)}</span></div>`).join('');
-      }
-    }
-    function openRentModal(id) { selectedRentItem = marketItems.find(x => x.id === id); document.getElementById('rentModalItemPreview').textContent = selectedRentItem.name; selectRentDuration(1, 0); document.getElementById('rentModal').classList.remove('hidden'); }
-    function closeRentModal() { document.getElementById('rentModal').classList.add('hidden'); }
-    function selectRentDuration(d, disc) {
-      selectedRentDays = d;
-      const cost = Math.round(selectedRentItem.daily_price_uzs * d * (1 - disc / 100));
-      document.getElementById('rentTotalCost').textContent = formatUzs(cost);
-      document.getElementById('rentActionContainer').innerHTML = userBalance < cost ? `<button onclick="closeRentModal(); openTopUpModal();" class="w-full brand-gradient text-slate-950 font-extrabold text-xs py-3 rounded-xl">Balansni to'ldirish</button>` : `<button onclick="confirmRental()" class="w-full brand-gradient text-slate-950 font-extrabold text-xs py-3 rounded-xl">Tasdiqlash</button>`;
-    }
-    async function confirmRental() {
-      const res = await fetch('/api/rentals/rent', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ telegramId: currentTgUser.id, nftId: selectedRentItem.id, days: selectedRentDays }) });
-      const data = await res.json();
-      if (data.ok) { closeRentModal(); loadFromBackend(); fetchExploreNfts(true); showToast('Ijaraga olindi!'); } else showToast(data.error);
-    }
-    async function createServerDepositSession() {
-      const res = await fetch('/api/deposits/create', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ telegramId: currentTgUser.id, network: 'UZCARD', baseAmount: baseTopUpAmount }) });
-      const data = await res.json();
-      if (data.ok) { activeDepositId = data.depositId; currentExactDepositAmount = data.exactAmount; document.getElementById('exactAmountDisplay').textContent = formatUzs(currentExactDepositAmount); startPollingDepositStatus(); }
-    }
-    function startPollingDepositStatus() {
-      if (depositPollInterval) clearInterval(depositPollInterval);
-      depositPollInterval = setInterval(async () => {
-        if (!activeDepositId) return;
-        const res = await fetch(`/api/deposits/status/${activeDepositId}`);
+    const tg = window.Telegram?.WebApp;
+    if (tg) { tg.ready(); tg.expand(); }
+
+    const rawUser = tg?.initDataUnsafe?.user;
+    const userId = rawUser?.id ? String(rawUser.id) : 'web_guest';
+    const firstName = rawUser?.first_name ? rawUser.first_name : 'Mehmon';
+    const avatarUrl = rawUser?.photo_url || `https://ui-avatars.com/api/?name=${encodeURIComponent(firstName)}&background=10b981&color=03150e&bold=true`;
+
+    document.getElementById('userFirstNameDisplay').textContent = firstName;
+    document.getElementById('userAvatarImg').src = avatarUrl;
+
+    let userBalance = 0, serviceFeeUzs = 2000, serverCardNumber = '5614 6820 0349 5852', serverCardHolder = 'SINDAROV TÖLQIN';
+    let currentCategory = 'all', currentSort = 'default', marketItems = [], activeRentals = [];
+    let selectedDetailItem = null, selectedDaysCount = 3, selectedTopUpBase = 20000, exactDepositAmount = 20147;
+    let activeDepositId = null, depositPoll = null, selectedReceiptBase64 = '', activeConnectRentalId = null;
+
+    function formatNum(n) { return Number(n).toLocaleString('ru-RU'); }
+
+    async function loadBootstrap() {
+      try {
+        const res = await fetch(`/api/bootstrap?telegramId=${encodeURIComponent(userId)}&username=${encodeURIComponent(rawUser?.username || '')}&firstName=${encodeURIComponent(firstName)}`);
         const data = await res.json();
-        if (data.ok && data.status === 'PAID') { clearInterval(depositPollInterval); closeTopUpModal(); loadFromBackend(); showToast("To'lov avtomatik tasdiqlandi!"); }
-      }, 2500);
+        if (data.ok) {
+          userBalance = data.user.balance_uzs || 0;
+          serviceFeeUzs = data.serviceFeeUzs || 2000;
+          serverCardNumber = data.cardNumber || serverCardNumber;
+          serverCardHolder = data.cardHolder || serverCardHolder;
+          document.getElementById('headerBalanceNum').textContent = formatNum(userBalance);
+          document.getElementById('topUpCardBal').textContent = formatNum(userBalance);
+          document.getElementById('chekCardNum').textContent = serverCardNumber;
+          document.getElementById('chekCardHolder').textContent = serverCardHolder;
+          activeRentals = data.rentals || [];
+          document.getElementById('activeRentalsBadge').textContent = activeRentals.length + ' ta';
+          renderRentalsList();
+        }
+      } catch (e) {}
     }
-    function openTopUpModal() { document.getElementById('topUpModal').classList.remove('hidden'); createServerDepositSession(); }
-    function closeTopUpModal() { document.getElementById('topUpModal').classList.add('hidden'); if (depositPollInterval) clearInterval(depositPollInterval); }
-    function onBaseAmountInput(v) { baseTopUpAmount = Math.max(10000, parseInt(v, 10) || 10000); createServerDepositSession(); }
-    function startRealDepositVerification() { document.getElementById('p2pWaitingStatusBox').classList.remove('hidden'); startPollingDepositStatus(); }
-    function copyCardNumber() { navigator.clipboard?.writeText('5614682003495852'); showToast('Karta nusxalandi!'); }
-    async function handleListNft(e) {
-      e.preventDefault();
-      const res = await fetch('/api/nfts/list', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ telegramId: currentTgUser.id, category: document.getElementById('listNftCategory').value, name: document.getElementById('listNftNameInput').value, dailyPrice: document.getElementById('listDailyPrice').value }) });
+
+    async function fetchItems() {
+      const q = (document.getElementById('marketSearchInput').value || '').trim();
+      const res = await fetch(`/api/nfts/explore?q=${encodeURIComponent(q)}&category=${encodeURIComponent(currentCategory)}&sort=${currentSort}`);
       const data = await res.json();
-      if (data.ok) { document.getElementById('listNftNameInput').value = ''; fetchExploreNfts(true); showToast("Bozorga qo'yildi!"); }
+      if (data.ok) {
+        marketItems = data.items;
+        document.getElementById('totalItemsLabel').textContent = `${data.total} ta NFT`;
+        document.getElementById('liveSourceBadge').textContent = data.source === 'marketapp_live' ? 'MARKETAPP LIVE' : 'KATALOG';
+        renderFeaturedCarousel();
+        renderMarketGrid();
+      }
     }
-    function openWithdrawModal() { document.getElementById('withdrawModal').classList.remove('hidden'); }
-    function closeWithdrawModal() { document.getElementById('withdrawModal').classList.add('hidden'); }
-    async function handleWithdraw(e) {
-      e.preventDefault();
-      const res = await fetch('/api/withdrawals/create', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ telegramId: currentTgUser.id, cardNumber: document.getElementById('withdrawCardInput').value, amount: document.getElementById('withdrawAmountInput').value }) });
+
+    function renderFeaturedCarousel() {
+      const box = document.getElementById('featuredCarousel');
+      const top5 = marketItems.slice(0, 5);
+      box.innerHTML = top5.map(item => `
+        <div onclick="openRentDetailModal('${item.id}')" class="cursor-pointer min-w-[155px] glass-panel rounded-2xl p-3 border border-emerald-500/20 shrink-0 active:scale-95 transition">
+          <div class="h-24 rounded-xl bg-black/40 flex items-center justify-center mb-2 overflow-hidden">
+            ${item.real_img_url ? `<img src="${item.real_img_url}" class="w-20 h-20 object-contain" />` : `<span class="font-black text-xs text-emerald-300">${item.name}</span>`}
+          </div>
+          <div class="text-xs font-extrabold text-white truncate">${item.name}</div>
+          <div class="text-[11px] font-black text-emerald-400 mt-1">${formatNum(item.daily_price_uzs)} so'm/kun</div>
+        </div>
+      `).join('');
+    }
+
+    function renderMarketGrid() {
+      const grid = document.getElementById('marketGrid');
+      grid.innerHTML = marketItems.map(item => {
+        const visualHtml = item.real_img_url
+          ? `<img src="${item.real_img_url}" loading="lazy" class="w-[78%] h-[78%] object-contain" />`
+          : `<div class="px-2 text-center font-black text-sm text-emerald-300">${item.name}</div>`;
+        return `<div onclick="openRentDetailModal('${item.id}')" class="cursor-pointer glass-panel rounded-3xl p-3 flex flex-col justify-between active:scale-[0.98] transition">
+          <div>
+            <div class="relative aspect-square rounded-2xl bg-black/40 flex items-center justify-center mb-2.5 overflow-hidden">
+              ${visualHtml}
+              <span class="absolute top-2 right-2 bg-black/70 text-amber-300 text-[10px] font-extrabold px-2 py-0.5 rounded-lg">${item.ton_per_day} TON</span>
+              <span class="absolute bottom-2 left-2 bg-black/70 text-slate-200 text-[10px] font-bold px-2 py-0.5 rounded-lg">♻ ${item.min_days || 1}–${item.max_days || 30} d</span>
+            </div>
+            <div class="text-xs font-extrabold text-white truncate">${item.name}</div>
+            <div class="text-[10px] text-slate-400 truncate mt-0.5">${item.collection_name}</div>
+          </div>
+          <button class="mt-3 w-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-extrabold py-2.5 rounded-2xl">${formatNum(item.daily_price_uzs)} so'm / kun</button>
+        </div>`;
+      }).join('');
+    }
+
+    function selectTopUpAmount(amt) { selectedTopUpBase = amt; document.getElementById('customTopUpInput').value = amt; }
+    function onCustomTopUpChange(val) { selectedTopUpBase = Math.max(5000, parseInt(val, 10) || 20000); }
+
+    async function openChekPayModal() {
+      const res = await fetch('/api/deposits/create', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ telegramId: userId, network: 'UZCARD', baseAmount: selectedTopUpBase }) });
       const data = await res.json();
-      if (data.ok) { closeWithdrawModal(); loadFromBackend(); showToast("So'rov yuborildi!"); } else showToast(data.error);
+      if (data.ok) {
+        activeDepositId = data.depositId; exactDepositAmount = data.exactAmount;
+        document.getElementById('chekExactAmountText').textContent = formatNum(exactDepositAmount) + " so'm";
+        document.getElementById('chekStepAmount').textContent = `aynan ${formatNum(exactDepositAmount)} so'm`;
+        document.getElementById('chekPayModal').classList.remove('hidden');
+        if (depositPoll) clearInterval(depositPoll);
+        depositPoll = setInterval(async () => {
+          const st = await fetch(`/api/deposits/status/${activeDepositId}`).then(r => r.json());
+          if (st.ok && st.status === 'PAID') { clearInterval(depositPoll); closeChekPayModal(); await loadBootstrap(); showToast('Balans avtomatik to‘ldirildi!'); }
+        }, 2000);
+      }
     }
-    function switchTab(t) { ['bozor','ijaralarim','berish','tolovlar'].forEach(x => document.getElementById('tab-'+x).classList.toggle('hidden', x !== t)); }
-    function showToast(m) { const el = document.getElementById('generalToast'); el.textContent = m; el.classList.remove('hidden'); setTimeout(() => el.classList.add('hidden'), 2500); }
-    fetchExploreNfts(true); loadFromBackend();
+
+    function closeChekPayModal() { document.getElementById('chekPayModal').classList.add('hidden'); if (depositPoll) clearInterval(depositPoll); }
+    function onReceiptSelected(input) { const f = input.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { selectedReceiptBase64 = r.result; showToast('Chek tanlandi'); }; r.readAsDataURL(f); }
+    async function submitReceiptToAdmin() {
+      if (!selectedReceiptBase64) return showToast("Avval chek rasmini tanlang!");
+      await fetch('/api/deposits/upload-receipt', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ depositId: activeDepositId, telegramId: userId, firstName, receiptBase64: selectedReceiptBase64 }) });
+      showToast('Chek yuborildi!');
+    }
+    function copyCard() { navigator.clipboard?.writeText(serverCardNumber.replace(/\s+/g, '')); showToast('Karta nusxalandi!'); }
+
+    function openRentDetailModal(itemId) {
+      selectedDetailItem = marketItems.find(x => x.id === itemId); if (!selectedDetailItem) return;
+      selectedDaysCount = 3;
+      const it = selectedDetailItem;
+      const visual = it.real_img_url ? `<img src="${it.real_img_url}" class="w-40 h-40 object-contain" />` : `<div class="text-xl font-black text-emerald-300">${it.name}</div>`;
+      document.getElementById('detailModalContent').innerHTML = `
+        <div class="relative h-44 rounded-3xl bg-black/50 flex items-center justify-center">
+          <button onclick="document.getElementById('rentDetailModal').classList.add('hidden')" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/10 text-white text-xs">✕</button>${visual}
+        </div>
+        <div class="flex justify-between items-center">
+          <div><h3 class="text-lg font-black text-white">${it.name}</h3><p class="text-xs text-slate-400">${it.collection_name} · ${it.ton_per_day} TON/kun</p></div>
+          <span id="sliderDaysBadge" class="emerald-btn px-3 py-1 rounded-xl text-xs font-black">3 kun</span>
+        </div>
+        <div class="space-y-1.5">
+          <div class="flex justify-between text-[11px] text-slate-400"><span>Muddatni tanlang</span><span>1 – 30 kun</span></div>
+          <input type="range" min="1" max="30" value="3" oninput="selectedDaysCount=Number(this.value); document.getElementById('sliderDaysBadge').textContent=this.value+' kun'; updateDetailCalc();" class="w-full" />
+        </div>
+        <div id="detailPriceBreakdown" class="bg-black/40 border border-white/10 rounded-2xl p-3.5 space-y-2 text-xs"></div>
+        <div id="detailCtaArea"></div>`;
+      updateDetailCalc();
+      document.getElementById('rentDetailModal').classList.remove('hidden');
+    }
+
+    function updateDetailCalc() {
+      const it = selectedDetailItem, rentSum = it.daily_price_uzs * selectedDaysCount, total = rentSum + serviceFeeUzs, missing = Math.max(0, total - userBalance);
+      document.getElementById('detailPriceBreakdown').innerHTML = `
+        <div class="flex justify-between"><span>Ijara (${selectedDaysCount} kun)</span><span>${formatNum(rentSum)} so'm</span></div>
+        <div class="flex justify-between"><span>Xizmat haqi</span><span>${formatNum(serviceFeeUzs)} so'm</span></div>
+        <div class="flex justify-between font-black text-emerald-400 pt-1.5 border-t border-white/10"><span>Jami to'lov</span><span>${formatNum(total)} so'm</span></div>`;
+      document.getElementById('detailCtaArea').innerHTML = missing > 0
+        ? `<button onclick="document.getElementById('rentDetailModal').classList.add('hidden'); switchTab('topup');" class="w-full emerald-btn font-black text-sm py-4 rounded-2xl">Balansni to'ldirish (${formatNum(missing)} so'm yetmaydi)</button>`
+        : `<button onclick="confirmRentNow()" class="w-full emerald-btn font-black text-sm py-4 rounded-2xl">Ijaraga olish (${formatNum(total)} so'm)</button>`;
+    }
+
+    async function confirmRentNow() {
+      const res = await fetch('/api/rentals/rent', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ telegramId: userId, nftId: selectedDetailItem.id, nftName: selectedDetailItem.name, nftImg: selectedDetailItem.real_img_url || '', dailyPriceUzs: selectedDetailItem.daily_price_uzs, days: selectedDaysCount })
+      });
+      const data = await res.json();
+      if (data.ok) { document.getElementById('rentDetailModal').classList.add('hidden'); await loadBootstrap(); switchTab('ijaralar'); showToast('Ijaraga olindi!'); }
+    }
+
+    function openConnectTonModal(rentalId) { activeConnectRentalId = rentalId; document.getElementById('connectTonModal').classList.remove('hidden'); }
+    async function submitConnectTon() {
+      const url = document.getElementById('tonConnectInput').value.trim();
+      if (!url) return showToast("Connect TON havolasini kiriting!");
+      const res = await fetch('/api/rentals/connect-ton', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ rentalId: activeConnectRentalId, tonConnectUrl: url }) });
+      const data = await res.json();
+      if (data.ok) { document.getElementById('connectTonModal').classList.add('hidden'); document.getElementById('tonConnectInput').value = ''; await loadBootstrap(); showToast("✓ Havola yuborildi!"); }
+    }
+
+    function renderRentalsList() {
+      document.getElementById('activeRentalsList').innerHTML = activeRentals.length
+        ? activeRentals.map(r => `<div class="glass-panel rounded-3xl p-4 space-y-3 border border-emerald-500/20">
+            <div class="flex items-center justify-between">
+              <div class="text-sm font-extrabold text-white">${r.nft_name} (${r.days} kun)</div>
+              <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-full ${r.is_connected ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}">${r.is_connected ? '✓ Ulangan' : 'Kutilmoqda'}</span>
+            </div>
+            <button onclick="openConnectTonModal('${r.id}')" class="w-full emerald-btn text-xs font-black py-3 rounded-2xl">🔗 Fragment Connect TON ulash</button>
+          </div>`).join('')
+        : '<div class="glass-panel rounded-3xl p-10 text-center text-xs text-slate-400">Hozircha faol ijaralar yo‘q.</div>';
+    }
+
+    async function loadStats() {
+      const res = await fetch('/api/stats'); const data = await res.json();
+      if (!data.ok) return;
+      document.getElementById('statTotalUsers').textContent = formatNum(data.totalUsers);
+      document.getElementById('statTotalVolume').textContent = formatNum(data.totalVolume) + " so'm";
+      if (data.recentRentals?.length) {
+        const latest = data.recentRentals[0];
+        document.getElementById('tickerText').textContent = `${latest.first_name || 'Mijoz'}: ${latest.nft_name} (${latest.days} kun)`;
+      } else {
+        document.getElementById('tickerText').textContent = 'Marketapp Live API faol · 1–30 kunlik ijara';
+      }
+      const box = document.getElementById('leaderboardList');
+      box.innerHTML = data.leaders.length
+        ? data.leaders.map((u, i) => `<div class="glass-panel rounded-2xl p-3.5 flex justify-between items-center text-xs"><span class="font-extrabold text-white">#${i+1} ${u.first_name || 'Foydalanuvchi'}</span><span class="font-black text-emerald-400">${formatNum(u.total_spent_uzs)} so'm</span></div>`).join('')
+        : '<div class="glass-panel rounded-2xl p-6 text-center text-xs text-slate-400">Hali reyting shakllanmagan</div>';
+    }
+
+    function setCategory(cat) {
+      currentCategory = cat;
+      document.querySelectorAll('.cat-pill').forEach(b => {
+        b.className = b.dataset.cat === cat ? 'cat-pill px-4 py-2 rounded-xl text-xs font-extrabold emerald-btn shrink-0' : 'cat-pill px-4 py-2 rounded-xl text-xs font-bold glass-panel text-slate-300 shrink-0';
+      });
+      fetchItems();
+    }
+    function togglePriceSort() { currentSort = currentSort === 'price_asc' ? 'price_desc' : 'price_asc'; fetchItems(); }
+    let sTimer = null; function onSearchInput() { clearTimeout(sTimer); sTimer = setTimeout(fetchItems, 300); }
+    function switchTab(tab) {
+      ['bozor', 'topup', 'ijaralar', 'top'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+        const nav = document.getElementById('nav-' + t);
+        nav.className = t === tab
+          ? 'py-2 rounded-2xl flex flex-col items-center text-emerald-400 font-extrabold text-[11px] bg-emerald-500/10'
+          : 'py-2 rounded-2xl flex flex-col items-center text-slate-400 font-semibold text-[11px]';
+      });
+      if (tab === 'top') loadStats();
+      loadBootstrap();
+    }
+    function showToast(msg) { const el = document.getElementById('toastBox'); el.textContent = msg; el.classList.remove('hidden'); setTimeout(() => el.classList.add('hidden'), 2400); }
+
+    loadBootstrap();
+    fetchItems();
+    loadStats();
   </script>
 </body>
 </html>
