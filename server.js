@@ -11,8 +11,8 @@ const BOT_TOKEN = (process.env.BOT_TOKEN || process.env.TELEGRAM_BOT_TOKEN || ''
 const MARKETAPP_TOKEN = (process.env.MARKETAPP_TOKEN || '').trim();
 const APP_URL = (process.env.APP_URL || process.env.RENDER_EXTERNAL_URL || 'https://nftuzb.onrender.com').trim();
 const ADMIN_CHAT_ID = (process.env.ADMIN_CHAT_ID || '').trim();
-const CARD_NUMBER = (process.env.CARD_NUMBER || '9860 0101 2345 6789').trim();
-const CARD_HOLDER = (process.env.CARD_HOLDER || 'FRENT MARKET').trim();
+const CARD_NUMBER = (process.env.CARD_NUMBER || '5614 6820 0349 5852').trim();
+const CARD_HOLDER = (process.env.CARD_HOLDER || 'S.T').trim();
 const DB_FILE = path.join(__dirname, 'db.json');
 
 let db = {

@@ -141,47 +141,64 @@
       border-radius: 10px; padding: 9px; font-size: 12px; font-weight: 700; cursor: pointer;
     }
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(3, 7, 18, 0.84);
-      backdrop-filter: blur(6px); display: none; align-items: flex-end; justify-content: center;
+      position: fixed; inset: 0; background: rgba(3, 7, 18, 0.88);
+      backdrop-filter: blur(8px); display: none; align-items: flex-end; justify-content: center;
       z-index: 60;
     }
     .modal-backdrop.open { display: flex; }
     .modal-sheet {
-      width: 100%; max-width: 480px; background: #11192e;
-      border-top: 1px solid #1e3a5f; border-radius: 24px 24px 0 0;
-      padding: 20px 18px 28px; animation: slideUp 0.22s ease-out;
+      width: 100%; max-width: 480px; max-height: 92vh; overflow-y: auto;
+      background: #0d1323; border-radius: 26px 26px 0 0;
+      padding: 0 0 28px; animation: slideUp 0.22s ease-out;
     }
     @keyframes slideUp { from { transform: translateY(40px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
-    .gif-stage {
-      width: 100%; height: 220px; border-radius: 18px;
-      background: radial-gradient(circle at center, #17355e 0%, #090e1a 100%);
-      border: 1px solid #1e3a5f; display: flex; align-items: center; justify-content: center;
-      overflow: hidden; margin-bottom: 12px; position: relative;
+    @keyframes floatNft {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-7px) scale(1.03); }
     }
-    .gif-stage img, #lottieContainer {
-      width: 195px; height: 195px; object-fit: contain; border-radius: 16px;
+    .hero-stage {
+      width: 100%; height: 310px; position: relative; overflow: hidden;
+      background: radial-gradient(circle at 50% 45%, #3b3578 0%, #1c1e3a 65%, #0d1323 100%);
+      display: flex; align-items: center; justify-content: center;
     }
-    .meta-grid {
-      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
-      margin-bottom: 12px;
+    .hero-bg-blur {
+      position: absolute; inset: -12px; width: calc(100% + 24px); height: calc(100% + 24px);
+      object-fit: cover; opacity: 0.42; filter: blur(2px); pointer-events: none;
     }
-    .meta-box {
-      background: #0b1120; border: 1px solid #1e293b; border-radius: 12px;
-      padding: 8px 10px;
+    .hero-fg-wrap {
+      position: relative; z-index: 2; width: 220px; height: 220px;
+      display: flex; align-items: center; justify-content: center;
+      animation: floatNft 3.2s ease-in-out infinite;
     }
-    .meta-box span { display: block; font-size: 10px; color: #94a3b8; }
-    .meta-box strong { font-size: 12px; color: #f1f5f9; }
-    .gif-pill {
-      position: absolute; top: 10px; right: 10px;
-      background: rgba(14, 165, 233, 0.2); border: 1px solid #38bdf8;
-      color: #7dd3fc; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+    .hero-fg-wrap img, #lottieContainer {
+      width: 215px; height: 215px; object-fit: contain;
+      border-radius: 28px; filter: drop-shadow(0 18px 28px rgba(0,0,0,0.55));
     }
-    .days-row { display: flex; gap: 6px; margin: 12px 0 16px; }
-    .day-chip {
-      flex: 1; background: #0b1120; border: 1px solid #1e293b; color: #cbd5e1;
-      border-radius: 10px; padding: 8px 4px; font-size: 12px; font-weight: 700; cursor: pointer;
+    .hero-close {
+      position: absolute; top: 14px; right: 14px; z-index: 5;
+      width: 34px; height: 34px; border-radius: 999px; border: none;
+      background: rgba(15, 23, 42, 0.72); color: #e2e8f0; font-size: 16px; cursor: pointer;
     }
-    .day-chip.active { background: #0ea5e9; border-color: #38bdf8; color: #fff; }
+    .modal-body { padding: 16px 18px 0; }
+    .triple-grid {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px;
+      margin: 14px 0;
+    }
+    .triple-box {
+      background: #141c31; border: 1px solid #1e293b; border-radius: 14px;
+      padding: 10px;
+    }
+    .triple-box span { display: block; font-size: 10px; font-weight: 700; color: #64748b; text-transform: uppercase; margin-bottom: 3px; }
+    .triple-box strong { display: block; font-size: 12px; color: #f8fafc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .calc-table {
+      background: #141c31; border: 1px solid #1e293b; border-radius: 16px;
+      padding: 12px 14px; margin: 12px 0;
+    }
+    .calc-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 7px 0; font-size: 13px; border-bottom: 1px solid rgba(30,41,59,0.7);
+    }
+    .calc-row:last-child { border-bottom: none; }
     .empty { grid-column: 1 / -1; text-align: center; padding: 40px 20px; color: #64748b; font-size: 14px; }
     .section { display: none; padding: 16px; }
     .section.active { display: block; }
@@ -237,24 +254,32 @@
 
   <div id="nftModal" class="modal-backdrop" onclick="if(event.target===this) closeNftModal()">
     <div class="modal-sheet">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-        <strong id="modalTitle" style="font-size:17px;">NFT Nomi</strong>
-        <button onclick="closeNftModal()" style="background:#1e293b;border:none;color:#94a3b8;width:30px;height:30px;border-radius:999px;font-size:16px;cursor:pointer;">✕</button>
+      <div class="hero-stage" id="modalStage">
+        <button class="hero-close" onclick="closeNftModal()">✕</button>
       </div>
-      <div class="gif-stage" id="modalStage"></div>
-      <div class="meta-grid" id="modalMetaGrid"></div>
-      <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#94a3b8;">
-        <span>Ijara muddati (+2 000 so'm xizmat):</span>
-        <b id="modalPriceInfo" style="color:#38bdf8;">0 so'm</b>
+      <div class="modal-body">
+        <h2 id="modalTitle" style="font-size:22px;font-weight:800;line-height:1.2;">NFT Nomi</h2>
+        <div id="modalSubtitle" style="font-size:13px;color:#94a3b8;margin-top:3px;">Telegram NFT</div>
+        <div style="display:flex;align-items:baseline;gap:6px;margin-top:10px;">
+          <strong id="modalDailyBig" style="font-size:26px;font-weight:800;color:#fff;">0</strong>
+          <span style="font-size:13px;color:#94a3b8;">so'm / kun</span>
+        </div>
+        <div id="modalRangeText" style="font-size:12px;color:#94a3b8;margin-top:2px;">Muddat: 1–30 kun</div>
+
+        <div class="triple-grid" id="modalMetaGrid"></div>
+
+        <label style="display:block;font-size:12px;color:#94a3b8;margin-bottom:6px;">Necha kunga? (1–180)</label>
+        <input id="modalDaysInput" type="number" min="1" max="180" value="1" class="input" oninput="onDaysInputChange()" style="margin-bottom:4px;font-weight:700;" />
+
+        <div class="calc-table" id="modalCalcTable"></div>
+
+        <div style="background:#141c31;border:1px solid #1e293b;border-radius:14px;padding:12px;margin-bottom:14px;font-size:12px;color:#94a3b8;line-height:1.45;">
+          <strong style="color:#e2e8f0;display:block;margin-bottom:3px;">Eslatma</strong>
+          Ijaraga olishdan oldin hammasini bitta to'lov bilan qiling. Har bir alohida to'lov uchun komissiya mavjud.
+        </div>
+
+        <button id="modalRentBtn" class="primary-btn" onclick="confirmModalRent()">Hozir ijaraga olish</button>
       </div>
-      <div class="days-row" id="daysRow">
-        <button class="day-chip active" onclick="selectDays(1, this)">1 kun</button>
-        <button class="day-chip" onclick="selectDays(3, this)">3 kun</button>
-        <button class="day-chip" onclick="selectDays(7, this)">7 kun</button>
-        <button class="day-chip" onclick="selectDays(14, this)">14 kun</button>
-        <button class="day-chip" onclick="selectDays(30, this)">30 kun</button>
-      </div>
-      <button id="modalRentBtn" class="primary-btn" onclick="confirmModalRent()">Hozir ijaraga olish</button>
     </div>
   </div>
 
@@ -308,10 +333,10 @@
       <div class="card-box">
         <div style="font-size:11px;color:#93c5fd;margin-bottom:4px;">TO'LOV UCHUN KARTA (UZCARD / HUMO)</div>
         <div style="display:flex;justify-content:space-between;align-items:center;">
-          <strong id="cardNumberDisplay" style="font-size:16px;letter-spacing:0.6px;">9860 0101 2345 6789</strong>
+          <strong id="cardNumberDisplay" style="font-size:16px;letter-spacing:0.6px;">5614 6820 0349 5852</strong>
           <button onclick="copyCard()" style="background:#0ea5e9;border:none;color:#fff;padding:6px 10px;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer;">Nusxalash</button>
         </div>
-        <div id="cardHolderDisplay" style="font-size:12px;color:#cbd5e1;margin-top:4px;">FRENT MARKET</div>
+        <div id="cardHolderDisplay" style="font-size:12px;color:#cbd5e1;margin-top:4px;">S.T</div>
       </div>
       <button class="primary-btn" onclick="requestTopup()">To'lov qildim • So'rov yuborish</button>
     </div>
@@ -370,6 +395,7 @@
     let sortAsc = true;
     let selectedModalItem = null;
     let selectedModalDays = 1;
+    let currentUserBalance = 0;
     let activeLottie = null;
 
     function showToast(msg) {
@@ -396,11 +422,18 @@
       if (activeLottie) { try { activeLottie.destroy(); } catch (e) {} activeLottie = null; }
 
       document.getElementById('modalTitle').textContent = item.name;
+      const backdropName = (item.attrs && (item.attrs.Backdrop || item.attrs.Background)) || '';
+      const baseName = item.name.split('#')[0].trim();
+      document.getElementById('modalSubtitle').textContent = backdropName ? (baseName + ' • ' + backdropName) : baseName;
+      document.getElementById('modalDailyBig').textContent = Number(item.uzsPerDay || 0).toLocaleString('uz-UZ');
+      document.getElementById('modalRangeText').textContent = 'Muddat: ' + (item.minDays || 1) + '–' + (item.maxDays || 30) + ' kun (' + Number(item.tonPerDay || 0).toFixed(3) + ' TON / kun)';
+
       const stage = document.getElementById('modalStage');
       const mediaUrl = item.animImg || item.img;
+      const bgImgHtml = mediaUrl ? `<img class="hero-bg-blur" src="${mediaUrl}" alt="" />` : '';
 
       if (item.lottieUrl && window.lottie) {
-        stage.innerHTML = '<span class="gif-pill">LIVE NFT</span><div id="lottieContainer"></div>';
+        stage.innerHTML = `<button class="hero-close" onclick="closeNftModal()">✕</button>${bgImgHtml}<div class="hero-fg-wrap"><div id="lottieContainer"></div></div>`;
         try {
           activeLottie = window.lottie.loadAnimation({
             container: document.getElementById('lottieContainer'),
@@ -411,31 +444,28 @@
           });
           activeLottie.addEventListener('data_failed', () => {
             stage.innerHTML = mediaUrl
-              ? `<span class="gif-pill">NFT</span><img src="${mediaUrl}" alt="" />`
-              : buildTonCardHtml(item);
+              ? `<button class="hero-close" onclick="closeNftModal()">✕</button>${bgImgHtml}<div class="hero-fg-wrap"><img src="${mediaUrl}" alt="" /></div>`
+              : `<button class="hero-close" onclick="closeNftModal()">✕</button>${buildTonCardHtml(item)}`;
           });
         } catch (e) {
-          stage.innerHTML = mediaUrl ? `<img src="${mediaUrl}" alt="" />` : buildTonCardHtml(item);
+          stage.innerHTML = mediaUrl ? `<button class="hero-close" onclick="closeNftModal()">✕</button><div class="hero-fg-wrap"><img src="${mediaUrl}" alt="" /></div>` : buildTonCardHtml(item);
         }
       } else if (mediaUrl) {
-        stage.innerHTML = `<span class="gif-pill">NFT</span><img src="${mediaUrl}" onerror="this.onerror=null;this.parentElement.innerHTML=buildTonCardHtml(selectedModalItem);" alt="" />`;
+        stage.innerHTML = `<button class="hero-close" onclick="closeNftModal()">✕</button>${bgImgHtml}<div class="hero-fg-wrap"><img src="${mediaUrl}" onerror="this.onerror=null;this.closest('.hero-stage').innerHTML='<button class=hero-close onclick=closeNftModal()>✕</button>'+buildTonCardHtml(selectedModalItem);" alt="" /></div>`;
       } else {
-        stage.innerHTML = buildTonCardHtml(item);
+        stage.innerHTML = `<button class="hero-close" onclick="closeNftModal()">✕</button>${buildTonCardHtml(item)}`;
       }
 
-      const tonDaily = Number(item.tonPerDay || 0).toFixed(3);
-      const catLabel = item.category === 'gifts' ? 'Telegram Star Gift' : (item.category === 'usernames' ? 'TON @Username' : '+888 Anonim Raqam');
-      const attrEntries = item.attrs ? Object.entries(item.attrs).slice(0, 2) : [];
-      let metaHtml = `
-        <div class="meta-box"><span>Haqiqiy TON qiymati</span><strong>${tonDaily} TON / kun</strong></div>
-        <div class="meta-box"><span>Toifa / Muddat</span><strong>${catLabel} (${item.minDays || 1}–${item.maxDays || 30}k)</strong></div>
+      const mVal = (item.attrs && item.attrs.Model) || baseName;
+      const fVal = (item.attrs && (item.attrs.Backdrop || item.attrs.Background)) || (item.category === 'usernames' ? 'TON DNS' : 'Fragment');
+      const bVal = (item.attrs && item.attrs.Symbol) || (Number(item.tonPerDay || 0).toFixed(3) + ' TON');
+      document.getElementById('modalMetaGrid').innerHTML = `
+        <div class="triple-box"><span>MODEL</span><strong>${mVal}</strong></div>
+        <div class="triple-box"><span>FON</span><strong>${fVal}</strong></div>
+        <div class="triple-box"><span>BELGI</span><strong>${bVal}</strong></div>
       `;
-      attrEntries.forEach(([k, v]) => {
-        metaHtml += `<div class="meta-box"><span>${k}</span><strong>${v}</strong></div>`;
-      });
-      document.getElementById('modalMetaGrid').innerHTML = metaHtml;
 
-      document.querySelectorAll('.day-chip').forEach((c, i) => c.classList.toggle('active', i === 0));
+      document.getElementById('modalDaysInput').value = '1';
       updateModalPrice();
       document.getElementById('nftModal').classList.add('open');
     }
@@ -445,21 +475,47 @@
       document.getElementById('nftModal').classList.remove('open');
     }
 
-    function selectDays(days, btn) {
-      selectedModalDays = days;
-      document.querySelectorAll('.day-chip').forEach(c => c.classList.remove('active'));
-      btn.classList.add('active');
+    function onDaysInputChange() {
+      const val = Math.max(1, Math.min(180, Number(document.getElementById('modalDaysInput').value || 1)));
+      selectedModalDays = val;
       updateModalPrice();
     }
 
     function updateModalPrice() {
       if (!selectedModalItem) return;
-      const total = (selectedModalItem.uzsPerDay * selectedModalDays) + 2000;
-      document.getElementById('modalPriceInfo').textContent = fmtUzs(total) + ' (' + selectedModalDays + ' kun)';
+      const rentPart = selectedModalItem.uzsPerDay * selectedModalDays;
+      const feePart = 2000;
+      const total = rentPart + feePart;
+      const missing = Math.max(0, total - currentUserBalance);
+
+      document.getElementById('modalCalcTable').innerHTML = `
+        <div class="calc-row"><span style="color:#94a3b8;">Ijara: ${selectedModalItem.uzsPerDay.toLocaleString('uz-UZ')} × ${selectedModalDays} kun</span><strong>${fmtUzs(rentPart)}</strong></div>
+        <div class="calc-row"><span style="color:#94a3b8;">Xizmat haqi</span><strong>${fmtUzs(feePart)}</strong></div>
+        <div class="calc-row"><span style="color:#94a3b8;">Jami</span><strong style="color:#fff;">${fmtUzs(total)}</strong></div>
+        <div class="calc-row"><span style="color:#94a3b8;">Balansingiz</span><strong>${fmtUzs(currentUserBalance)}</strong></div>
+        ${missing > 0 ? `<div class="calc-row"><span style="color:#f87171;">Yetmaydi</span><strong style="color:#f87171;">${fmtUzs(missing)}</strong></div>` : ''}
+      `;
+
+      const btn = document.getElementById('modalRentBtn');
+      if (missing > 0) {
+        btn.textContent = 'Balansni ' + fmtUzs(missing) + "ga to'ldirish";
+        btn.dataset.missing = String(missing);
+      } else {
+        btn.textContent = 'Hozir ijaraga olish';
+        btn.dataset.missing = '0';
+      }
     }
 
     async function confirmModalRent() {
       if (!selectedModalItem) return;
+      const btn = document.getElementById('modalRentBtn');
+      const missing = Number(btn.dataset.missing || 0);
+      if (missing > 0) {
+        closeNftModal();
+        switchNav('balance');
+        document.getElementById('topupAmount').value = Math.max(10000, missing);
+        return;
+      }
       await rentItem(selectedModalItem.id, selectedModalDays);
       closeNftModal();
     }
@@ -523,7 +579,8 @@
         const uRes = await fetch('/api/user/' + encodeURIComponent(userId) + '?name=' + encodeURIComponent(userName));
         const uData = await uRes.json();
         if (uData.ok && uData.user) {
-          document.getElementById('userBalance').textContent = fmtUzs(uData.user.balance);
+          currentUserBalance = Number(uData.user.balance || 0);
+          document.getElementById('userBalance').textContent = fmtUzs(currentUserBalance);
           document.getElementById('refCountVal').textContent = uData.user.refCount || 0;
           document.getElementById('refEarnedVal').textContent = fmtUzs(uData.user.refEarned || 0);
           if (uData.cardNumber) document.getElementById('cardNumberDisplay').textContent = uData.cardNumber;
@@ -565,7 +622,8 @@
         });
         const data = await res.json();
         if (!data.ok) return showToast(data.error || 'Xatolik yuz berdi');
-        document.getElementById('userBalance').textContent = fmtUzs(data.user.balance);
+        currentUserBalance = Number(data.user.balance || 0);
+        document.getElementById('userBalance').textContent = fmtUzs(currentUserBalance);
         showToast('Muvaffaqiyatli ijaraga olindi (' + days + ' kun)!');
       } catch (e) {
         showToast('Server bilan aloqa xatosi');
