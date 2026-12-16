@@ -91,6 +91,8 @@ async function fetchAllPagesForCategory(endpoint, category) {
       url.searchParams.set('token', cleanToken);
       const resp = await fetch(url.toString(), { headers: { Authorization: 'Bearer ' + cleanToken, 'X-API-Key': cleanToken, 'api-key': cleanToken, 'x-api-key': cleanToken, Accept: 'application/json' } });
       if (page === 1) { lastMarketappDebug.status = resp.status; lastMarketappDebug.triedUrl = url.toString().replace(cleanToken, '***'); }
+      if (!resp.ok) { const errTxt = await resp.text().catch(() => ''); if (page === 1) { lastMarketappDebug.error = 'HTTP ' + resp.status; lastMarketappDebug.bodyPreview = errTxt.slice(0, 200); } break; }
+      const data = await resp.json();
       const list = Array.isArray(data) ? data : (data.items || data.results || data.data || data.nfts || []);
       if (!Array.isArray(list) || list.length === 0) break;
       let added = 0;
