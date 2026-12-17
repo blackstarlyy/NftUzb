@@ -2290,7 +2290,7 @@
         const list = (data.top || []).map(u => ({ ...u, totalSpent: Math.round(u.totalSpent * mult) }));
         if (list.length === 0) {
           document.getElementById('podiumGrid').innerHTML = '';
-          document.getElementById('topList').innerHTML = '<div class="panel" style="text-align:center;color:#94a3b8;padding:34px 16px;">Hozircha reytingda foydalanuvchilar yo'q — birinchi bo'lib ijaraga oling!</div>';
+          document.getElementById('topList').innerHTML = '<div class="panel" style="text-align:center;color:#94a3b8;padding:34px 16px;">Hozircha reytingda foydalanuvchilar yo\'q — birinchi bo\'lib ijaraga oling!</div>';
           return;
         }
         const p1 = list[0];
