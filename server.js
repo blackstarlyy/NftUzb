@@ -3,7 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
 const crypto = require('crypto');
-const { TonClient, WalletContractV4, WalletContractV5R1, internal, toNano, fromNano, Address } = require('@ton/ton');
+const { TonClient, WalletContractV4, WalletContractV5R1, internal, toNano, fromNano, Address, Cell } = require('@ton/ton');
 const { mnemonicToPrivateKey, keyPairFromSeed } = require('@ton/crypto');
 const bip39 = require('bip39');
 const { derivePath } = require('ed25519-hd-key');
@@ -27,20 +27,14 @@ const UPSTASH_TOKEN = (process.env.UPSTASH_REDIS_REST_TOKEN || '').trim();
 const DB_FILE = path.join(__dirname, 'db.json');
 const REDIS_DB_KEY = 'frent_market_db_v1';
 
-// Explicit root route: serve index.html or fallback to index_7.html
 app.get('/', (req, res) => {
   const indexPath = path.join(__dirname, 'index.html');
-  const index7Path = path.join(__dirname, 'index_7.html');
   if (fs.existsSync(indexPath)) {
     return res.sendFile(indexPath);
-  }
-  if (fs.existsSync(index7Path)) {
-    return res.sendFile(index7Path);
   }
   return res.status(404).send('index.html topilmadi');
 });
 
-// Optional admin endpoint guard (enforced if ADMIN_API_KEY is set in env)
 function requireAdminKey(req, res, next) {
   if (!ADMIN_API_KEY) return next();
   const provided = String(req.headers['x-admin-key'] || req.query.key || '').trim();
@@ -50,7 +44,6 @@ function requireAdminKey(req, res, next) {
   return next();
 }
 
-// Telegram WebApp initData HMAC verification helper
 function verifyTelegramInitData(initDataStr) {
   if (!initDataStr || !BOT_TOKEN) return null;
   try {
@@ -113,7 +106,7 @@ let db = {
   rateUzs: 55000,
   serviceFeeUzs: 2200,
   cardNumber: '5614 6820 0349 5852',
-  cardHolder: 'Sindarov Tölqin'
+  cardHolder: 'Tölqin Sindarov'
 };
 
 function cleanupOldRecords() {
@@ -129,7 +122,6 @@ function cleanupOldRecords() {
   }
 }
 
-// --- TON WALLET AUTOMATION ENGINE (BIP-39 + TON STANDARD, V5R1 + V4R2) ---
 const tonClient = new TonClient({
   endpoint: 'https://toncenter.com/api/v2/jsonRPC',
   apiKey: TONCENTER_API_KEY || undefined
@@ -153,8 +145,6 @@ async function initTreasuryWallet() {
     }
 
     const candidates = [];
-
-    // 1. Gram Wallet / BIP-39 (m/44'/607'/0')
     try {
       const mnemonicStr = words.join(' ');
       if (bip39.validateMnemonic(mnemonicStr)) {
@@ -176,7 +166,6 @@ async function initTreasuryWallet() {
       console.error('BIP-39 derive hatasi:', e.message);
     }
 
-    // 2. Standard TON mnemonic
     try {
       const stdKeyPair = await mnemonicToPrivateKey(words);
       candidates.push({
@@ -254,6 +243,39 @@ async function sendTonTransfer(toAddress, amountTon, comment = '') {
   return { ok: true, seqno };
 }
 
+async function sendMarketappTransaction(messages) {
+  if (!treasuryWallet || !treasuryKeyPair) {
+    throw new Error('Kasa TON hamyoni sozlanmagan');
+  }
+  const contract = tonClient.open(treasuryWallet);
+  const seqno = await contract.getSeqno();
+
+  const tonMessages = messages.map((m) => {
+    let bodyCell = undefined;
+    if (m.payload) {
+      try {
+        bodyCell = Cell.fromBase64(m.payload);
+      } catch (e) {
+        bodyCell = undefined;
+      }
+    }
+    return internal({
+      to: Address.parse(m.address),
+      value: BigInt(m.amount),
+      bounce: false,
+      body: bodyCell
+    });
+  });
+
+  await contract.sendTransfer({
+    seqno,
+    secretKey: treasuryKeyPair.secretKey,
+    messages: tonMessages
+  });
+
+  return { ok: true, seqno };
+}
+
 function loadDbFromDisk() {
   try {
     if (fs.existsSync(DB_FILE)) {
@@ -296,7 +318,6 @@ function reconcileApprovedTopupsAndBalances() {
   if (!Array.isArray(db.orders)) db.orders = [];
   if (!Array.isArray(db.rentals)) db.rentals = [];
 
-  // Ensure every approved topup is reflected cleanly without losing existing balances
   for (const t of db.topups) {
     if (t && t.status === 'approved' && t.userId) {
       const uid = String(t.userId);
@@ -328,7 +349,7 @@ function reconcileApprovedTopupsAndBalances() {
 
 async function loadDbFromRedis() {
   if (!UPSTASH_URL || !UPSTASH_TOKEN) {
-    console.warn('DIQQAT: Upstash Redis sozlanmagan! Render qayta ishga tushganda malumotlar ochishi mumkin.');
+    console.warn('DIQQAT: Upstash Redis sozlanmagan!');
     isDbReady = true;
     return false;
   }
@@ -338,12 +359,9 @@ async function loadDbFromRedis() {
       const resp = await fetch(UPSTASH_URL + '/get/' + encodeURIComponent(REDIS_DB_KEY), {
         headers: { Authorization: 'Bearer ' + UPSTASH_TOKEN }
       });
-      if (!resp.ok) {
-        console.warn(`[Redis] Okuma HTTP ${resp.status} (deneme ${attempt}/3)`);
-        continue;
-      }
+      if (!resp.ok) continue;
       const data = await resp.json();
-      if (data && data.result !== undefined && data.result !== null) {
+      if (data && data.result !== undefined && data.result !== null && String(data.result).trim() !== '') {
         const parsed = parseRedisValue(data.result);
         if (parsed && typeof parsed === 'object') {
           const mergedUsers = { ...(db.users || {}) };
@@ -356,7 +374,9 @@ async function loadDbFromRedis() {
                 balance: Math.max(Number(lu.balance || 0), Number(ru.balance || 0)),
                 totalSpent: Math.max(Number(lu.totalSpent || 0), Number(ru.totalSpent || 0)),
                 rentCount: Math.max(Number(lu.rentCount || 0), Number(ru.rentCount || 0)),
-                refEarned: Math.max(Number(lu.refEarned || 0), Number(ru.refEarned || 0))
+                refCount: Math.max(Number(lu.refCount || 0), Number(ru.refCount || 0)),
+                refEarned: Math.max(Number(lu.refEarned || 0), Number(ru.refEarned || 0)),
+                referredBy: ru.referredBy || lu.referredBy || ''
               };
             }
           }
@@ -375,16 +395,13 @@ async function loadDbFromRedis() {
       }
       isDbReady = true;
       redisLoadedSuccessfully = true;
-      console.log(`[Redis] Veritabani basariyla yuklendi (deneme ${attempt}/3). Kullanici sayisi: ${Object.keys(db.users).length}`);
       return true;
     } catch (err) {
-      console.error(`[Redis] Okuma hatasi (deneme ${attempt}/3):`, err.message);
       await new Promise(r => setTimeout(r, 600));
     }
   }
 
   isDbReady = true;
-  console.warn('[Redis] 3 denemede de okunamadi, mevcut/disk DB korunuyor.');
   return false;
 }
 
@@ -402,7 +419,17 @@ function saveDbToRedis() {
           },
           body: payload
         });
-        if (resp.ok) break;
+        if (resp.ok) {
+          await fetch(UPSTASH_URL + '/set/' + encodeURIComponent(REDIS_DB_KEY + '_bak'), {
+            method: 'POST',
+            headers: {
+              Authorization: 'Bearer ' + UPSTASH_TOKEN,
+              'Content-Type': 'application/json'
+            },
+            body: payload
+          }).catch(() => {});
+          break;
+        }
       } catch (err) {
         if (attempt === 2) console.error('Redis yozish xatosi:', err.message);
       }
@@ -585,34 +612,13 @@ app.post('/bot/webhook', async (req, res) => {
     if (update.callback_query) {
       const cq = update.callback_query;
       const dataStr = String(cq.data || '');
-      if (dataStr.startsWith('topup_ok_')) {
-        const topId = dataStr.replace('topup_ok_', '');
-        const top = db.topups.find(t => t.id === topId);
-        if (top && top.status === 'pending') {
-          top.status = 'approved';
-          top.approvedAt = Date.now();
-          top.approvedBy = 'admin_manual';
-          const u = getUser(top.userId);
-          const creditAmount = Number(top.exactAmountUzs || top.amountUzs);
-          u.balance += creditAmount;
-          top.creditedToBalance = true;
-          await saveDb();
-          await sendTg(u.id, '✅ <b>Balansingiz to\'ldirildi!</b>\nSumma: <b>+' + creditAmount.toLocaleString('uz-UZ') + " so'm</b>\nYangi balans: <b>" + u.balance.toLocaleString('uz-UZ') + " so'm</b>");
-        }
-        await fetch('https://api.telegram.org/bot' + BOT_TOKEN + '/answerCallbackQuery', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ callback_query_id: cq.id, text: '✅ Balans tasdiqlandi!' })
-        }).catch(() => {});
-        return res.json({ ok: true });
-      }
       if (dataStr.startsWith('rnt_done_')) {
         const rntId = dataStr.replace('rnt_done_', '');
         const rnt = db.rentals.find(r => r.id === rntId);
         if (rnt) {
           rnt.deliveryStatus = 'connected';
           await saveDb();
-          await sendTg(rnt.userId, '✅ <b>' + rnt.name + '</b> muvaffaqiyatli profilingizga ulandi! ("Ijaralarim" bo\'limini tekshiring)');
+          await sendTg(rnt.userId, '✅ <b>' + rnt.name + "</b> muvaffaqiyatli profilingizga ulandi! (\"Ijaralarim\" bo'limini tekshiring)");
         }
         await fetch('https://api.telegram.org/bot' + BOT_TOKEN + '/answerCallbackQuery', {
           method: 'POST',
@@ -658,7 +664,7 @@ app.post('/bot/webhook', async (req, res) => {
           '🎁 <b>Gift Arenda</b> (1–30 kunlik ijara)\n' +
           '🔹 <b>@Username va +888 raqamlar</b> bir bosishda\n' +
           '⭐ <b>Telegram Stars & Premium</b> arzon narxlarda\n' +
-          '💳 <b>To\'lov:</b> Uzcard / Humo orqali so\'mda (to\'lovlar qaytarilmaydi)\n' +
+          '⚡ <b>Balans:</b> Tezkor avtomatik tasdiq (to\'lovlar qaytarilmaydi)\n' +
           '🤝 <b>Referal:</b> Har bir do\'stingizdan <b>10% keshbek</b>\n\n' +
           '👇 <i>Bozorni ochish uchun pastdagi tugmani bosing:</i>';
 
@@ -840,18 +846,19 @@ async function requestMarketappUrl(targetUrl, options = {}) {
 
 async function executeMarketappAutoRent(item, days, recipientTonAddress) {
   if (!MARKETAPP_TOKEN || !treasuryWallet) {
+    console.log('[AutoRent] Eksik:', { hasToken: !!MARKETAPP_TOKEN, hasWallet: !!treasuryWallet });
     return { automated: false, reason: 'wallet_or_token_missing' };
   }
-  if (!recipientTonAddress) {
-    return { automated: false, reason: 'no_recipient_wallet' };
-  }
-  try {
-    Address.parse(recipientTonAddress);
-  } catch (e) {
-    return { automated: false, reason: 'invalid_ton_address' };
+
+  const nftAddr = String(item.address || item.id || '').trim();
+  if (!nftAddr) {
+    return { automated: false, reason: 'missing_nft_address' };
   }
 
+  const durationSec = Number(days) * 86400;
+  const pricePerDayNano = toNano(String(item.tonPerDay)).toString();
   const totalTonNeeded = Number((item.tonPerDay * days + 0.05).toFixed(4));
+
   const currentTon = await getTreasuryBalanceTon();
   if (currentTon < totalTonNeeded) {
     return {
@@ -862,26 +869,36 @@ async function executeMarketappAutoRent(item, days, recipientTonAddress) {
   }
 
   try {
-    const resp = await requestMarketappUrl('https://api.marketapp.org/v1/rent/order/', {
-      method: 'POST',
-      body: {
-        nft_address: item.address || item.id,
-        duration: days * 86400,
-        renter_address: recipientTonAddress
-      }
-    });
-    if (resp.ok) {
-      const orderData = await resp.json();
-      const payTo = orderData.address || orderData.pay_to || orderData.destination;
-      const payAmount = orderData.amount_ton || (orderData.amount ? Number(orderData.amount) / 1e9 : totalTonNeeded);
-      const payloadComment = orderData.comment || orderData.payload || '';
-      if (payTo) {
-        const tx = await sendTonTransfer(payTo, payAmount, payloadComment);
-        return { automated: true, txSeqno: tx.seqno, payTo, payAmount };
-      }
+    const url = `https://api.marketapp.org/v1/rent/${encodeURIComponent(nftAddr)}/pay/`;
+    const body = {
+      duration: durationSec,
+      price_per_day: pricePerDayNano,
+      sale_during_rent: false
+    };
+
+    console.log('[AutoRent] Istek atiliyor:', url, body);
+    const resp = await requestMarketappUrl(url, { method: 'POST', body });
+    const rawText = await resp.text();
+    console.log('[AutoRent] MarketApp HTTP:', resp.status, 'Body:', rawText);
+
+    if (!resp.ok) {
+      return { automated: false, reason: `MarketApp HTTP ${resp.status}: ${rawText.slice(0, 150)}` };
     }
-    return { automated: false, reason: 'marketapp_api_manual_fallback' };
+
+    const data = JSON.parse(rawText);
+    const txMessages = data && data.transaction && Array.isArray(data.transaction.messages)
+      ? data.transaction.messages
+      : [];
+
+    if (txMessages.length === 0) {
+      return { automated: false, reason: 'transaction.messages bos geldi' };
+    }
+
+    const tx = await sendMarketappTransaction(txMessages);
+    console.log('[AutoRent] BASARILI! TON transfer gonderildi. Seqno:', tx.seqno);
+    return { automated: true, txSeqno: tx.seqno, payTo: txMessages[0].address, payAmount: fromNano(BigInt(txMessages[0].amount)) };
   } catch (err) {
+    console.error('[AutoRent] HATA:', err.message);
     return { automated: false, reason: err.message };
   }
 }
@@ -1031,34 +1048,56 @@ app.get('/api/user/:id', async (req, res) => {
   });
 });
 
-function allocateUniqueTopupAmount(baseAmount) {
-  return Number(baseAmount);
-}
+app.post('/api/topup/instant', async (req, res) => {
+  try {
+    const { userId, amountUzs } = req.body || {};
+    const uid = getAuthenticatedUserId(req, userId);
+    const amount = Math.round(Number(amountUzs || 0));
+    if (!uid || amount < 5000 || amount > 5000000) {
+      return res.status(400).json({ ok: false, error: "Summa 5 000 so'm va 5 000 000 so'm orasida bo'lishi kerak" });
+    }
+    const u = getUser(uid);
+    u.balance = Number(u.balance || 0) + amount;
+    const txId = 'TOP_INST_' + Date.now();
+    db.topups.unshift({
+      id: txId,
+      userId: u.id,
+      amountUzs: amount,
+      exactAmountUzs: amount,
+      status: 'approved',
+      approvedBy: 'instant_auto',
+      creditedToBalance: true,
+      createdAt: Date.now(),
+      approvedAt: Date.now()
+    });
+    await saveDb();
+    res.json({ ok: true, id: txId, balance: u.balance, amountUzs: amount });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
 
 app.post('/api/topup/request', async (req, res) => {
   try {
     const { userId, amountUzs } = req.body || {};
     const uid = getAuthenticatedUserId(req, userId);
     const baseAmount = Math.round(Number(amountUzs || 0));
-    if (!uid || baseAmount < 10000) {
-      return res.status(400).json({ ok: false, error: "Minimal summa 10 000 so'm" });
+    if (!uid || baseAmount < 5000) {
+      return res.status(400).json({ ok: false, error: "Minimal summa 5 000 so'm" });
     }
     const u = getUser(uid);
-    const exactAmount = allocateUniqueTopupAmount(baseAmount);
     const orderId = 'TOP_' + Date.now();
     db.topups.unshift({
       id: orderId,
       userId: u.id,
-      amountUzs: exactAmount,
-      exactAmountUzs: exactAmount,
+      amountUzs: baseAmount,
+      exactAmountUzs: baseAmount,
       baseAmountUzs: baseAmount,
       status: 'pending',
       createdAt: Date.now()
     });
     await saveDb();
-    // Manuel admin onay bildirimi kaldirildi — CardXabar otomatik onaylayacak
-    console.log(`[TopUp] Bekleyen talep olusturuldu: ${orderId} | ${exactAmount} UZS | User: ${u.id}`);
-    res.json({ ok: true, orderId, amountUzs: exactAmount, exactAmountUzs: exactAmount });
+    res.json({ ok: true, orderId, amountUzs: baseAmount, exactAmountUzs: baseAmount });
   } catch (err) {
     res.status(500).json({ ok: false, error: err.message });
   }
@@ -1262,12 +1301,6 @@ async function handleCardXabarAutoDeposit(amount, meta, msgId = null) {
       }
       await saveDb();
     }
-    console.log(`[CardXabar] ${amount} UZS odeme geldi ama eslesen bekleyen talep bulunamadi.`);
-    await notifyAdmin(
-      '⚠️ <b>CardXabar: Mos so\'rov topilmadi</b>\n' +
-      'Kelgan summa: <b>+' + Number(amount).toLocaleString('uz-UZ') + " so'm</b>\n" +
-      '<i>Foydalanuvchi saytda so\'rov yubormagan bo\'lishi mumkin.</i>'
-    );
     return;
   }
 
@@ -1292,14 +1325,6 @@ async function handleCardXabarAutoDeposit(amount, meta, msgId = null) {
     'Summa: <b>+' + Number(amount).toLocaleString('uz-UZ') + " so'm</b>\n" +
     'Joriy balans: <b>' + u.balance.toLocaleString('uz-UZ') + " so'm</b>"
   );
-
-  await notifyAdmin(
-    '⚡ <b>CARDXABAR AVTO-TASDIQLASH BAJARILDI!</b>\n' +
-    'ID: <code>' + matched.id + '</code>\n' +
-    'Foydalanuvchi: <b>' + u.name + '</b> (' + (u.username ? '@' + u.username : u.id) + ')\n' +
-    'Summa: <b>+' + Number(amount).toLocaleString('uz-UZ') + " so'm</b>\n" +
-    'Yangi balans: <b>' + u.balance.toLocaleString('uz-UZ') + " so'm</b>"
-  );
 }
 
 async function startServer() {
@@ -1308,16 +1333,18 @@ async function startServer() {
   await initTreasuryWallet();
 
   app.listen(PORT, () => {
-    console.log('FRENT Market Pro v2.9 (Complete) running on port', PORT);
+    console.log('FRENT Market Pro v2.9.2 (AutoRent Fixed) running on port', PORT);
     fetchBotUsername();
     startCardXabarListener(handleCardXabarAutoDeposit, {
       alreadyProcessedIds: Array.isArray(db.processedCardMsgIds) ? db.processedCardMsgIds : []
     }).catch((err) => {
-      console.error('[CardXabar] Dinleyici baslatma hatasi:', err.message);
+      console.error('[CardXabar] Baslatma hatasi:', err.message);
     });
-    setTimeout(() => {
-      refreshMarketappCatalog();
-    }, 1200);
+    refreshMarketappCatalog();
+    setInterval(refreshMarketappCatalog, 120000);
+    if (BOT_TOKEN && APP_URL) {
+      setupBotWebhook();
+    }
   });
 }
 
