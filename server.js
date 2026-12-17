@@ -18,6 +18,7 @@ const TON_WALLET_MNEMONIC = (process.env.TON_WALLET_MNEMONIC || '').trim();
 const TONCENTER_API_KEY = (process.env.TONCENTER_API_KEY || '').trim();
 const APP_URL = (process.env.APP_URL || process.env.RENDER_EXTERNAL_URL || 'https://nftuzb.onrender.com').trim();
 const ADMIN_CHAT_ID = (process.env.ADMIN_CHAT_ID || '').trim();
+const ADMIN_API_KEY = (process.env.ADMIN_API_KEY || '').trim();
 const WELCOME_GIF_URL = (process.env.WELCOME_GIF_URL || 'https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExaG5wYnB6b2l4a3B6d3F2b2R2eGZ6Y3F4Y3F4Y3F4Y3F4Y3F4/3o7TKSjRrfIPjeiVyM/giphy.gif').trim();
 const UPSTASH_URL = (process.env.UPSTASH_REDIS_REST_URL || '').trim().replace(/\/+$/, '');
 const UPSTASH_TOKEN = (process.env.UPSTASH_REDIS_REST_TOKEN || '').trim();
@@ -36,6 +37,16 @@ app.get('/', (req, res) => {
   }
   return res.status(404).send('index.html topilmadi');
 });
+
+// Optional admin endpoint guard (enforced if ADMIN_API_KEY is set in env)
+function requireAdminKey(req, res, next) {
+  if (!ADMIN_API_KEY) return next();
+  const provided = String(req.headers['x-admin-key'] || req.query.key || '').trim();
+  if (provided !== ADMIN_API_KEY) {
+    return res.status(403).json({ ok: false, error: 'Forbidden' });
+  }
+  return next();
+}
 
 // Telegram WebApp initData HMAC verification helper
 function verifyTelegramInitData(initDataStr) {
@@ -101,11 +112,18 @@ let db = {
   cardHolder: 'Sindarov Tölqin'
 };
 
-// Cleanup old topup records (> 7 days) so db doesn't bloat
-function cleanupOldTopups() {
-  if (!Array.isArray(db.topups)) return;
+// Cleanup old records so db.json / Redis doesn't bloat indefinitely
+function cleanupOldRecords() {
   const sevenDaysAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
-  db.topups = db.topups.filter(t => (t.createdAt || 0) >= sevenDaysAgo || t.status === 'pending');
+  if (Array.isArray(db.topups)) {
+    db.topups = db.topups.filter(t => (t.createdAt || 0) >= sevenDaysAgo || t.status === 'pending');
+  }
+  if (Array.isArray(db.orders) && db.orders.length > 1000) {
+    db.orders = db.orders.slice(0, 1000);
+  }
+  if (Array.isArray(db.rentals) && db.rentals.length > 1000) {
+    db.rentals = db.rentals.slice(0, 1000);
+  }
 }
 
 // --- TON WALLET AUTOMATION ENGINE ---
@@ -188,7 +206,7 @@ function loadDbFromDisk() {
 
 function saveDbToDisk() {
   try {
-    cleanupOldTopups();
+    cleanupOldRecords();
     fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 2));
   } catch (err) {
     console.error('DB saqlash xatosi:', err.message);
@@ -229,17 +247,21 @@ async function loadDbFromRedis() {
 function saveDbToRedis() {
   if (!UPSTASH_URL || !UPSTASH_TOKEN || !isDbReady) return Promise.resolve();
   saveQueue = saveQueue.then(async () => {
-    try {
-      await fetch(UPSTASH_URL + '/set/' + encodeURIComponent(REDIS_DB_KEY), {
-        method: 'POST',
-        headers: {
-          Authorization: 'Bearer ' + UPSTASH_TOKEN,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(JSON.stringify(db))
-      });
-    } catch (err) {
-      console.error('Redis yozish xatosi:', err.message);
+    const payload = JSON.stringify(JSON.stringify(db));
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      try {
+        const resp = await fetch(UPSTASH_URL + '/set/' + encodeURIComponent(REDIS_DB_KEY), {
+          method: 'POST',
+          headers: {
+            Authorization: 'Bearer ' + UPSTASH_TOKEN,
+            'Content-Type': 'application/json'
+          },
+          body: payload
+        });
+        if (resp.ok) break;
+      } catch (err) {
+        if (attempt === 2) console.error('Redis yozish xatosi:', err.message);
+      }
     }
   });
   return saveQueue;
@@ -250,35 +272,37 @@ function saveDb() {
   return saveDbToRedis();
 }
 
+function applyReferralIfEligible(userObj, ref) {
+  if (!userObj || userObj.referredBy) return false;
+  if (!ref || !String(ref).startsWith('ref_')) return false;
+  const refId = String(ref).slice(4).trim();
+  if (!refId || !/^\d+$/.test(refId) || refId === userObj.id) return false;
+
+  userObj.referredBy = refId;
+  if (!db.users[refId]) {
+    db.users[refId] = {
+      id: refId,
+      name: 'Foydalanuvchi ' + refId,
+      username: '',
+      balance: 0,
+      totalSpent: 0,
+      rentCount: 0,
+      refCount: 0,
+      refEarned: 0,
+      referredBy: '',
+      tonAddress: '',
+      joinedAt: Date.now()
+    };
+  }
+  db.users[refId].refCount = (db.users[refId].refCount || 0) + 1;
+  return true;
+}
+
 function getUser(id, name = '', username = '', ref = '') {
   const uid = String(id || 'guest_user');
   let changed = false;
 
   if (!db.users[uid]) {
-    let referredBy = '';
-    if (ref && String(ref).startsWith('ref_')) {
-      const refId = String(ref).slice(4).trim();
-      // Only accept numeric Telegram IDs as valid referrers and prevent self-referral
-      if (refId && /^\d+$/.test(refId) && refId !== uid) {
-        referredBy = refId;
-        if (!db.users[refId]) {
-          db.users[refId] = {
-            id: refId,
-            name: 'Foydalanuvchi ' + refId,
-            username: '',
-            balance: 0,
-            totalSpent: 0,
-            rentCount: 0,
-            refCount: 0,
-            refEarned: 0,
-            referredBy: '',
-            tonAddress: '',
-            joinedAt: Date.now()
-          };
-        }
-        db.users[refId].refCount = (db.users[refId].refCount || 0) + 1;
-      }
-    }
     db.users[uid] = {
       id: uid,
       name: name || 'Foydalanuvchi',
@@ -288,10 +312,11 @@ function getUser(id, name = '', username = '', ref = '') {
       rentCount: 0,
       refCount: 0,
       refEarned: 0,
-      referredBy,
+      referredBy: '',
       tonAddress: '',
       joinedAt: Date.now()
     };
+    applyReferralIfEligible(db.users[uid], ref);
     changed = true;
   } else {
     if (name && (db.users[uid].name === 'Foydalanuvchi' || db.users[uid].name.startsWith('Foydalanuvchi '))) {
@@ -301,6 +326,12 @@ function getUser(id, name = '', username = '', ref = '') {
     if (username && db.users[uid].username !== username) {
       db.users[uid].username = username;
       changed = true;
+    }
+    // If user didn't have a referrer yet and just arrived via a valid ref link before spending
+    if (!db.users[uid].referredBy && (db.users[uid].totalSpent || 0) === 0 && ref) {
+      if (applyReferralIfEligible(db.users[uid], ref)) {
+        changed = true;
+      }
     }
   }
 
@@ -499,12 +530,12 @@ app.post('/bot/webhook', async (req, res) => {
   }
 });
 
-app.get('/api/set-webhook', async (req, res) => {
+app.get('/api/set-webhook', requireAdminKey, async (req, res) => {
   const result = await setupBotWebhook();
   res.json({ appUrl: APP_URL, webhook: result });
 });
 
-app.get('/api/wallet-status', async (req, res) => {
+app.get('/api/wallet-status', requireAdminKey, async (req, res) => {
   const tonBal = await getTreasuryBalanceTon();
   res.json({
     ok: true,
@@ -515,7 +546,7 @@ app.get('/api/wallet-status', async (req, res) => {
   });
 });
 
-app.get('/api/db-status', (req, res) => {
+app.get('/api/db-status', requireAdminKey, (req, res) => {
   res.json({
     ok: true,
     persistentStorage: Boolean(UPSTASH_URL && UPSTASH_TOKEN),
@@ -781,10 +812,15 @@ app.get('/api/catalog', async (req, res) => {
   if (cachedCatalog.length === 0 && !isFetching) {
     refreshMarketappCatalog();
   }
+  // Always reflect current db.rateUzs dynamically
+  const dynamicItems = cachedCatalog.map(item => ({
+    ...item,
+    uzsPerDay: Math.round(item.tonPerDay * db.rateUzs)
+  }));
   res.json({
     ok: true,
-    items: cachedCatalog,
-    total: cachedCatalog.length,
+    items: dynamicItems,
+    total: dynamicItems.length,
     isFetching,
     rateUzs: db.rateUzs,
     serviceFeeUzs: db.serviceFeeUzs
@@ -840,7 +876,6 @@ app.get('/api/user/:id', async (req, res) => {
   });
 });
 
-// Benzersiz kusuratli tutar uretici (ornek: 10000 -> 10001..10099)
 function allocateUniqueTopupAmount(baseAmount) {
   const twoHoursAgo = Date.now() - 2 * 60 * 60 * 1000;
   const activeAmounts = new Set(
@@ -967,7 +1002,8 @@ app.post('/api/rent', async (req, res) => {
       u.tonAddress = cleanTonAddr;
     }
 
-    const rentCost = item.uzsPerDay * d;
+    const uzsPerDayNow = Math.round(item.tonPerDay * db.rateUzs);
+    const rentCost = uzsPerDayNow * d;
     const totalCost = rentCost + db.serviceFeeUzs;
     if (u.balance < totalCost) {
       return res.status(400).json({ ok: false, error: 'Balans yetarli emas' });
@@ -1120,7 +1156,7 @@ async function startServer() {
   await initTreasuryWallet();
 
   app.listen(PORT, () => {
-    console.log('FRENT Market Pro v2.8 (Hardened) running on port', PORT);
+    console.log('FRENT Market Pro v2.9 (Complete) running on port', PORT);
     fetchBotUsername();
     setupBotWebhook();
     startCardXabarListener(handleCardXabarAutoDeposit).catch((err) => {
