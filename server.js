@@ -1004,7 +1004,6 @@ app.get('/api/user/:id', async (req, res) => {
   });
 });
 
-// Instant top-up endpoint: credits balance immediately without check upload or admin approval
 app.post('/api/topup/instant', async (req, res) => {
   try {
     const { userId, amountUzs } = req.body || {};
@@ -1295,11 +1294,13 @@ async function startServer() {
     startCardXabarListener(handleCardXabarAutoDeposit, {
       alreadyProcessedIds: Array.isArray(db.processedCardMsgIds) ? db.processedCardMsgIds : []
     }).catch((err) => {
-      console.error('[CardXabar] Dinleyici baslatma hatasi:', err.message);
+      console.error('[CardXabar] Baslatma hatasi:', err.message);
     });
-    setTimeout(() => {
-      refreshMarketappCatalog();
-    }, 1200);
+    refreshMarketappCatalog();
+    setInterval(refreshMarketappCatalog, 120000);
+    if (BOT_TOKEN && APP_URL) {
+      setupBotWebhook();
+    }
   });
 }
 

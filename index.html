@@ -258,7 +258,6 @@
       padding: 16px; margin-bottom: 12px;
     }
 
-    /* Reference-style Balance Page (#pageBalance) */
     .ref-wallet-hero {
       border-radius: 24px;
       padding: 20px;
@@ -374,7 +373,6 @@
       display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;
     }
 
-    /* Chek orqali to'lov modal sheet */
     .check-sheet-box {
       width: 100%; max-width: 500px; max-height: 92vh; overflow-y: auto;
       background: radial-gradient(circle at 82% 8%, rgba(56, 189, 248, 0.18), transparent 46%), linear-gradient(165deg, #15192e 0%, #0b0e1c 100%);
@@ -886,7 +884,7 @@
     <div class="spinner-dots">
       <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
     </div>
-<script>(function(){setTimeout(function(){var s=document.getElementById('splash');if(s){s.style.opacity='0';s.style.pointerEvents='none';s.classList.add('hide');}},1500);})();</script>
+    <script>(function(){setTimeout(function(){var s=document.getElementById('splash');if(s){s.style.opacity='0';s.style.pointerEvents='none';s.classList.add('hide');}},1500);})();</script>
   </div>
 
   <div id="toast" class="toast"></div>
@@ -895,7 +893,7 @@
     <div class="user-pill">
       <div class="avatar" id="userAvatar">F</div>
       <div class="user-meta">
-        <small>SALOM,</small>
+        <small id="greetLabel">SALOM,</small>
         <strong id="userName">Foydalanuvchi</strong>
       </div>
     </div>
@@ -914,8 +912,8 @@
       <div class="banner-track" id="bannerTrack" onscroll="onBannerScroll()">
         <div class="banner-slide b-purple" onclick="selectCategory('usernames')">
           <div class="banner-text">
-            <h3>Username</h3>
-            <p>Noyob nomni hoziroq oling</p>
+            <h3 data-i18n="banner_user_t">Username</h3>
+            <p data-i18n="banner_user_p">Noyob nomni hoziroq oling</p>
           </div>
           <div class="banner-icon">
             <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8"/></svg>
@@ -923,8 +921,8 @@
         </div>
         <div class="banner-slide b-blue" onclick="selectCategory('numbers')">
           <div class="banner-text">
-            <h3>Anonim raqamlar</h3>
-            <p>+888 raqamlar bir bosishda</p>
+            <h3 data-i18n="banner_num_t">Anonim raqamlar</h3>
+            <p data-i18n="banner_num_p">+888 raqamlar bir bosishda</p>
           </div>
           <div class="banner-icon">
             <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
@@ -932,8 +930,8 @@
         </div>
         <div class="banner-slide b-indigo" onclick="selectCategory('gifts')">
           <div class="banner-text">
-            <h3>NFT ijarasi</h3>
-            <p>Username va raqamlarni vaqtincha oling</p>
+            <h3 data-i18n="banner_nft_t">NFT ijarasi</h3>
+            <p data-i18n="banner_nft_p">Username va raqamlarni vaqtincha oling</p>
           </div>
           <div class="banner-icon">
             <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M6 3h12l4 6-10 13L2 9Z"/><path d="M2 9h20"/></svg>
@@ -941,8 +939,8 @@
         </div>
         <div class="banner-slide b-amber" onclick="openPage('services')">
           <div class="banner-text">
-            <h3>Stars & Premium</h3>
-            <p>Tez va qulay xarid</p>
+            <h3 data-i18n="banner_svc_t">Stars & Premium</h3>
+            <p data-i18n="banner_svc_p">Tez va qulay xarid</p>
           </div>
           <div class="banner-icon">
             <svg width="30" height="30" viewBox="0 0 24 24" fill="#facc15" stroke="#facc15" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
@@ -959,25 +957,25 @@
         <div class="cat-box">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></svg>
         </div>
-        <span>Hammasi</span>
+        <span data-i18n="cat_all">Hammasi</span>
       </div>
       <div class="cat-item" id="cat-usernames" onclick="selectCategory('usernames')">
         <div class="cat-box">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8"/></svg>
         </div>
-        <span>Username</span>
+        <span data-i18n="cat_user">Username</span>
       </div>
       <div class="cat-item" id="cat-numbers" onclick="selectCategory('numbers')">
         <div class="cat-box">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/></svg>
         </div>
-        <span>Raqam</span>
+        <span data-i18n="cat_num">Raqam</span>
       </div>
       <div class="cat-item" id="cat-gifts" onclick="selectCategory('gifts')">
         <div class="cat-box">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12l4 6-10 13L2 9Z"/><path d="M2 9h20"/></svg>
         </div>
-        <span>Gift</span>
+        <span data-i18n="cat_gift">Gift</span>
       </div>
     </div>
 
@@ -994,12 +992,12 @@
     <div class="filter-row">
       <div class="sel-wrap">
         <select id="colSelect" onchange="resetAndRender()">
-          <option value="">Kolleksiya (Barchasi)</option>
+          <option value="" data-i18n="filter_col_all">Kolleksiya (Barchasi)</option>
         </select>
       </div>
       <div class="sel-wrap">
         <select id="bgSelect" onchange="resetAndRender()">
-          <option value="">Fon (Barchasi)</option>
+          <option value="" data-i18n="filter_bg_all">Fon (Barchasi)</option>
         </select>
       </div>
     </div>
@@ -1017,17 +1015,17 @@
   </div>
 
   <div id="pageRentals" class="page-sec" style="background:transparent;">
-    <div class="sec-title">Ijaralarim</div>
-    <div class="sec-sub">Faol NFT, @username va +888 ijaralaringiz</div>
+    <div class="sec-title" data-i18n="rentals_title">Ijaralarim</div>
+    <div class="sec-sub" data-i18n="rentals_sub">Faol NFT, @username va +888 ijaralaringiz</div>
     <div id="rentalsList"></div>
   </div>
 
   <div id="pageTop" class="page-sec" style="background:transparent;">
-    <div class="sec-title">Top reyting</div>
-    <div class="sec-sub">Eng ko'p sarflaganlar: gift va NFT ijara bo'yicha</div>
+    <div class="sec-title" data-i18n="top_title">Top reyting</div>
+    <div class="sec-sub" data-i18n="top_sub">Eng ko'p sarflaganlar: gift va NFT ijara bo'yicha</div>
     <div class="podium-toggle">
-      <button id="btnWeek" class="active" onclick="switchTopPeriod('week')">Haftalik</button>
-      <button id="btnMonth" onclick="switchTopPeriod('month')">Oylik</button>
+      <button id="btnWeek" class="active" onclick="switchTopPeriod('week')" data-i18n="top_week">Haftalik</button>
+      <button id="btnMonth" onclick="switchTopPeriod('month')" data-i18n="top_month">Oylik</button>
     </div>
     <div class="podium-grid" id="podiumGrid"></div>
     <div id="topList"></div>
@@ -1035,15 +1033,15 @@
 
   <div id="pageServices" class="page-sec">
     <div id="svcHubView">
-      <div class="sec-title">Xizmatlar</div>
-      <div class="sec-sub">Telegram xizmatlari bir joyda</div>
+      <div class="sec-title" data-i18n="svc_title">Xizmatlar</div>
+      <div class="sec-sub" data-i18n="svc_sub">Telegram xizmatlari bir joyda</div>
 
       <div class="svc-hub-bal">
         <div>
-          <small>Balansingiz</small>
+          <small data-i18n="svc_bal_lbl">Balansingiz</small>
           <b id="svcHubBalance">0 so'm</b>
         </div>
-        <button class="svc-gold-btn" onclick="openPage('balance')">To'ldirish</button>
+        <button class="svc-gold-btn" onclick="openPage('balance')" data-i18n="svc_topup_btn">To'ldirish</button>
       </div>
 
       <div class="svc-gifts-banner" onclick="switchSvcSub('gifts')">
@@ -1051,12 +1049,12 @@
           <span style="font-size:52px;transform:rotate(8deg);filter:drop-shadow(0 8px 16px rgba(168,85,247,0.45));">💝</span>
           <span style="font-size:38px;position:absolute;left:4px;bottom:6px;filter:drop-shadow(0 6px 12px rgba(0,0,0,0.45));">🧸</span>
         </div>
-        <h3>Telegram giftlar</h3>
-        <p>Katalogdan tanlang va bir bosishda yuboring. To'lov balansdan.</p>
+        <h3 data-i18n="svc_gifts_h">Telegram giftlar</h3>
+        <p data-i18n="svc_gifts_p">Katalogdan tanlang va bir bosishda yuboring. To'lov balansdan.</p>
         <div class="svc-gifts-actions" onclick="event.stopPropagation()">
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="svc-glass-pill" onclick="switchSvcSub('gifts')">Katalog</button>
-            <button class="svc-glass-pill" onclick="switchSvcSub('gifts')">Do'stga sovg'a</button>
+            <button class="svc-glass-pill" onclick="switchSvcSub('gifts')" data-i18n="svc_catalog_btn">Katalog</button>
+            <button class="svc-glass-pill" onclick="switchSvcSub('gifts')" data-i18n="svc_friend_gift_btn">Do'stga sovg'a</button>
           </div>
           <span style="width:34px;height:34px;border-radius:999px;background:rgba(10,14,24,0.58);border:1px solid rgba(255,255,255,0.18);display:inline-flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer;" onclick="switchSvcSub('gifts')">›</span>
         </div>
@@ -1068,7 +1066,7 @@
           <div>
             <b style="font-size:15px;font-weight:800;display:block;margin-bottom:4px;">Telegram Stars</b>
             <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:6px;">
-              <small style="font-size:11.5px;color:#94a3b8;line-height:1.3;">O'zingizga yoki do'stingizga</small>
+              <small style="font-size:11.5px;color:#94a3b8;line-height:1.3;" data-i18n="svc_stars_sub">O'zingizga yoki do'stingizga</small>
               <span style="width:28px;height:28px;border-radius:999px;background:rgba(255,255,255,0.07);display:inline-flex;align-items:center;justify-content:center;color:#e2e8f0;flex-shrink:0;">›</span>
             </div>
           </div>
@@ -1079,7 +1077,7 @@
           <div>
             <b style="font-size:15px;font-weight:800;display:block;margin-bottom:4px;">Telegram Premium</b>
             <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:6px;">
-              <small style="font-size:11.5px;color:#94a3b8;line-height:1.3;">Bir necha daqiqada ulanadi</small>
+              <small style="font-size:11.5px;color:#94a3b8;line-height:1.3;" data-i18n="svc_prem_sub">Bir necha daqiqada ulanadi</small>
               <span style="width:28px;height:28px;border-radius:999px;background:rgba(255,255,255,0.07);display:inline-flex;align-items:center;justify-content:center;color:#e2e8f0;flex-shrink:0;">›</span>
             </div>
           </div>
@@ -1092,14 +1090,14 @@
         <button class="svc-back-btn" onclick="switchSvcSub('hub')">‹</button>
         <div>
           <div class="sec-title" style="margin-bottom:0;font-size:20px;">Telegram Stars</div>
-          <div class="sec-sub" style="margin-bottom:0;font-size:11.5px;">1 Stars = 250 so'm • Balansdan tezkor yuborish</div>
+          <div class="sec-sub" style="margin-bottom:0;font-size:11.5px;" data-i18n="stars_rate_sub">1 Stars = 250 so'm • Balansdan tezkor yuborish</div>
         </div>
       </div>
 
       <div class="panel" style="background:linear-gradient(135deg, rgba(147,51,234,0.2), rgba(79,70,229,0.14) 60%, #131221);border-color:rgba(168,85,247,0.34);display:flex;align-items:center;justify-content:space-between;gap:12px;">
         <div>
-          <b style="font-size:15px;font-weight:900;display:block;margin-bottom:3px;">Tezkor Stars Yuborish</b>
-          <small style="font-size:12px;color:#cbd5e1;display:block;line-height:1.35;">O'zingizga yoki @username ga yuboring. Hisobdan so'mda yechiladi.</small>
+          <b style="font-size:15px;font-weight:900;display:block;margin-bottom:3px;" data-i18n="stars_quick_t">Tezkor Stars Yuborish</b>
+          <small style="font-size:12px;color:#cbd5e1;display:block;line-height:1.35;" data-i18n="stars_quick_p">O'zingizga yoki @username ga yuboring. Hisobdan so'mda yechiladi.</small>
           <div style="margin-top:8px;font-size:12px;color:#e9d5ff;font-weight:800;" id="starsBalInfo">Balans: 0 so'm</div>
         </div>
         <div style="font-size:42px;line-height:1;">🌟</div>
@@ -1108,42 +1106,42 @@
       <div class="panel" id="starsBox">
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
           <span class="step-num-gold">1</span>
-          <h3 style="font-size:16px;font-weight:900;">Kimga (1 Stars = 250 so'm)</h3>
+          <h3 style="font-size:16px;font-weight:900;" data-i18n="stars_s1">Kimga (1 Stars = 250 so'm)</h3>
         </div>
-        <p style="font-size:12px;color:#94a3b8;margin-bottom:10px;">Kimga yuboramiz:</p>
+        <p style="font-size:12px;color:#94a3b8;margin-bottom:10px;" data-i18n="who_send">Kimga yuboramiz:</p>
         <div class="self-chip" id="starsSelfChip">
           <div class="avatar" id="starsSelfAva" style="width:32px;height:32px;font-size:13px;">F</div>
           <div style="flex:1;min-width:0;">
             <b id="starsSelfName" style="font-size:13px;display:block;">Foydalanuvchi</b>
-            <small style="font-size:11px;color:#d8b4fe;">O'zingizning hisobingizga yuboriladi</small>
+            <small style="font-size:11px;color:#d8b4fe;" data-i18n="self_acc_hint">O'zingizning hisobingizga yuboriladi</small>
           </div>
-          <button class="copy-mini" style="background:#334155;" onclick="clearSelf('stars')">O'zgartirish</button>
+          <button class="copy-mini" style="background:#334155;" onclick="clearSelf('stars')" data-i18n="change_btn">O'zgartirish</button>
         </div>
         <div style="display:flex;gap:8px;margin-bottom:8px;">
           <input id="starsTarget" class="input" style="margin-bottom:0;" placeholder="@username" oninput="hideSelfChip('stars')" />
-          <button class="copy-mini" style="background:#241f3b;padding:0 14px;" onclick="fillSelf('stars')">O'zimga</button>
+          <button class="copy-mini" style="background:#241f3b;padding:0 14px;" onclick="fillSelf('stars')" data-i18n="to_self_btn">O'zimga</button>
         </div>
 
         <div style="display:flex;align-items:center;gap:8px;margin:14px 0 6px;">
           <span class="step-num-gold">2</span>
-          <b style="font-size:15px;font-weight:800;">Necha Stars</b>
+          <b style="font-size:15px;font-weight:800;" data-i18n="stars_s2">Necha Stars</b>
         </div>
         <div class="pkg-grid" style="grid-template-columns: repeat(3, 1fr);" id="starsPkgGrid">
-          <button class="pkg-card active" onclick="pickStars(50, this)"><b>⭐ 50</b><small style="display:block;color:#94a3b8;font-size:10px;">12 500 so'm</small></button>
-          <button class="pkg-card" onclick="pickStars(100, this)"><b>⭐ 100</b><small style="display:block;color:#94a3b8;font-size:10px;">25 000 so'm</small></button>
-          <button class="pkg-card" onclick="pickStars(500, this)"><b>⭐ 500</b><small style="display:block;color:#94a3b8;font-size:10px;">125 000 so'm</small></button>
-          <button class="pkg-card" onclick="pickStars(1000, this)"><b>⭐ 1 000</b><small style="display:block;color:#94a3b8;font-size:10px;">250 000 so'm</small></button>
-          <button class="pkg-card" onclick="pickStars(2500, this)"><b>⭐ 2 500</b><small style="display:block;color:#94a3b8;font-size:10px;">625 000 so'm</small></button>
-          <button class="pkg-card" onclick="pickStars(5000, this)"><b>⭐ 5 000</b><small style="display:block;color:#94a3b8;font-size:10px;">1 250 000 so'm</small></button>
+          <button class="pkg-card active" onclick="pickStars(50, this)"><b>⭐ 50</b><small style="display:block;color:#94a3b8;font-size:10px;" data-unit-price="12500">12 500 so'm</small></button>
+          <button class="pkg-card" onclick="pickStars(100, this)"><b>⭐ 100</b><small style="display:block;color:#94a3b8;font-size:10px;" data-unit-price="25000">25 000 so'm</small></button>
+          <button class="pkg-card" onclick="pickStars(500, this)"><b>⭐ 500</b><small style="display:block;color:#94a3b8;font-size:10px;" data-unit-price="125000">125 000 so'm</small></button>
+          <button class="pkg-card" onclick="pickStars(1000, this)"><b>⭐ 1 000</b><small style="display:block;color:#94a3b8;font-size:10px;" data-unit-price="250000">250 000 so'm</small></button>
+          <button class="pkg-card" onclick="pickStars(2500, this)"><b>⭐ 2 500</b><small style="display:block;color:#94a3b8;font-size:10px;" data-unit-price="625000">625 000 so'm</small></button>
+          <button class="pkg-card" onclick="pickStars(5000, this)"><b>⭐ 5 000</b><small style="display:block;color:#94a3b8;font-size:10px;" data-unit-price="1250000">1 250 000 so'm</small></button>
         </div>
         <button id="starsBuyBtn" class="primary-btn" onclick="orderStars()">Stars yuborish (12 500 so'm)</button>
         <div class="red-alert" id="starsAlert" onclick="goTopupWithAlert(selectedStars * 250)"></div>
-        <div class="refund-badge">⚠️ Diqqat: amalga oshirilgan to'lovlar va buyurtmalar qaytarilmaydi (no refund).</div>
+        <div class="refund-badge" data-i18n="no_refund_1">⚠️ Diqqat: amalga oshirilgan to'lovlar va buyurtmalar qaytarilmaydi (no refund).</div>
       </div>
 
       <div class="panel" id="starsOrdersPanel">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
-          <b style="font-size:14px;font-weight:800;">So'nggi Stars buyurtmalari</b>
+          <b style="font-size:14px;font-weight:800;" data-i18n="recent_stars_ord">So'nggi Stars buyurtmalari</b>
           <span style="font-size:11px;color:#94a3b8;" id="starsOrdersCount">0 ta</span>
         </div>
         <div id="starsOrdersList" style="font-size:12.5px;color:#94a3b8;text-align:center;padding:12px 6px;">Hali Stars buyurtmasi yo'q</div>
@@ -1155,14 +1153,14 @@
         <button class="svc-back-btn" onclick="switchSvcSub('hub')">‹</button>
         <div>
           <div class="sec-title" style="margin-bottom:0;font-size:20px;">Telegram Premium</div>
-          <div class="sec-sub" style="margin-bottom:0;font-size:12px;">Muddatni va qabul qiluvchini belgilang</div>
+          <div class="sec-sub" style="margin-bottom:0;font-size:12px;" data-i18n="prem_sub">Muddatni va qabul qiluvchini belgilang</div>
         </div>
       </div>
 
       <div class="panel" style="background:linear-gradient(135deg, rgba(147,51,234,0.22), rgba(79,70,229,0.14) 65%, #131221);border-color:rgba(192,132,252,0.35);display:flex;align-items:center;justify-content:space-between;gap:12px;">
         <div>
-          <b style="font-size:15px;font-weight:900;display:block;margin-bottom:3px;">Premium Obuna Ulanishi</b>
-          <small style="font-size:12px;color:#e2e8f0;display:block;line-height:1.35;">3, 6 va 12 oylik tariflar tezkor, 1 oylik tarif profilga kirish orqali ulanadi.</small>
+          <b style="font-size:15px;font-weight:900;display:block;margin-bottom:3px;" data-i18n="prem_conn_t">Premium Obuna Ulanishi</b>
+          <small style="font-size:12px;color:#e2e8f0;display:block;line-height:1.35;" data-i18n="prem_conn_p">3, 6 va 12 oylik tariflar tezkor, 1 oylik tarif profilga kirish orqali ulanadi.</small>
         </div>
         <div style="font-size:40px;line-height:1;">💠</div>
       </div>
@@ -1170,14 +1168,14 @@
       <div class="panel" id="premBox">
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
           <span class="step-num-purple">1</span>
-          <h3 style="font-size:16px;font-weight:900;">Muddatni tanlang</h3>
+          <h3 style="font-size:16px;font-weight:900;" data-i18n="prem_s1">Muddatni tanlang</h3>
         </div>
-        <p style="font-size:12px;color:#94a3b8;margin-bottom:10px;">Muddatni va qabul qiluvchini tanlang:</p>
+        <p style="font-size:12px;color:#94a3b8;margin-bottom:10px;" data-i18n="prem_s1_p">Muddatni va qabul qiluvchini tanlang:</p>
         <div class="pkg-grid" style="grid-template-columns: repeat(4, 1fr);" id="premPkgGrid">
-          <button class="pkg-card active" onclick="pickPrem('1m', 49000, this)"><b>1 oy</b><small style="display:block;color:#94a3b8;font-size:10px;">49 000</small></button>
-          <button class="pkg-card" onclick="pickPrem('3m', 165000, this)"><b>3 oy</b><small style="display:block;color:#94a3b8;font-size:10px;">165 000</small></button>
-          <button class="pkg-card" onclick="pickPrem('6m', 219000, this)"><b>6 oy</b><small style="display:block;color:#94a3b8;font-size:10px;">219 000</small></button>
-          <button class="pkg-card" onclick="pickPrem('12m', 389000, this)"><b>12 oy</b><small style="display:block;color:#94a3b8;font-size:10px;">389 000</small></button>
+          <button class="pkg-card active" onclick="pickPrem('1m', 49000, this)"><b data-dur="1m">1 oy</b><small style="display:block;color:#94a3b8;font-size:10px;">49 000</small></button>
+          <button class="pkg-card" onclick="pickPrem('3m', 165000, this)"><b data-dur="3m">3 oy</b><small style="display:block;color:#94a3b8;font-size:10px;">165 000</small></button>
+          <button class="pkg-card" onclick="pickPrem('6m', 219000, this)"><b data-dur="6m">6 oy</b><small style="display:block;color:#94a3b8;font-size:10px;">219 000</small></button>
+          <button class="pkg-card" onclick="pickPrem('12m', 389000, this)"><b data-dur="12m">12 oy</b><small style="display:block;color:#94a3b8;font-size:10px;">389 000</small></button>
         </div>
         <div class="prem-note-1m" id="premOneMonthNote">
           ℹ️ <b>1 oylik Premium:</b> Profile kirish orqali ulanadi (hadya emas). Xarid qilinganda adminga (@frentmarket) xabar yuboriladi.
@@ -1185,28 +1183,28 @@
 
         <div style="display:flex;align-items:center;gap:8px;margin:14px 0 6px;">
           <span class="step-num-purple">2</span>
-          <b style="font-size:15px;font-weight:800;">Kimga yuboramiz</b>
+          <b style="font-size:15px;font-weight:800;" data-i18n="prem_s2">Kimga yuboramiz</b>
         </div>
         <div class="self-chip" id="premSelfChip">
           <div class="avatar" id="premSelfAva" style="width:32px;height:32px;font-size:13px;">F</div>
           <div style="flex:1;min-width:0;">
             <b id="premSelfName" style="font-size:13px;display:block;">Foydalanuvchi</b>
-            <small style="font-size:11px;color:#d8b4fe;">O'zingizning hisobingizga ulanadi</small>
+            <small style="font-size:11px;color:#d8b4fe;" data-i18n="prem_self_hint">O'zingizning hisobingizga ulanadi</small>
           </div>
-          <button class="copy-mini" style="background:#334155;" onclick="clearSelf('prem')">O'zgartirish</button>
+          <button class="copy-mini" style="background:#334155;" onclick="clearSelf('prem')" data-i18n="change_btn">O'zgartirish</button>
         </div>
         <div style="display:flex;gap:8px;margin-bottom:8px;">
           <input id="premTarget" class="input" style="margin-bottom:0;" placeholder="@username" oninput="hideSelfChip('prem')" />
-          <button class="copy-mini" style="background:#241f3b;padding:0 14px;" onclick="fillSelf('prem')">O'zimga</button>
+          <button class="copy-mini" style="background:#241f3b;padding:0 14px;" onclick="fillSelf('prem')" data-i18n="to_self_btn">O'zimga</button>
         </div>
         <button class="primary-btn" style="margin-top:10px;" id="premBuyBtn" onclick="orderPrem()">Premium sotib olish (49 000 so'm)</button>
         <div class="red-alert" id="premAlert" onclick="goTopupWithAlert(selectedPremCost)"></div>
-        <div class="refund-badge">⚠️ Diqqat: to'lov qilingandan so'ng mablag' qaytarilmaydi (no refund).</div>
+        <div class="refund-badge" data-i18n="no_refund_2">⚠️ Diqqat: to'lov qilingandan so'ng mablag' qaytarilmaydi (no refund).</div>
       </div>
 
       <div class="panel" id="premOrdersPanel">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
-          <b style="font-size:14px;font-weight:800;">Premium buyurtmalarim</b>
+          <b style="font-size:14px;font-weight:800;" data-i18n="my_prem_ord">Premium buyurtmalarim</b>
           <span style="font-size:11px;color:#94a3b8;" id="premOrdersCount">0 ta</span>
         </div>
         <div id="premOrdersList" style="font-size:12.5px;color:#94a3b8;text-align:center;padding:12px 6px;">Hali Premium buyurtmasi yo'q</div>
@@ -1216,37 +1214,37 @@
     <div id="svcGiftsView" style="display:none;">
       <div class="svc-sub-header">
         <button class="svc-back-btn" onclick="switchSvcSub('hub')">‹</button>
-        <div class="sec-title" style="margin-bottom:0;font-size:20px;">Telegram giftlar</div>
+        <div class="sec-title" style="margin-bottom:0;font-size:20px;" data-i18n="svc_gifts_h">Telegram giftlar</div>
       </div>
 
       <div class="panel" style="background:linear-gradient(135deg, rgba(168,85,247,0.18), rgba(124,58,237,0.12) 65%, #131221);border-color:rgba(192,132,252,0.34);margin-bottom:10px;">
-        <b style="font-size:14.5px;font-weight:900;display:block;margin-bottom:2px;">Tezkor Sovg'a Katalogi</b>
-        <small style="font-size:12px;color:#cbd5e1;">Sovg'ani tanlang va katalogda batafsil ko'rib chiqing. To'lov balansdan.</small>
+        <b style="font-size:14.5px;font-weight:900;display:block;margin-bottom:2px;" data-i18n="quick_gift_cat">Tezkor Sovg'a Katalogi</b>
+        <small style="font-size:12px;color:#cbd5e1;" data-i18n="quick_gift_sub">Sovg'ani tanlang va katalogda batafsil ko'rib chiqing. To'lov balansdan.</small>
       </div>
 
       <input id="sleekGiftSearch" class="input" placeholder="Gift qidirish..." oninput="renderSleekGifts()" />
       <div class="gift-filter-pills">
-        <button class="gift-pill-btn active" onclick="pickSleekGiftFilter('all', this)">Hammasi</button>
-        <button class="gift-pill-btn" onclick="pickSleekGiftFilter('cheap', this)">Arzonlari</button>
-        <button class="gift-pill-btn" onclick="pickSleekGiftFilter('expensive', this)">Qimmatlari</button>
+        <button class="gift-pill-btn active" onclick="pickSleekGiftFilter('all', this)" data-i18n="cat_all">Hammasi</button>
+        <button class="gift-pill-btn" onclick="pickSleekGiftFilter('cheap', this)" data-i18n="gifts_cheap">Arzonlari</button>
+        <button class="gift-pill-btn" onclick="pickSleekGiftFilter('expensive', this)" data-i18n="gifts_exp">Qimmatlari</button>
       </div>
       <div class="sleek-gift-grid" id="sleekGiftGrid"></div>
     </div>
   </div>
 
-  <!-- Balance Page (#pageBalance) matching the reference screenshots -->
+  <!-- Balance Page (#pageBalance) -->
   <div id="pageBalance" class="page-sec">
-    <div class="sec-title">Balans to'ldirish</div>
-    <div class="sec-sub">Hisobni to'ldiring va ijara hamda giftlarni bir bosishda to'lang</div>
+    <div class="sec-title" data-i18n="bal_title">Balans to'ldirish</div>
+    <div class="sec-sub" data-i18n="bal_sub">Hisobni to'ldiring va ijara hamda giftlarni bir bosishda to'lang</div>
 
     <div class="ref-wallet-hero">
       <div class="ref-wallet-top">
         <span class="ref-wallet-brand">🎁 FRENT Rent</span>
         <span class="ref-wallet-pill-badge"></span>
       </div>
-      <div style="font-size:12.5px;color:rgba(255,255,255,0.86);">Joriy balans</div>
+      <div style="font-size:12.5px;color:rgba(255,255,255,0.86);" data-i18n="cur_bal">Joriy balans</div>
       <div class="ref-wallet-big" id="heroBalanceDisplay">0 <span>so'm</span></div>
-      <div class="ref-wallet-desc">
+      <div class="ref-wallet-desc" data-i18n="bal_hero_desc">
         Sayt kabineti va bot bilan bitta balans. Ijara narxi shu yerdan yechiladi.
       </div>
     </div>
@@ -1254,7 +1252,7 @@
     <div class="panel">
       <div style="display:flex;align-items:center;gap:9px;margin-bottom:8px;">
         <span class="ref-step-badge">1</span>
-        <h3 style="font-size:16px;font-weight:900;">Summani tanlang</h3>
+        <h3 style="font-size:16px;font-weight:900;" data-i18n="bal_s1">Summani tanlang</h3>
       </div>
 
       <div class="ref-amt-grid" id="refAmtGrid">
@@ -1266,19 +1264,19 @@
 
       <div class="ref-custom-wrap">
         <input id="topupAmount" type="number" min="5000" max="200000" value="20000" placeholder="Boshqa summa kiriting" oninput="syncRefAmountDisplay()" />
-        <span>so'm</span>
+        <span data-currency-unit>so'm</span>
       </div>
-      <p style="font-size:11.5px;color:#64748b;margin-bottom:6px;">Eng kam 5 000 so'm, eng ko'p 200 000 so'm.</p>
+      <p style="font-size:11.5px;color:#64748b;margin-bottom:6px;" data-i18n="bal_limits">Eng kam 5 000 so'm, eng ko'p 200 000 so'm.</p>
     </div>
 
     <div class="panel">
       <div style="display:flex;align-items:center;gap:9px;margin-bottom:12px;">
         <span class="ref-step-badge">2</span>
-        <h3 style="font-size:16px;font-weight:900;">To'lov usuli</h3>
+        <h3 style="font-size:16px;font-weight:900;" data-i18n="bal_s2">To'lov usuli</h3>
       </div>
 
       <div class="ref-pay-summary">
-        <span>To'lanadi</span>
+        <span data-i18n="to_pay">To'lanadi</span>
         <b id="refPaySummaryAmt">20 000 so'm</b>
       </div>
 
@@ -1286,15 +1284,15 @@
         <div class="ref-method-left">
           <div class="ref-method-ico">🧾</div>
           <div>
-            <b style="font-size:14px;font-weight:800;display:block;margin-bottom:2px;">Chek</b>
-            <small style="font-size:11.5px;color:#94a3b8;line-height:1.35;display:block;">Kartaga o'tkazing va chekni yuklang · admin tasdiqlaydi</small>
+            <b style="font-size:14px;font-weight:800;display:block;margin-bottom:2px;" data-i18n="chek_lbl">Chek</b>
+            <small style="font-size:11.5px;color:#94a3b8;line-height:1.35;display:block;" data-i18n="chek_desc">Kartaga o'tkazing va chekni yuklang · admin tasdiqlaydi</small>
           </div>
         </div>
-        <button type="button" class="ref-pay-btn" onclick="openChekModal()">To'lash</button>
+        <button type="button" class="ref-pay-btn" onclick="openChekModal()" data-i18n="pay_btn">To'lash</button>
       </div>
 
       <div style="margin-top:4px;">
-        <b style="font-size:14.5px;font-weight:800;display:block;margin-bottom:6px;">Cheklarim</b>
+        <b style="font-size:14.5px;font-weight:800;display:block;margin-bottom:6px;" data-i18n="my_cheks">Cheklarim</b>
         <div id="chekHistoryList"></div>
       </div>
     </div>
@@ -1303,28 +1301,28 @@
       <div class="ref-info-tile">
         <div class="ref-info-ico">⚡</div>
         <div>
-          <b style="font-size:14px;font-weight:800;display:block;">Tezkor</b>
-          <small style="font-size:12px;color:#94a3b8;">To'lagach balans o'zi yangilanadi</small>
+          <b style="font-size:14px;font-weight:800;display:block;" data-i18n="feat_fast_t">Tezkor</b>
+          <small style="font-size:12px;color:#94a3b8;" data-i18n="feat_fast_p">To'lagach balans o'zi yangilanadi</small>
         </div>
       </div>
       <div class="ref-info-tile">
         <div class="ref-info-ico">🛡️</div>
         <div>
-          <b style="font-size:14px;font-weight:800;display:block;">Xavfsiz</b>
-          <small style="font-size:12px;color:#94a3b8;">Karta ma'lumoti bizda saqlanmaydi</small>
+          <b style="font-size:14px;font-weight:800;display:block;" data-i18n="feat_safe_t">Xavfsiz</b>
+          <small style="font-size:12px;color:#94a3b8;" data-i18n="feat_safe_p">Karta ma'lumoti bizda saqlanmaydi</small>
         </div>
       </div>
       <div class="ref-info-tile">
         <div class="ref-info-ico">💳</div>
         <div>
-          <b style="font-size:14px;font-weight:800;display:block;">Bitta hamyon</b>
-          <small style="font-size:12px;color:#94a3b8;">Sayt, bot va ilovada bir xil</small>
+          <b style="font-size:14px;font-weight:800;display:block;" data-i18n="feat_wallet_t">Bitta hamyon</b>
+          <small style="font-size:12px;color:#94a3b8;" data-i18n="feat_wallet_p">Sayt, bot va ilovada bir xil</small>
         </div>
       </div>
     </div>
 
     <div class="panel">
-      <b style="font-size:15px;font-weight:800;display:block;margin-bottom:8px;">Oxirgi harakatlar</b>
+      <b style="font-size:15px;font-weight:800;display:block;margin-bottom:8px;" data-i18n="last_tx">Oxirgi harakatlar</b>
       <div id="balanceHistoryList" style="font-size:12.5px;color:#94a3b8;text-align:center;padding:14px 6px;">Hali harakat yo'q</div>
     </div>
   </div>
@@ -1332,63 +1330,63 @@
   <!-- Chek orqali to'lov modal -->
   <div class="modal-bg" id="chekModal" onclick="if(event.target===this) closeChekModal()">
     <div class="check-sheet-box">
-      <h3 style="font-size:21px;font-weight:900;margin-bottom:4px;">Chek orqali to'lov</h3>
-      <p style="font-size:12.5px;color:#7dd3fc;margin-bottom:14px;text-shadow:0 0 10px rgba(56,189,248,0.45);">⚡ Yuborilgach 5 soniya kuting va sahifani yangilang</p>
+      <h3 style="font-size:21px;font-weight:900;margin-bottom:4px;" data-i18n="chek_modal_t">Chek orqali to'lov</h3>
+      <p style="font-size:12.5px;color:#7dd3fc;margin-bottom:14px;text-shadow:0 0 10px rgba(56,189,248,0.45);" data-i18n="chek_modal_hint">⚡ Yuborilgach 5 soniya kuting va sahifani yangilang</p>
 
       <div id="chekModalAmount" style="font-size:26px;font-weight:900;color:#fff;margin-bottom:8px;">20 000 so'm</div>
 
       <div class="card-copy-box">
         <div>
-          <small style="display:block;font-size:12px;color:#a1a1aa;margin-bottom:4px;">Karta raqami · TÖLQIN SINDAROV</small>
+          <small style="display:block;font-size:12px;color:#a1a1aa;margin-bottom:4px;" data-i18n="card_num_lbl">Karta raqami · TÖLQIN SINDAROV</small>
           <b id="chekCardNumber" style="font-size:17px;font-weight:900;color:#fff;letter-spacing:0.3px;">5614 6820 0349 5852</b>
         </div>
-        <button type="button" class="copy-pill-btn" onclick="copyChekCard()">Nusxalash</button>
+        <button type="button" class="copy-pill-btn" onclick="copyChekCard()" data-i18n="copy_btn">Nusxalash</button>
       </div>
 
-      <p style="font-size:12.5px;color:#d4d4d8;line-height:1.45;margin-bottom:10px;">
+      <p style="font-size:12.5px;color:#d4d4d8;line-height:1.45;margin-bottom:10px;" data-i18n="chek_warn">
         To'lov qilib chekni yuboring agar 1 soat ichida tasdiqlanmasa adminga yozing. Soxta chek tashlashga urinmang botdan blok bolasiz ‼️
       </p>
 
       <div style="font-size:12.5px;color:#e4e4e7;line-height:1.55;">
-        <div>1. Kartaga aynan <b id="chekStepAmount">20 000 so'm</b> o'tkazing</div>
-        <div>2. To'lov chekining skrinshotini tanlang</div>
-        <div>3. «Chekni yuborish»ni bosing — 5 soniya kuting va sahifani yangilang</div>
+        <div>1. <span data-i18n="chek_step1">Kartaga aynan</span> <b id="chekStepAmount">20 000 so'm</b> <span data-i18n="chek_step1_end">o'tkazing</span></div>
+        <div data-i18n="chek_step2">2. To'lov chekining skrinshotini tanlang</div>
+        <div data-i18n="chek_step3">3. «Chekni yuborish»ni bosing — 5 soniya kuting va sahifani yangilang</div>
       </div>
 
       <div id="chekSelectedFileName" style="font-size:11.5px;color:#c084fc;margin-top:8px;min-height:16px;"></div>
       <input type="file" id="chekFileInput" accept="image/*" style="display:none;" onchange="onChekFilePicked(this)" />
 
       <div class="check-btn-grid">
-        <button type="button" class="btn-dark-slate" onclick="triggerChekFilePick()">Rasm tanlash</button>
-        <button type="button" class="btn-blue-send" onclick="submitChekPayment()">Chekni yuborish</button>
-        <button type="button" class="btn-dark-slate" onclick="saveChekForLater()">Keyinroq yuklayman</button>
-        <button type="button" class="btn-dark-slate" onclick="closeChekModal()">Bekor qilish</button>
+        <button type="button" class="btn-dark-slate" onclick="triggerChekFilePick()" data-i18n="pick_img">Rasm tanlash</button>
+        <button type="button" class="btn-blue-send" onclick="submitChekPayment()" data-i18n="send_chek">Chekni yuborish</button>
+        <button type="button" class="btn-dark-slate" onclick="saveChekForLater()" data-i18n="save_later">Keyinroq yuklayman</button>
+        <button type="button" class="btn-dark-slate" onclick="closeChekModal()" data-i18n="cancel_btn">Bekor qilish</button>
       </div>
     </div>
   </div>
 
   <div id="pageFriends" class="page-sec">
-    <div class="sec-title">Do'stlar & Keshbek</div>
-    <div class="sec-sub">Taklif qilgan do'stingizning har bir xarajatidan 10% keshbek oling</div>
+    <div class="sec-title" data-i18n="ref_title">Do'stlar & Keshbek</div>
+    <div class="sec-sub" data-i18n="ref_sub">Taklif qilgan do'stingizning har bir xarajatidan 10% keshbek oling</div>
     <div class="panel">
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
         <div style="background:#181529;border-radius:14px;padding:12px;text-align:center;">
-          <small style="color:#94a3b8;font-size:11px;display:block;">Taklif qilinganlar</small>
+          <small style="color:#94a3b8;font-size:11px;display:block;" data-i18n="ref_invited">Taklif qilinganlar</small>
           <b id="refCountVal" style="font-size:20px;color:#c084fc;">0</b>
         </div>
         <div style="background:#181529;border-radius:14px;padding:12px;text-align:center;">
-          <small style="color:#94a3b8;font-size:11px;display:block;">Ishlangan keshbek</small>
+          <small style="color:#94a3b8;font-size:11px;display:block;" data-i18n="ref_earned">Ishlangan keshbek</small>
           <b id="refEarnedVal" style="font-size:20px;color:#34d399;">0 so'm</b>
         </div>
       </div>
       <input id="refLinkInput" class="input" readonly />
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-        <button class="primary-btn" onclick="copyRef()">Nusxalash</button>
-        <button class="primary-btn" style="background:linear-gradient(135deg,#10b981,#059669);" onclick="shareRef()">Ulashish</button>
+        <button class="primary-btn" onclick="copyRef()" data-i18n="copy_btn">Nusxalash</button>
+        <button class="primary-btn" style="background:linear-gradient(135deg,#10b981,#059669);" onclick="shareRef()" data-i18n="share_btn">Ulashish</button>
       </div>
     </div>
     <div class="panel">
-      <h3 style="font-size:15px;font-weight:800;margin-bottom:10px;">Taklif qilingan do'stlar</h3>
+      <h3 style="font-size:15px;font-weight:800;margin-bottom:10px;" data-i18n="ref_list_t">Taklif qilingan do'stlar</h3>
       <div id="refList"><p style="font-size:13px;color:#64748b;">Hali do'stlar taklif qilinmagan</p></div>
     </div>
   </div>
@@ -1400,15 +1398,15 @@
     <div class="dock-pill">
       <button class="dock-tab active" id="dockMarket" onclick="openPage('market')">
         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
-        <span>Bozor</span>
+        <span data-i18n="dock_market">Bozor</span>
       </button>
       <button class="dock-tab" id="dockRentals" onclick="openPage('rentals')">
         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-        <span>Ijaralar</span>
+        <span data-i18n="dock_rentals">Ijaralar</span>
       </button>
       <button class="dock-tab" id="dockTop" onclick="openPage('top')">
         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
-        <span>Top</span>
+        <span data-i18n="dock_top">Top</span>
       </button>
     </div>
     <div class="dock-circle" id="dockFriends" onclick="openPage('friends')">
@@ -1432,44 +1430,44 @@
         <div class="m-sub" id="mSub">Kolleksiya • Fon</div>
         <div class="m-price-row">
           <strong id="mDailyPrice">0</strong>
-          <span>so'm / kun</span>
+          <span data-i18n="per_day_lbl">so'm / kun</span>
         </div>
         <div class="m-range" id="mRange">Muddat: 1–30 kun</div>
 
         <div class="attr-grid" id="mAttrGrid">
           <div class="attr-card"><small>MODEL</small><b id="mModel">Original</b></div>
-          <div class="attr-card"><small>FON</small><b id="mBackdrop">Standart</b></div>
-          <div class="attr-card"><small>BELGI</small><b id="mSymbol">Telegram</b></div>
+          <div class="attr-card"><small data-i18n="attr_bg">FON</small><b id="mBackdrop">Standart</b></div>
+          <div class="attr-card"><small data-i18n="attr_sym">BELGI</small><b id="mSymbol">Telegram</b></div>
         </div>
 
         <label style="display:block;font-size:12.5px;color:#94a3b8;margin-bottom:6px;" id="mDaysLabel">Necha kunga? (1–30)</label>
         <input id="mDaysInput" type="number" min="1" max="30" value="1" class="input" oninput="recalcModal()" />
 
-        <label style="display:block;font-size:12.5px;color:#94a3b8;margin-bottom:6px;">TON hamyon manzili (ixtiyoriy — avto-yuborish uchun)</label>
+        <label style="display:block;font-size:12.5px;color:#94a3b8;margin-bottom:6px;" data-i18n="ton_addr_lbl">TON hamyon manzili (ixtiyoriy — avto-yuborish uchun)</label>
         <input id="mTonInput" type="text" placeholder="UQ... yoki EQ... (bo'sh qoldirsangiz keyin Ulash orqali ulaysiz)" class="input" />
 
         <div class="calc-box">
           <div class="calc-row"><span id="cRentLabel">Ijara:</span><b id="cRentVal">0 so'm</b></div>
-          <div class="calc-row"><span>Xizmat haqi:</span><b id="cFeeVal">2 200 so'm</b></div>
-          <div class="calc-row"><span>Jami:</span><b id="cTotalVal">0 so'm</b></div>
-          <div class="calc-row"><span>Balansingiz:</span><b id="cBalVal">0 so'm</b></div>
-          <div class="calc-row" id="cMissingRow"><span>Yetmaydi:</span><b id="cMissingVal" style="color:#f43f5e;">0 so'm</b></div>
+          <div class="calc-row"><span data-i18n="svc_fee_lbl">Xizmat haqi:</span><b id="cFeeVal">2 200 so'm</b></div>
+          <div class="calc-row"><span data-i18n="total_lbl">Jami:</span><b id="cTotalVal">0 so'm</b></div>
+          <div class="calc-row"><span data-i18n="your_bal_lbl">Balansingiz:</span><b id="cBalVal">0 so'm</b></div>
+          <div class="calc-row" id="cMissingRow"><span data-i18n="missing_lbl">Yetmaydi:</span><b id="cMissingVal" style="color:#f43f5e;">0 so'm</b></div>
         </div>
 
         <div class="note-box">
-          <b>Eslatma</b>
-          Ijara olishdan oldin: hammasini bitta to'lov bilan qiling. Har bir alohida to'lov uchun komissiya bor — buni biz emas, Marketplace belgilaydi. To'lovlar qaytarilmaydi.
+          <b data-i18n="note_title">Eslatma</b>
+          <span data-i18n="note_body">Ijara olishdan oldin: hammasini bitta to'lov bilan qiling. Har bir alohida to'lov uchun komissiya bor — buni biz emas, Marketplace belgilaydi. To'lovlar qaytarilmaydi.</span>
         </div>
 
         <button class="primary-btn" id="mActionBtn" onclick="handleModalAction()">Hozir ijaraga olish</button>
         <div class="red-alert" id="modalAlert" onclick="handleModalTopupJump()"></div>
 
         <div class="link-row">
-          <span onclick="copyNftLink()">Havolani nusxalash</span>
-          <span onclick="shareNftLink()">Ulashish</span>
+          <span onclick="copyNftLink()" data-i18n="copy_link">Havolani nusxalash</span>
+          <span onclick="shareNftLink()" data-i18n="share_btn">Ulashish</span>
         </div>
         <div class="link-row" style="margin-top:8px;">
-          <span onclick="openOnTelegram()">Telegram'da ko'rish</span>
+          <span onclick="openOnTelegram()" data-i18n="open_tg">Telegram'da ko'rish</span>
         </div>
       </div>
     </div>
@@ -1478,18 +1476,18 @@
   <div class="modal-bg" id="linkModal" onclick="if(event.target===this) closeLinkModal()">
     <div class="modal-sheet" style="padding:20px 16px 28px;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <h3 style="font-size:19px;font-weight:900;">🔗 Profilingizga ulash</h3>
+        <h3 style="font-size:19px;font-weight:900;" data-i18n="link_modal_t">🔗 Profilingizga ulash</h3>
         <button class="modal-close" style="position:static;" onclick="closeLinkModal()">✕</button>
       </div>
-      <p style="font-size:12.5px;color:#94a3b8;line-height:1.5;margin-bottom:12px;">
+      <p style="font-size:12.5px;color:#94a3b8;line-height:1.5;margin-bottom:12px;" data-i18n="link_modal_p">
         TON hamyon manzilingizni (Tonkeeper / @wallet) yoki Fragment / TonConnect ulash havolasini (tc://...) kiriting:
       </p>
       <div style="background:#131221;border:1px solid #221f38;border-radius:14px;padding:10px 12px;margin-bottom:12px;">
-        <small style="color:#64748b;display:block;font-size:10.5px;">TANLANGAN IJARA</small>
+        <small style="color:#64748b;display:block;font-size:10.5px;" data-i18n="selected_rental_lbl">TANLANGAN IJARA</small>
         <b id="linkItemName" style="font-size:14px;color:#fff;">@username</b>
       </div>
       <input id="linkPayloadInput" class="input" placeholder="UQ... / tc://... / @username" />
-      <button class="primary-btn" onclick="submitRentalLink()">🔗 Ulash so'rovini yuborish</button>
+      <button class="primary-btn" onclick="submitRentalLink()" data-i18n="send_link_req">🔗 Ulash so'rovini yuborish</button>
     </div>
   </div>
 
@@ -1505,8 +1503,309 @@
     const rawFirstName = [tgUser.first_name, tgUser.last_name].filter(Boolean).join(' ');
     const userUsername = tgUser.username ? ('@' + tgUser.username) : '';
 
+    let currentLang = localStorage.getItem('frent_ui_lang') || 'uz';
+
+    const I18N = {
+      uz: {
+        greet: 'SALOM,',
+        defaultUser: 'Foydalanuvchi',
+        currency: "so'm",
+        banner_user_t: 'Username',
+        banner_user_p: 'Noyob nomni hoziroq oling',
+        banner_num_t: 'Anonim raqamlar',
+        banner_num_p: '+888 raqamlar bir bosishda',
+        banner_nft_t: 'NFT ijarasi',
+        banner_nft_p: 'Username va raqamlarni vaqtincha oling',
+        banner_svc_t: 'Stars & Premium',
+        banner_svc_p: 'Tez va qulay xarid',
+        cat_all: 'Hammasi',
+        cat_user: 'Username',
+        cat_num: 'Raqam',
+        cat_gift: 'Gift',
+        search_ph: 'Qidirish...',
+        filter_col_all: 'Kolleksiya (Barchasi)',
+        filter_bg_all: 'Fon (Barchasi)',
+        badge_new: 'Yangi',
+        sub_user: 'Username',
+        sub_num: 'Anonim raqam',
+        sub_gift_def: 'Gift',
+        rentals_title: 'Ijaralarim',
+        rentals_sub: 'Faol NFT, @username va +888 ijaralaringiz',
+        no_rentals: "Hozircha faol ijaralar yo'q",
+        status_conn: '✅ Ulangan',
+        status_wait: '⏳ Ulash kutilmoqda',
+        link_btn: '🔗 Ulash',
+        days_word: 'kun',
+        top_title: 'Top reyting',
+        top_sub: "Eng ko'p sarflaganlar: gift va NFT ijara bo'yicha",
+        top_week: 'Haftalik',
+        top_month: 'Oylik',
+        top_empty: "Hozircha reytingda foydalanuvchilar yo'q — birinchi bo'lib ijaraga oling!",
+        purchases_word: 'ta xarid',
+        svc_title: 'Xizmatlar',
+        svc_sub: 'Telegram xizmatlari bir joyda',
+        svc_bal_lbl: 'Balansingiz',
+        svc_topup_btn: "To'ldirish",
+        svc_gifts_h: 'Telegram giftlar',
+        svc_gifts_p: "Katalogdan tanlang va bir bosishda yuboring. To'lov balansdan.",
+        svc_catalog_btn: 'Katalog',
+        svc_friend_gift_btn: "Do'stga sovg'a",
+        svc_stars_sub: "O'zingizga yoki do'stingizga",
+        svc_prem_sub: 'Bir necha daqiqada ulanadi',
+        stars_rate_sub: "1 Stars = 250 so'm • Balansdan tezkor yuborish",
+        stars_quick_t: 'Tezkor Stars Yuborish',
+        stars_quick_p: "O'zingizga yoki @username ga yuboring. Hisobdan so'mda yechiladi.",
+        bal_prefix: 'Balans: ',
+        stars_s1: "Kimga (1 Stars = 250 so'm)",
+        who_send: 'Kimga yuboramiz:',
+        self_acc_hint: "O'zingizning hisobingizga yuboriladi",
+        change_btn: "O'zgartirish",
+        to_self_btn: "O'zimga",
+        stars_s2: 'Necha Stars',
+        stars_send_btn: 'Stars yuborish',
+        no_refund_1: "⚠️ Diqqat: amalga oshirilgan to'lovlar va buyurtmalar qaytarilmaydi (no refund).",
+        recent_stars_ord: "So'nggi Stars buyurtmalari",
+        no_stars_ord: "Hali Stars buyurtmasi yo'q",
+        prem_sub: 'Muddatni va qabul qiluvchini belgilang',
+        prem_conn_t: 'Premium Obuna Ulanishi',
+        prem_conn_p: '3, 6 va 12 oylik tariflar tezkor, 1 oylik tarif profilga kirish orqali ulanadi.',
+        prem_s1: 'Muddatni tanlang',
+        prem_s1_p: 'Muddatni va qabul qiluvchini tanlang:',
+        dur_1m: '1 oy',
+        dur_3m: '3 oy',
+        dur_6m: '6 oy',
+        dur_12m: '12 oy',
+        prem_1m_note: "ℹ️ <b>1 oylik Premium:</b> Profile kirish orqali ulanadi (hadya emas). Xarid qilinganda adminga (@frentmarket) xabar yuboriladi.",
+        prem_s2: 'Kimga yuboramiz',
+        prem_self_hint: "O'zingizning hisobingizga ulanadi",
+        prem_buy_btn: 'Premium sotib olish',
+        no_refund_2: "⚠️ Diqqat: to'lov qilingandan so'ng mablag' qaytarilmaydi (no refund).",
+        my_prem_ord: 'Premium buyurtmalarim',
+        no_prem_ord: "Hali Premium buyurtmasi yo'q",
+        quick_gift_cat: "Tezkor Sovg'a Katalogi",
+        quick_gift_sub: "Sovg'ani tanlang va katalogda batafsil ko'rib chiqing. To'lov balansdan.",
+        gift_search_ph: 'Gift qidirish...',
+        gifts_cheap: 'Arzonlari',
+        gifts_exp: 'Qimmatlari',
+        bal_title: "Balans to'ldirish",
+        bal_sub: "Hisobni to'ldiring va ijara hamda giftlarni bir bosishda to'lang",
+        cur_bal: 'Joriy balans',
+        bal_hero_desc: 'Sayt kabineti va bot bilan bitta balans. Ijara narxi shu yerdan yechiladi.',
+        bal_s1: 'Summani tanlang',
+        custom_amt_ph: 'Boshqa summa kiriting',
+        bal_limits: "Eng kam 5 000 so'm, eng ko'p 200 000 so'm.",
+        bal_s2: "To'lov usuli",
+        to_pay: "To'lanadi",
+        chek_lbl: 'Chek',
+        chek_desc: "Kartaga o'tkazing va chekni yuklang · admin tasdiqlaydi",
+        pay_btn: "To'lash",
+        my_cheks: 'Cheklarim',
+        no_cheks: "Hali yuborilgan chek yo'q",
+        feat_fast_t: 'Tezkor',
+        feat_fast_p: "To'lagach balans o'zi yangilanadi",
+        feat_safe_t: 'Xavfsiz',
+        feat_safe_p: "Karta ma'lumoti bizda saqlanmaydi",
+        feat_wallet_t: 'Bitta hamyon',
+        feat_wallet_p: 'Sayt, bot va ilovada bir xil',
+        last_tx: 'Oxirgi harakatlar',
+        no_tx: "Hali harakat yo'q",
+        chek_modal_t: "Chek orqali to'lov",
+        chek_modal_hint: '⚡ Yuborilgach 5 soniya kuting va sahifani yangilang',
+        card_num_lbl: 'Karta raqami · TÖLQIN SINDAROV',
+        copy_btn: 'Nusxalash',
+        chek_warn: "To'lov qilib chekni yuboring agar 1 soat ichida tasdiqlanmasa adminga yozing. Soxta chek tashlashga urinmang botdan blok bolasiz ‼️",
+        chek_step1: 'Kartaga aynan',
+        chek_step1_end: "o'tkazing",
+        chek_step2: "2. To'lov chekining skrinshotini tanlang",
+        chek_step3: "3. «Chekni yuborish»ni bosing — 5 soniya kuting va sahifani yangilang",
+        pick_img: 'Rasm tanlash',
+        send_chek: 'Chekni yuborish',
+        save_later: 'Keyinroq yuklayman',
+        cancel_btn: 'Bekor qilish',
+        ref_title: "Do'stlar & Keshbek",
+        ref_sub: "Taklif qilgan do'stingizning har bir xarajatidan 10% keshbek oling",
+        ref_invited: 'Taklif qilinganlar',
+        ref_earned: 'Ishlangan keshbek',
+        share_btn: 'Ulashish',
+        ref_list_t: "Taklif qilingan do'stlar",
+        no_refs: "Hali do'stlar taklif qilinmagan",
+        dock_market: 'Bozor',
+        dock_rentals: 'Ijaralar',
+        dock_top: 'Top',
+        per_day_lbl: "so'm / kun",
+        attr_bg: 'FON',
+        attr_sym: 'BELGI',
+        ton_addr_lbl: 'TON hamyon manzili (ixtiyoriy — avto-yuborish uchun)',
+        svc_fee_lbl: 'Xizmat haqi:',
+        total_lbl: 'Jami:',
+        your_bal_lbl: 'Balansingiz:',
+        missing_lbl: 'Yetmaydi:',
+        note_title: 'Eslatma',
+        note_body: "Ijara olishdan oldin: hammasini bitta to'lov bilan qiling. Har bir alohida to'lov uchun komissiya bor — buni biz emas, Marketplace belgilaydi. To'lovlar qaytarilmaydi.",
+        rent_now_btn: 'Ijaraga olish',
+        copy_link: 'Havolani nusxalash',
+        open_tg: "Telegram'da ko'rish",
+        link_modal_t: '🔗 Profilingizga ulash',
+        link_modal_p: "TON hamyon manzilingizni (Tonkeeper / @wallet) yoki Fragment / TonConnect ulash havolasini (tc://...) kiriting:",
+        selected_rental_lbl: 'TANLANGAN IJARA',
+        send_link_req: "🔗 Ulash so'rovini yuborish",
+        need_more_bal: 'Balans yetarli emas! Avval balansni toldiring:',
+        topup_cta: "Balansni to'ldirish"
+      },
+      ru: {
+        greet: 'ПРИВЕТ,',
+        defaultUser: 'Пользователь',
+        currency: 'сум',
+        banner_user_t: 'Username',
+        banner_user_p: 'Получите редкое имя прямо сейчас',
+        banner_num_t: 'Анонимные номера',
+        banner_num_p: 'Номера +888 в один клик',
+        banner_nft_t: 'Аренда NFT',
+        banner_nft_p: 'Берите username и номера в аренду',
+        banner_svc_t: 'Stars & Premium',
+        banner_svc_p: 'Быстрая и удобная покупка',
+        cat_all: 'Все',
+        cat_user: 'Username',
+        cat_num: 'Номер',
+        cat_gift: 'Gift',
+        search_ph: 'Поиск...',
+        filter_col_all: 'Коллекция (Все)',
+        filter_bg_all: 'Фон (Все)',
+        badge_new: 'Новинка',
+        sub_user: 'Username',
+        sub_num: 'Анонимный номер',
+        sub_gift_def: 'Gift',
+        rentals_title: 'Мои аренды',
+        rentals_sub: 'Ваши активные аренды NFT, @username и +888',
+        no_rentals: 'Активных аренд пока нет',
+        status_conn: '✅ Подключено',
+        status_wait: '⏳ Ожидает подключения',
+        link_btn: '🔗 Подключить',
+        days_word: 'дн.',
+        top_title: 'Топ рейтинг',
+        top_sub: 'Больше всего потратили на gift и аренду NFT',
+        top_week: 'За неделю',
+        top_month: 'За месяц',
+        top_empty: 'В рейтинге пока нет пользователей — оформите аренду первым!',
+        purchases_word: 'покупок',
+        svc_title: 'Сервисы',
+        svc_sub: 'Сервисы Telegram в одном месте',
+        svc_bal_lbl: 'Ваш баланс',
+        svc_topup_btn: 'Пополнить',
+        svc_gifts_h: 'Telegram подарки',
+        svc_gifts_p: 'Выберите из каталога и отправьте в один клик. Оплата с баланса.',
+        svc_catalog_btn: 'Каталог',
+        svc_friend_gift_btn: 'Подарок другу',
+        svc_stars_sub: 'Себе или другу',
+        svc_prem_sub: 'Подключение за пару минут',
+        stars_rate_sub: '1 Stars = 250 сум • Быстрая отправка с баланса',
+        stars_quick_t: 'Быстрая отправка Stars',
+        stars_quick_p: 'Отправьте себе или на @username. Списание в сумах с баланса.',
+        bal_prefix: 'Баланс: ',
+        stars_s1: 'Кому (1 Stars = 250 сум)',
+        who_send: 'Кому отправляем:',
+        self_acc_hint: 'Будет отправлено на ваш аккаунт',
+        change_btn: 'Изменить',
+        to_self_btn: 'Себе',
+        stars_s2: 'Сколько Stars',
+        stars_send_btn: 'Отправить Stars',
+        no_refund_1: '⚠️ Внимание: оплаченные заказы и платежи возврату не подлежат (no refund).',
+        recent_stars_ord: 'Последние заказы Stars',
+        no_stars_ord: 'Заказов Stars пока нет',
+        prem_sub: 'Выберите срок и получателя',
+        prem_conn_t: 'Подключение Premium подписки',
+        prem_conn_p: 'Тарифы на 3, 6 и 12 мес. подключаются быстро, 1 мес. — через вход в профиль.',
+        prem_s1: 'Выберите срок',
+        prem_s1_p: 'Выберите срок и получателя:',
+        dur_1m: '1 мес.',
+        dur_3m: '3 мес.',
+        dur_6m: '6 мес.',
+        dur_12m: '12 мес.',
+        prem_1m_note: 'ℹ️ <b>Premium на 1 мес.:</b> Подключается через вход в профиль (не подарок). При покупке отправляется уведомление админу (@frentmarket).',
+        prem_s2: 'Кому отправляем',
+        prem_self_hint: 'Подключится к вашему аккаунту',
+        prem_buy_btn: 'Купить Premium',
+        no_refund_2: '⚠️ Внимание: после оплаты средства не возвращаются (no refund).',
+        my_prem_ord: 'Мои заказы Premium',
+        no_prem_ord: 'Заказов Premium пока нет',
+        quick_gift_cat: 'Быстрый каталог подарков',
+        quick_gift_sub: 'Выберите подарок и посмотрите подробнее в каталоге. Оплата с баланса.',
+        gift_search_ph: 'Поиск подарка...',
+        gifts_cheap: 'Дешёвые',
+        gifts_exp: 'Дорогие',
+        bal_title: 'Пополнение баланса',
+        bal_sub: 'Пополните счёт и оплачивайте аренду и подарки в один клик',
+        cur_bal: 'Текущий баланс',
+        bal_hero_desc: 'Единый баланс для сайта, бота и мини-приложения. Аренда списывается отсюда.',
+        bal_s1: 'Выберите сумму',
+        custom_amt_ph: 'Введите другую сумму',
+        bal_limits: 'Минимум 5 000 сум, максимум 200 000 сум.',
+        bal_s2: 'Способ оплаты',
+        to_pay: 'К оплате',
+        chek_lbl: 'Чек',
+        chek_desc: 'Переведите на карту и загрузите чек · проверит админ',
+        pay_btn: 'Оплатить',
+        my_cheks: 'Мои чеки',
+        no_cheks: 'Отправленных чеков пока нет',
+        feat_fast_t: 'Быстро',
+        feat_fast_p: 'Баланс обновится после оплаты',
+        feat_safe_t: 'Безопасно',
+        feat_safe_p: 'Данные карты у нас не хранятся',
+        feat_wallet_t: 'Единый кошелёк',
+        feat_wallet_p: 'Одинаковый на сайте, в боте и приложении',
+        last_tx: 'Последние операции',
+        no_tx: 'Операций пока нет',
+        chek_modal_t: 'Оплата по чеку',
+        chek_modal_hint: '⚡ После отправки подождите 5 секунд и обновите страницу',
+        card_num_lbl: 'Номер карты · TÖLQIN SINDAROV',
+        copy_btn: 'Копировать',
+        chek_warn: 'Оплатите и отправьте чек; если не подтвердят за 1 час — напишите админу. Не пытайтесь кидать фейк-чеки — получите блок в боте ‼️',
+        chek_step1: 'Переведите на карту ровно',
+        chek_step1_end: '',
+        chek_step2: '2. Выберите скриншот чека об оплате',
+        chek_step3: '3. Нажмите «Отправить чек» — подождите 5 секунд и обновите страницу',
+        pick_img: 'Выбрать фото',
+        send_chek: 'Отправить чек',
+        save_later: 'Загружу позже',
+        cancel_btn: 'Отмена',
+        ref_title: 'Друзья и кэшбэк',
+        ref_sub: 'Получайте 10% кэшбэка с каждой траты приглашённого друга',
+        ref_invited: 'Приглашено',
+        ref_earned: 'Заработано кэшбэка',
+        share_btn: 'Поделиться',
+        ref_list_t: 'Приглашённые друзья',
+        no_refs: 'Вы пока не пригласили друзей',
+        dock_market: 'Маркет',
+        dock_rentals: 'Аренды',
+        dock_top: 'Топ',
+        per_day_lbl: 'сум / день',
+        attr_bg: 'ФОН',
+        attr_sym: 'СИМВОЛ',
+        ton_addr_lbl: 'Адрес TON кошелька (необязательно — для авто-отправки)',
+        svc_fee_lbl: 'Сервисный сбор:',
+        total_lbl: 'Итого:',
+        your_bal_lbl: 'Ваш баланс:',
+        missing_lbl: 'Не хватает:',
+        note_title: 'Примечание',
+        note_body: 'Перед арендой: совершайте оплату одним платежом. За каждый отдельный платёж есть комиссия — её устанавливает Marketplace, а не мы. Платежи не возвращаются.',
+        rent_now_btn: 'Арендовать',
+        copy_link: 'Копировать ссылку',
+        open_tg: 'Открыть в Telegram',
+        link_modal_t: '🔗 Привязать к профилю',
+        link_modal_p: 'Введите адрес TON кошелька (Tonkeeper / @wallet) или ссылку подключения Fragment / TonConnect (tc://...):',
+        selected_rental_lbl: 'ВЫБРАННАЯ АРЕНДА',
+        send_link_req: '🔗 Отправить запрос на привязку',
+        need_more_bal: 'Недостаточно средств! Сначала пополните баланс:',
+        topup_cta: 'Пополнить баланс'
+      }
+    };
+
+    function t(key) {
+      return (I18N[currentLang] && I18N[currentLang][key]) || I18N.uz[key] || key;
+    }
+
     function getUserName() {
-      return rawFirstName || 'Foydalanuvchi';
+      return rawFirstName || t('defaultUser');
     }
 
     document.getElementById('userName').textContent = getUserName();
@@ -1520,8 +1819,11 @@
       document.getElementById('starsSelfAva').textContent = ch;
       document.getElementById('premSelfAva').textContent = ch;
     }
-    document.getElementById('starsSelfName').textContent = getUserName() + (userUsername ? (' (' + userUsername + ')') : '');
-    document.getElementById('premSelfName').textContent = getUserName() + (userUsername ? (' (' + userUsername + ')') : '');
+    function refreshSelfChipsText() {
+      document.getElementById('starsSelfName').textContent = getUserName() + (userUsername ? (' (' + userUsername + ')') : '');
+      document.getElementById('premSelfName').textContent = getUserName() + (userUsername ? (' (' + userUsername + ')') : '');
+    }
+    refreshSelfChipsText();
 
     function hideSplashSafely() {
       const sp = document.getElementById('splash');
@@ -1562,10 +1864,10 @@
     }
 
     function fmtNum(n) {
-      return Number(n || 0).toLocaleString('uz-UZ');
+      return Number(n || 0).toLocaleString(currentLang === 'ru' ? 'ru-RU' : 'uz-UZ');
     }
     function fmtUzs(n) {
-      return fmtNum(n) + " so'm";
+      return fmtNum(n) + ' ' + t('currency');
     }
 
     function refreshAlerts() {
@@ -1573,7 +1875,9 @@
       const starsCost = selectedStars * 250;
       const sAlert = document.getElementById('starsAlert');
       if (userBalance < starsCost) {
-        sAlert.textContent = `⛔ Balans yetarli emas: yana ${fmtUzs(starsCost - userBalance)} kerak (Balansni to'ldirish uchun bosing)`;
+        sAlert.textContent = currentLang === 'ru'
+          ? `⛔ Недостаточно средств: нужно ещё ${fmtUzs(starsCost - userBalance)} (нажмите, чтобы пополнить)`
+          : `⛔ Balans yetarli emas: yana ${fmtUzs(starsCost - userBalance)} kerak (Balansni to'ldirish uchun bosing)`;
         sAlert.classList.add('show');
       } else {
         sAlert.classList.remove('show');
@@ -1581,7 +1885,9 @@
 
       const pAlert = document.getElementById('premAlert');
       if (userBalance < selectedPremCost) {
-        pAlert.textContent = `⛔ Balans yetarli emas: yana ${fmtUzs(selectedPremCost - userBalance)} kerak (Balansni to'ldirish uchun bosing)`;
+        pAlert.textContent = currentLang === 'ru'
+          ? `⛔ Недостаточно средств: нужно ещё ${fmtUzs(selectedPremCost - userBalance)} (нажмите, чтобы пополнить)`
+          : `⛔ Balans yetarli emas: yana ${fmtUzs(selectedPremCost - userBalance)} kerak (Balansni to'ldirish uchun bosing)`;
         pAlert.classList.add('show');
       } else {
         pAlert.classList.remove('show');
@@ -1593,7 +1899,7 @@
       openPage('balance');
       document.getElementById('topupAmount').value = missing;
       syncRefAmountDisplay();
-      showToast("Balansni to'ldirish uchun summani kiriting");
+      showToast(currentLang === 'ru' ? 'Введите сумму для пополнения баланса' : "Balansni to'ldirish uchun summani kiriting");
     }
 
     function copyText(text) {
@@ -1666,12 +1972,14 @@
       const el = document.getElementById('chekHistoryList');
       if (!el) return;
       if (!localChekHistory.length) {
-        el.innerHTML = '<div style="font-size:12px;color:#64748b;padding:8px 2px;">Hali yuborilgan chek yo\'q</div>';
+        el.innerHTML = `<div style="font-size:12px;color:#64748b;padding:8px 2px;">${t('no_cheks')}</div>`;
         return;
       }
       el.innerHTML = localChekHistory.map(c => {
         const badgeCls = c.status === 'approved' ? 'ref-badge-approved' : (c.status === 'pending' ? 'ref-badge-pending' : 'ref-badge-rejected');
-        const badgeTxt = c.status === 'approved' ? 'Tasdiqlandi' : (c.status === 'pending' ? 'Kutilmoqda' : 'Rad etildi');
+        const badgeTxt = c.status === 'approved'
+          ? (currentLang === 'ru' ? 'Подтверждён' : 'Tasdiqlandi')
+          : (c.status === 'pending' ? (currentLang === 'ru' ? 'Ожидает' : 'Kutilmoqda') : (currentLang === 'ru' ? 'Отклонён' : 'Rad etildi'));
         return `
           <div class="ref-check-item">
             <div>
@@ -1689,14 +1997,14 @@
       if (!el) return;
       if (!localBalanceHistory.length) {
         el.style.textAlign = 'center';
-        el.innerHTML = "Hali harakat yo'q";
+        el.innerHTML = t('no_tx');
         return;
       }
       el.style.textAlign = 'left';
       el.innerHTML = localBalanceHistory.map(h => `
         <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #221f38;">
           <div>
-            <b style="font-size:12.5px;color:#fff;display:block;">${h.title || "Balans to'ldirish"}</b>
+            <b style="font-size:12.5px;color:#fff;display:block;">${h.title || t('bal_title')}</b>
             <small style="font-size:11px;color:#94a3b8;">${h.time}</small>
           </div>
           <b style="font-size:13px;color:#34d399;">+${fmtUzs(h.amount)}</b>
@@ -1707,11 +2015,11 @@
     function openChekModal() {
       const amt = getTopupAmountValue();
       if (amt < 5000 || amt > 200000) {
-        return showToast("Summa 5 000 so'm va 200 000 so'm orasida bo'lishi kerak");
+        return showToast(currentLang === 'ru' ? 'Сумма должна быть от 5 000 до 200 000 сум' : "Summa 5 000 so'm va 200 000 so'm orasida bo'lishi kerak");
       }
       document.getElementById('chekModalAmount').textContent = fmtUzs(amt);
       document.getElementById('chekStepAmount').textContent = fmtUzs(amt);
-      document.getElementById('chekSelectedFileName').textContent = pickedChekFileName ? ('Tanlangan rasm: ' + pickedChekFileName) : '';
+      document.getElementById('chekSelectedFileName').textContent = pickedChekFileName ? ((currentLang === 'ru' ? 'Выбран файл: ' : 'Tanlangan rasm: ') + pickedChekFileName) : '';
       document.getElementById('chekModal').classList.add('open');
     }
 
@@ -1721,7 +2029,7 @@
 
     function copyChekCard() {
       copyText('5614682003495852');
-      showToast('Karta raqami nusxalandi!');
+      showToast(currentLang === 'ru' ? 'Номер карты скопирован!' : 'Karta raqami nusxalandi!');
     }
 
     function triggerChekFilePick() {
@@ -1732,8 +2040,8 @@
     function onChekFilePicked(inp) {
       if (inp.files && inp.files[0]) {
         pickedChekFileName = inp.files[0].name;
-        document.getElementById('chekSelectedFileName').textContent = 'Tanlangan rasm: ' + pickedChekFileName;
-        showToast('Chek rasmi tanlandi: ' + pickedChekFileName);
+        document.getElementById('chekSelectedFileName').textContent = (currentLang === 'ru' ? 'Выбран файл: ' : 'Tanlangan rasm: ') + pickedChekFileName;
+        showToast((currentLang === 'ru' ? 'Чек выбран: ' : 'Chek rasmi tanlandi: ') + pickedChekFileName);
       }
     }
 
@@ -1743,18 +2051,18 @@
       localChekHistory.unshift({
         amount: amt,
         code: rndCode,
-        reason: 'Keyinroq yuklash uchun saqlandi',
+        reason: currentLang === 'ru' ? 'Сохранено для загрузки позже' : 'Keyinroq yuklash uchun saqlandi',
         status: 'pending'
       });
       renderChekHistory();
       closeChekModal();
-      showToast('Keyinroq yuklash uchun saqlandi');
+      showToast(currentLang === 'ru' ? 'Сохранено для загрузки позже' : 'Keyinroq yuklash uchun saqlandi');
     }
 
     async function submitChekPayment() {
       const amt = getTopupAmountValue() || 20000;
       if (!pickedChekFileName) {
-        return showToast("Avval «Rasm tanlash» orqali chek skrinshotini tanlang");
+        return showToast(currentLang === 'ru' ? 'Сначала выберите скриншот чека через «Выбрать фото»' : "Avval «Rasm tanlash» orqali chek skrinshotini tanlang");
       }
       const rndCode = '#' + Math.floor(1200 + Math.random() * 8000);
       try {
@@ -1768,11 +2076,11 @@
       localChekHistory.unshift({
         amount: amt,
         code: rndCode,
-        reason: '5 soniya kuting va sahifani yangilang (' + pickedChekFileName + ')',
+        reason: (currentLang === 'ru' ? 'Подождите 5 сек. и обновите страницу (' : '5 soniya kuting va sahifani yangilang (') + pickedChekFileName + ')',
         status: 'pending'
       });
       localBalanceHistory.unshift({
-        title: `Yuborildi (${rndCode})`,
+        title: (currentLang === 'ru' ? 'Отправлено ' : 'Yuborildi ') + `(${rndCode})`,
         amount: amt,
         time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
       });
@@ -1782,7 +2090,7 @@
       renderChekHistory();
       renderBalanceHistory();
       closeChekModal();
-      showToast("✨⚡ 5 soniya kuting va sahifani yangilang! ⚡✨");
+      showToast(currentLang === 'ru' ? '✨⚡ Подождите 5 секунд и обновите страницу! ⚡✨' : "✨⚡ 5 soniya kuting va sahifani yangilang! ⚡✨");
     }
 
     function recordLocalServiceOrder(kind, label, costText) {
@@ -1799,11 +2107,12 @@
       const listEl = document.getElementById(isStars ? 'starsOrdersList' : 'premOrdersList');
       const countEl = document.getElementById(isStars ? 'starsOrdersCount' : 'premOrdersCount');
       const arr = localServiceOrders[kind] || [];
-      if (countEl) countEl.textContent = arr.length + ' ta';
+      const unitWord = currentLang === 'ru' ? 'шт.' : 'ta';
+      if (countEl) countEl.textContent = arr.length + ' ' + unitWord;
       if (!listEl) return;
       if (arr.length === 0) {
         listEl.style.textAlign = 'center';
-        listEl.innerHTML = isStars ? "Hali Stars buyurtmasi yo'q" : "Hali Premium buyurtmasi yo'q";
+        listEl.innerHTML = isStars ? t('no_stars_ord') : t('no_prem_ord');
         return;
       }
       listEl.style.textAlign = 'left';
@@ -1823,9 +2132,9 @@
       const hubBal = document.getElementById('svcHubBalance');
       if (hubBal) hubBal.textContent = balStr;
       const starsBal = document.getElementById('starsBalInfo');
-      if (starsBal) starsBal.textContent = 'Balans: ' + balStr;
+      if (starsBal) starsBal.textContent = t('bal_prefix') + balStr;
       const heroBal = document.getElementById('heroBalanceDisplay');
-      if (heroBal) heroBal.innerHTML = `${fmtNum(userBalance)} <span>so'm</span>`;
+      if (heroBal) heroBal.innerHTML = `${fmtNum(userBalance)} <span>${t('currency')}</span>`;
     }
 
     function switchSvcSub(sub) {
@@ -1871,7 +2180,7 @@
         sInp.value = giftName;
         resetAndRender();
       }
-      showToast(giftName + ' — ijaraga olish uchun tanlang');
+      showToast(giftName + (currentLang === 'ru' ? ' — выберите для аренды' : ' — ijaraga olish uchun tanlang'));
     }
 
     function openPage(page) {
@@ -1910,7 +2219,10 @@
     function toggleSort() {
       sortAsc = !sortAsc;
       resetAndRender();
-      showToast(sortAsc ? 'Narx: arzondan qimmatga' : 'Narx: qimmatdan arzonga');
+      showToast(sortAsc
+        ? (currentLang === 'ru' ? 'Цена: от дешёвых к дорогим' : 'Narx: arzondan qimmatga')
+        : (currentLang === 'ru' ? 'Цена: от дорогих к дешёвым' : 'Narx: qimmatdan arzonga')
+      );
     }
 
     function populateFilters(preserveSelection = false) {
@@ -1925,9 +2237,9 @@
         if (x.category === 'gifts' && x.collection) cols.add(x.collection);
         if (x.backdrop) bgs.add(x.backdrop);
       });
-      colSel.innerHTML = '<option value="">Kolleksiya (Barchasi)</option>' +
+      colSel.innerHTML = `<option value="">${t('filter_col_all')}</option>` +
         Array.from(cols).sort().map(c => `<option value="${c}">${c}</option>`).join('');
-      bgSel.innerHTML = '<option value="">Fon (Barchasi)</option>' +
+      bgSel.innerHTML = `<option value="">${t('filter_bg_all')}</option>` +
         Array.from(bgs).sort().map(b => `<option value="${b}">${b}</option>`).join('');
 
       if (prevCol) colSel.value = prevCol;
@@ -1947,8 +2259,8 @@
         mediaHtml = `<img src="${item.img}" loading="lazy" onerror="this.onerror=null;this.src='${item.fallbackImg || ''}'" alt="" />`;
       }
       const subText = item.category === 'gifts'
-        ? (item.backdrop || item.collection || 'Gift')
-        : (item.category === 'usernames' ? 'Username' : 'Anonim raqam');
+        ? (item.backdrop || item.collection || t('sub_gift_def'))
+        : (item.category === 'usernames' ? t('sub_user') : t('sub_num'));
 
       return `
         <div class="nft-card" onclick="openNftModal('${item.id}')">
@@ -1956,7 +2268,7 @@
             ${mediaHtml}
             <div class="badge-check">✓</div>
             <div class="badge-type">${typeBadge}</div>
-            <div class="badge-new">Yangi</div>
+            <div class="badge-new">${t('badge_new')}</div>
           </div>
           <div class="nft-title">${item.name}</div>
           <div class="nft-sub">${subText}</div>
@@ -1993,19 +2305,27 @@
       const grid = document.getElementById('nftGrid');
       const sentinel = document.getElementById('scrollSentinel');
       if (filteredItems.length === 0) {
-        sentinel.textContent = allItems.length === 0 ? 'Katalog yuklanmoqda...' : 'Hech narsa topilmadi';
+        sentinel.textContent = allItems.length === 0
+          ? (currentLang === 'ru' ? 'Загрузка каталога...' : 'Katalog yuklanmoqda...')
+          : (currentLang === 'ru' ? 'Ничего не найдено' : 'Hech narsa topilmadi');
         return;
       }
       if (renderedCount >= filteredItems.length) {
-        sentinel.textContent = `Barcha ${fmtNum(filteredItems.length)} ta NFT ko'rsatildi`;
+        sentinel.textContent = currentLang === 'ru'
+          ? `Показаны все ${fmtNum(filteredItems.length)} NFT`
+          : `Barcha ${fmtNum(filteredItems.length)} ta NFT ko'rsatildi`;
         return;
       }
       const nextSlice = filteredItems.slice(renderedCount, renderedCount + PAGE_SIZE);
       grid.insertAdjacentHTML('beforeend', nextSlice.map(buildCardHtml).join(''));
       renderedCount += nextSlice.length;
       sentinel.textContent = renderedCount < filteredItems.length
-        ? `Yuklandi: ${fmtNum(renderedCount)} / ${fmtNum(filteredItems.length)} — pastga suring...`
-        : `Barcha ${fmtNum(filteredItems.length)} ta NFT ko'rsatildi`;
+        ? (currentLang === 'ru'
+            ? `Загружено: ${fmtNum(renderedCount)} / ${fmtNum(filteredItems.length)} — прокрутите вниз...`
+            : `Yuklandi: ${fmtNum(renderedCount)} / ${fmtNum(filteredItems.length)} — pastga suring...`)
+        : (currentLang === 'ru'
+            ? `Показаны все ${fmtNum(filteredItems.length)} NFT`
+            : `Barcha ${fmtNum(filteredItems.length)} ta NFT ko'rsatildi`);
     }
 
     window.addEventListener('scroll', () => {
@@ -2035,21 +2355,25 @@
 
       document.getElementById('mTitle').textContent = item.name;
       document.getElementById('mSub').textContent = item.category === 'gifts'
-        ? ((item.collection || 'Gift') + ' • ' + (item.backdrop || 'Original'))
+        ? ((item.collection || t('sub_gift_def')) + ' • ' + (item.backdrop || 'Original'))
         : (item.category === 'usernames' ? 'Fragment Username' : 'Fragment +888');
       document.getElementById('mDailyPrice').textContent = fmtNum(item.uzsPerDay);
-      document.getElementById('mRange').textContent = `Muddat: ${item.minDays}–${item.maxDays} kun (${item.tonPerDay} TON / kun)`;
+      document.getElementById('mRange').textContent = currentLang === 'ru'
+        ? `Срок: ${item.minDays}–${item.maxDays} дн. (${item.tonPerDay} TON / день)`
+        : `Muddat: ${item.minDays}–${item.maxDays} kun (${item.tonPerDay} TON / kun)`;
 
       document.getElementById('mAttrGrid').style.display = item.category === 'gifts' ? 'grid' : 'none';
       document.getElementById('mModel').textContent = item.model || 'Original';
-      document.getElementById('mBackdrop').textContent = item.backdrop || 'Standart';
+      document.getElementById('mBackdrop').textContent = item.backdrop || (currentLang === 'ru' ? 'Стандарт' : 'Standart');
       document.getElementById('mSymbol').textContent = item.symbol || 'Telegram';
 
       const daysInput = document.getElementById('mDaysInput');
       daysInput.min = item.minDays;
       daysInput.max = item.maxDays;
       daysInput.value = item.minDays;
-      document.getElementById('mDaysLabel').textContent = `Necha kunga? (${item.minDays}–${item.maxDays})`;
+      document.getElementById('mDaysLabel').textContent = currentLang === 'ru'
+        ? `На сколько дней? (${item.minDays}–${item.maxDays})`
+        : `Necha kunga? (${item.minDays}–${item.maxDays})`;
 
       document.getElementById('modalAlert').classList.remove('show');
       recalcModal();
@@ -2101,7 +2425,9 @@
       const total = rentCost + serviceFeeUzs;
       const missing = Math.max(0, total - userBalance);
 
-      document.getElementById('cRentLabel').textContent = `Ijara: ${fmtNum(activeItem.uzsPerDay)} × ${d} kun`;
+      document.getElementById('cRentLabel').textContent = currentLang === 'ru'
+        ? `Аренда: ${fmtNum(activeItem.uzsPerDay)} × ${d} дн.`
+        : `Ijara: ${fmtNum(activeItem.uzsPerDay)} × ${d} kun`;
       document.getElementById('cRentVal').textContent = fmtUzs(rentCost);
       document.getElementById('cFeeVal').textContent = fmtUzs(serviceFeeUzs);
       document.getElementById('cTotalVal').textContent = fmtUzs(total);
@@ -2117,7 +2443,7 @@
       } else {
         missRow.style.display = 'none';
       }
-      btn.textContent = `Ijaraga olish (${fmtUzs(total)})`;
+      btn.textContent = `${t('rent_now_btn')} (${fmtUzs(total)})`;
     }
 
     function handleModalTopupJump() {
@@ -2129,7 +2455,7 @@
       openPage('balance');
       document.getElementById('topupAmount').value = missing;
       syncRefAmountDisplay();
-      showToast("Balansni to'ldirish uchun summani kiriting");
+      showToast(currentLang === 'ru' ? 'Введите сумму для пополнения баланса' : "Balansni to'ldirish uchun summani kiriting");
     }
 
     async function handleModalAction() {
@@ -2139,7 +2465,9 @@
       const mAlert = document.getElementById('modalAlert');
       if (userBalance < total) {
         const missing = total - userBalance;
-        mAlert.innerHTML = `⚡ Balans yetarli emas! Ijaraga olish uchun <b>${fmtUzs(missing)}</b> kiriting (balansni to'ldirish uchun bosing)`;
+        mAlert.innerHTML = currentLang === 'ru'
+          ? `⚡ Недостаточно средств! Для аренды не хватает <b>${fmtUzs(missing)}</b> (нажмите, чтобы пополнить)`
+          : `⚡ Balans yetarli emas! Ijaraga olish uchun <b>${fmtUzs(missing)}</b> kiriting (balansni to'ldirish uchun bosing)`;
         mAlert.classList.add('show');
         return;
       }
@@ -2153,16 +2481,19 @@
           body: JSON.stringify({ userId, itemId: activeItem.id, days: d, tonAddress: tonAddr })
         });
         const data = await res.json();
-        if (!data.ok) return showToast(data.error || 'Server xatosi');
+        if (!data.ok) return showToast(data.error || (currentLang === 'ru' ? 'Ошибка сервера' : 'Server xatosi'));
         userBalance = data.user.balance;
         document.getElementById('userBalance').textContent = fmtNum(userBalance);
         syncServiceBalances();
         closeModal();
-        showToast(`✅ ${activeItem.name} (${d} kun) ijaraga olindi!`);
+        showToast(currentLang === 'ru'
+          ? `✅ ${activeItem.name} (${d} дн.) оформлено в аренду!`
+          : `✅ ${activeItem.name} (${d} kun) ijaraga olindi!`
+        );
         await loadUser();
         openPage('rentals');
       } catch (e) {
-        showToast('Server xatosi');
+        showToast(currentLang === 'ru' ? 'Ошибка сервера' : 'Server xatosi');
       }
     }
 
@@ -2170,7 +2501,7 @@
       if (!activeItem) return;
       const slug = activeItem.lottieSlug || activeItem.name.replace(/^@/, '');
       copyText('https://t.me/nft/' + slug);
-      showToast('Havola nusxalandi!');
+      showToast(currentLang === 'ru' ? 'Ссылка скопирована!' : 'Havola nusxalandi!');
     }
     function shareNftLink() {
       if (!activeItem) return;
@@ -2205,12 +2536,12 @@
       selectedStars = count;
       document.querySelectorAll('#starsBox .pkg-card').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
-      document.getElementById('starsBuyBtn').textContent = `Stars yuborish (${fmtUzs(count * 250)})`;
+      document.getElementById('starsBuyBtn').textContent = `${t('stars_send_btn')} (${fmtUzs(count * 250)})`;
       refreshAlerts();
     }
     async function orderStars() {
       const target = document.getElementById('starsTarget').value.trim();
-      if (!target) return showToast("Qabul qiluvchini kiriting yoki O'zimga bosing");
+      if (!target) return showToast(currentLang === 'ru' ? 'Введите получателя или нажмите «Себе»' : "Qabul qiluvchini kiriting yoki O'zimga bosing");
       const costUzs = selectedStars * 250;
       if (userBalance < costUzs) {
         refreshAlerts();
@@ -2227,7 +2558,7 @@
       document.getElementById('userBalance').textContent = fmtNum(userBalance);
       refreshAlerts();
       recordLocalServiceOrder('stars', `${selectedStars} Stars → ${target}`, fmtUzs(costUzs));
-      showToast(`⭐ ${selectedStars} Stars buyurtmasi qabul qilindi!`);
+      showToast(currentLang === 'ru' ? `⭐ Заказ на ${selectedStars} Stars принят!` : `⭐ ${selectedStars} Stars buyurtmasi qabul qilindi!`);
     }
 
     function pickPrem(key, cost, btn) {
@@ -2235,39 +2566,47 @@
       selectedPremCost = cost;
       document.querySelectorAll('#premBox .pkg-card').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
-      const labels = { '1m': '1 oy', '3m': '3 oy', '6m': '6 oy', '12m': '12 oy' };
-      document.getElementById('premBuyBtn').textContent = `Premium sotib olish (${fmtUzs(cost)})`;
+      const labels = { '1m': t('dur_1m'), '3m': t('dur_3m'), '6m': t('dur_6m'), '12m': t('dur_12m') };
+      document.getElementById('premBuyBtn').textContent = `${t('prem_buy_btn')} (${fmtUzs(cost)})`;
       const noteEl = document.getElementById('premOneMonthNote');
       if (key === '1m') {
-        noteEl.innerHTML = "ℹ️ <b>1 oylik Premium:</b> Profile kirish orqali ulanadi (hadya emas). Xarid qilinganda adminga (@frentmarket) xabar yuboriladi.";
+        noteEl.innerHTML = t('prem_1m_note');
       } else {
-        noteEl.innerHTML = `✅ <b>${labels[key]} Premium:</b> To'g'ridan-to'g'ri akkauntga/hadya sifatida ulanadi. To'lovlar qaytarilmaydi.`;
+        noteEl.innerHTML = currentLang === 'ru'
+          ? `✅ <b>Premium на ${labels[key]}:</b> Подключается напрямую к аккаунту / подарком. Средства не возвращаются.`
+          : `✅ <b>${labels[key]} Premium:</b> To'g'ridan-to'g'ri akkauntga/hadya sifatida ulanadi. To'lovlar qaytarilmaydi.`;
       }
       refreshAlerts();
     }
     async function orderPrem() {
       const target = document.getElementById('premTarget').value.trim();
-      if (!target) return showToast("Qabul qiluvchini kiriting yoki O'zimga bosing");
+      if (!target) return showToast(currentLang === 'ru' ? 'Введите получателя или нажмите «Себе»' : "Qabul qiluvchini kiriting yoki O'zimga bosing");
       if (userBalance < selectedPremCost) {
         refreshAlerts();
         return goTopupWithAlert(selectedPremCost);
       }
-      const labels = { '1m': '1 oy', '3m': '3 oy', '6m': '6 oy', '12m': '12 oy' };
-      const label = labels[selectedPremKey];
+      const uzLabels = { '1m': '1 oy', '3m': '3 oy', '6m': '6 oy', '12m': '12 oy' };
+      const dispLabels = { '1m': t('dur_1m'), '3m': t('dur_3m'), '6m': t('dur_6m'), '12m': t('dur_12m') };
+      const apiLabel = uzLabels[selectedPremKey];
+      const dispLabel = dispLabels[selectedPremKey];
       const res = await fetch('/api/service-order', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ userId, type: 'Telegram Premium', target, amountLabel: label, costUzs: selectedPremCost })
+        body: JSON.stringify({ userId, type: 'Telegram Premium', target, amountLabel: apiLabel, costUzs: selectedPremCost })
       });
       const data = await res.json();
       if (!data.ok) return showToast(data.error);
       userBalance = data.user.balance;
       document.getElementById('userBalance').textContent = fmtNum(userBalance);
       refreshAlerts();
-      recordLocalServiceOrder('prem', `${label} → ${target}`, fmtUzs(selectedPremCost));
+      recordLocalServiceOrder('prem', `${dispLabel} → ${target}`, fmtUzs(selectedPremCost));
       showToast(selectedPremKey === '1m'
-        ? "💎 1 oylik Premium buyurtmasi @frentmarket ga yuborildi (profilga kirish orqali ulanadi)!"
-        : `💎 Telegram Premium (${label}) buyurtmasi yuborildi!`
+        ? (currentLang === 'ru'
+            ? '💎 Заказ на Premium (1 мес.) отправлен @frentmarket (подключение через вход в профиль)!'
+            : "💎 1 oylik Premium buyurtmasi @frentmarket ga yuborildi (profilga kirish orqali ulanadi)!")
+        : (currentLang === 'ru'
+            ? `💎 Заказ на Telegram Premium (${dispLabel}) отправлен!`
+            : `💎 Telegram Premium (${dispLabel}) buyurtmasi yuborildi!`)
       );
     }
 
@@ -2292,32 +2631,33 @@
         const list = (data.top || []).map(u => ({ ...u, totalSpent: Math.round(u.totalSpent * mult) }));
         if (list.length === 0) {
           document.getElementById('podiumGrid').innerHTML = '';
-          document.getElementById('topList').innerHTML = '<div class="panel" style="text-align:center;color:#94a3b8;padding:34px 16px;">Hozircha reytingda foydalanuvchilar yo\'q — birinchi bo\'lib ijaraga oling!</div>';
+          document.getElementById('topList').innerHTML = `<div class="panel" style="text-align:center;color:#94a3b8;padding:34px 16px;">${t('top_empty')}</div>`;
           return;
         }
         const p1 = list[0];
         const p2 = list[1];
         const p3 = list[2];
+        const pWord = t('purchases_word');
 
         document.getElementById('podiumGrid').innerHTML = `
           ${p2 ? `<div class="podium-card">
             <div class="pod-ava">${p2.name.charAt(0)}<span class="pod-rank" style="background:#cbd5e1;">2</span></div>
             <b style="font-size:12px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${p2.name}</b>
             <span style="font-size:12px;font-weight:800;color:#c084fc;">${fmtNum(p2.totalSpent)}</span>
-            <small style="display:block;font-size:10px;color:#64748b;">${p2.rentCount} ta xarid</small>
+            <small style="display:block;font-size:10px;color:#64748b;">${p2.rentCount} ${pWord}</small>
           </div>` : '<div></div>'}
           <div class="podium-card first">
             <div style="font-size:16px;margin-bottom:2px;">👑</div>
             <div class="pod-ava">${p1.name.charAt(0)}<span class="pod-rank">1</span></div>
             <b style="font-size:13px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${p1.name}</b>
             <span style="font-size:13.5px;font-weight:900;color:#fbbf24;">${fmtNum(p1.totalSpent)}</span>
-            <small style="display:block;font-size:10px;color:#94a3b8;">${p1.rentCount} ta xarid</small>
+            <small style="display:block;font-size:10px;color:#94a3b8;">${p1.rentCount} ${pWord}</small>
           </div>
           ${p3 ? `<div class="podium-card">
             <div class="pod-ava">${p3.name.charAt(0)}<span class="pod-rank" style="background:#d97706;color:#fff;">3</span></div>
             <b style="font-size:12px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${p3.name}</b>
             <span style="font-size:12px;font-weight:800;color:#c084fc;">${fmtNum(p3.totalSpent)}</span>
-            <small style="display:block;font-size:10px;color:#64748b;">${p3.rentCount} ta xarid</small>
+            <small style="display:block;font-size:10px;color:#64748b;">${p3.rentCount} ${pWord}</small>
           </div>` : '<div></div>'}
         `;
 
@@ -2328,7 +2668,7 @@
               <div style="width:34px;height:34px;border-radius:999px;background:#1e1b36;display:flex;align-items:center;justify-content:center;font-weight:800;">${u.name.charAt(0)}</div>
               <div>
                 <b style="font-size:13px;display:block;">${u.name}</b>
-                <small style="font-size:11px;color:#64748b;">${u.rentCount} ta xarid</small>
+                <small style="font-size:11px;color:#64748b;">${u.rentCount} ${pWord}</small>
               </div>
             </div>
             <b style="font-size:13px;color:#fbbf24;">${fmtUzs(u.totalSpent)}</b>
@@ -2339,7 +2679,7 @@
 
     function copyRef() {
       copyText(document.getElementById('refLinkInput').value);
-      showToast('Referal havola nusxalandi!');
+      showToast(currentLang === 'ru' ? 'Реферальная ссылка скопирована!' : 'Referal havola nusxalandi!');
     }
     function shareRef() {
       const link = document.getElementById('refLinkInput').value;
@@ -2351,6 +2691,7 @@
       userBalance = Number((data.user && (data.user.balance ?? data.user.bal ?? data.user.uzs)) ?? data.balance ?? 0);
       serviceFeeUzs = data.serviceFeeUzs || 2200;
       botUsername = data.botUsername || '';
+      document.getElementById('userName').textContent = getUserName();
       document.getElementById('userBalance').textContent = fmtNum(userBalance);
       syncServiceBalances();
       refreshAlerts();
@@ -2370,12 +2711,12 @@
       document.getElementById('refCountVal').textContent = Math.max(apiRefCount, refs.length);
       document.getElementById('refEarnedVal').textContent = fmtUzs(apiRefEarned);
       document.getElementById('refList').innerHTML = refs.length === 0
-        ? '<p style="font-size:13px;color:#64748b;">Hali do\'stlar taklif qilinmagan</p>'
+        ? `<p style="font-size:13px;color:#64748b;">${t('no_refs')}</p>`
         : refs.map(r => `
           <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #221f38;">
             <div>
               <b style="font-size:13px;display:block;">${r.name}</b>
-              <small style="font-size:11px;color:#64748b;">Sarfladi: ${fmtUzs(r.totalSpent)}</small>
+              <small style="font-size:11px;color:#64748b;">${currentLang === 'ru' ? 'Потратил' : 'Sarfladi'}: ${fmtUzs(r.totalSpent)}</small>
             </div>
             <b style="font-size:13px;color:#34d399;">+${fmtUzs(r.earnedFromUser)}</b>
           </div>
@@ -2383,25 +2724,25 @@
 
       const rList = data.rentals || [];
       document.getElementById('rentalsList').innerHTML = rList.length === 0
-        ? '<div class="panel" style="text-align:center;color:#64748b;padding:32px 16px;">Hozircha faol ijaralar yo\'q</div>'
+        ? `<div class="panel" style="text-align:center;color:#64748b;padding:32px 16px;">${t('no_rentals')}</div>`
         : rList.map(r => {
           const isConnected = r.deliveryStatus === 'connected';
           const badgeHtml = isConnected
-            ? '<span class="status-pill-ok">✅ Ulangan</span>'
-            : '<span class="status-pill-wait">⏳ Ulash kutilmoqda</span>';
+            ? `<span class="status-pill-ok">${t('status_conn')}</span>`
+            : `<span class="status-pill-wait">${t('status_wait')}</span>`;
           return `
           <div class="panel">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
               <div>
                 <b style="font-size:14px;display:block;">${r.name}</b>
-                <small style="font-size:12px;color:#94a3b8;">${r.days} kun • ${fmtUzs(r.totalCost)}</small>
+                <small style="font-size:12px;color:#94a3b8;">${r.days} ${t('days_word')} • ${fmtUzs(r.totalCost)}</small>
               </div>
               ${badgeHtml}
             </div>
             ${!isConnected ? `
               <div style="margin-top:10px;padding-top:10px;border-top:1px solid #221f38;display:flex;justify-content:space-between;align-items:center;gap:8px;">
-                <small style="font-size:11px;color:#94a3b8;">${r.tonAddress ? ('TON: ' + r.tonAddress.slice(0, 8) + '...') : 'Profilga / hamyonga ulash'}</small>
-                <button class="link-btn-mini" onclick="openLinkModal('${r.id}', '${r.name.replace(/'/g, "'")}')">🔗 Ulash</button>
+                <small style="font-size:11px;color:#94a3b8;">${r.tonAddress ? ('TON: ' + r.tonAddress.slice(0, 8) + '...') : (currentLang === 'ru' ? 'Привязка к профилю / кошельку' : 'Profilga / hamyonga ulash')}</small>
+                <button class="link-btn-mini" onclick="openLinkModal('${r.id}', '${r.name.replace(/'/g, "'")}')">${t('link_btn')}</button>
               </div>
             ` : ''}
           </div>
@@ -2455,7 +2796,10 @@
     }
 
     async function loadCatalog() {
-      startNeonWait('⚡ Katalog Yuklanmoqda', 'Taxminan 15–20 soniya kuting, katalog va xizmatlar yuklanmoqda...');
+      startNeonWait(
+        currentLang === 'ru' ? '⚡ Загрузка каталога' : '⚡ Katalog Yuklanmoqda',
+        currentLang === 'ru' ? 'Подождите примерно 15–20 секунд, загружаются каталог и сервисы...' : 'Taxminan 15–20 soniya kuting, katalog va xizmatlar yuklanmoqda...'
+      );
       try {
         const res = await fetch('/api/catalog');
         const data = await res.json();
@@ -2484,7 +2828,7 @@
     }
     async function submitRentalLink() {
       const val = document.getElementById('linkPayloadInput').value.trim();
-      if (!val) return showToast('TON manzil yoki havolani kiriting');
+      if (!val) return showToast(currentLang === 'ru' ? 'Введите TON адрес или ссылку' : 'TON manzil yoki havolani kiriting');
       try {
         const res = await fetch('/api/rentals/link', {
           method: 'POST',
@@ -2492,17 +2836,20 @@
           body: JSON.stringify({ userId, rentalId: linkingRentalId, linkData: val })
         });
         const data = await res.json();
-        if (!data.ok) return showToast(data.error || 'Server xatosi');
+        if (!data.ok) return showToast(data.error || (currentLang === 'ru' ? 'Ошибка сервера' : 'Server xatosi'));
         closeLinkModal();
-        showToast("✅ Ulash so'rovi yuborildi!");
+        showToast(currentLang === 'ru' ? '✅ Запрос на привязку отправлен!' : "✅ Ulash so'rovi yuborildi!");
         loadUser();
       } catch (e) {
-        showToast('Server xatosi');
+        showToast(currentLang === 'ru' ? 'Ошибка сервера' : 'Server xatosi');
       }
     }
 
-    function setUiLang(lang) {
-      const isRu = lang === 'ru';
+    function applyTranslations() {
+      document.documentElement.lang = currentLang;
+      localStorage.setItem('frent_ui_lang', currentLang);
+
+      const isRu = currentLang === 'ru';
       const uzBtn = document.getElementById('langUzBtn');
       const ruBtn = document.getElementById('langRuBtn');
       if (uzBtn && ruBtn) {
@@ -2511,16 +2858,86 @@
         ruBtn.style.borderColor = isRu ? '#7c3aed' : '#23293a';
         ruBtn.style.color = isRu ? '#fff' : '#94a3b8';
       }
+
+      document.getElementById('greetLabel').textContent = t('greet');
+      document.getElementById('userName').textContent = getUserName();
+      refreshSelfChipsText();
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (key === 'prem_1m_note' || key === 'note_body') {
+          el.innerHTML = t(key);
+        } else {
+          el.textContent = t(key);
+        }
+      });
+
+      document.querySelectorAll('[data-currency-unit]').forEach(el => {
+        el.textContent = t('currency');
+      });
+
+      document.querySelectorAll('#starsPkgGrid [data-unit-price]').forEach(el => {
+        const rawVal = Number(el.getAttribute('data-unit-price') || 0);
+        el.textContent = fmtUzs(rawVal);
+      });
+
+      document.querySelectorAll('#premPkgGrid [data-dur]').forEach(el => {
+        const dk = el.getAttribute('data-dur');
+        if (dk === '1m') el.textContent = t('dur_1m');
+        if (dk === '3m') el.textContent = t('dur_3m');
+        if (dk === '6m') el.textContent = t('dur_6m');
+        if (dk === '12m') el.textContent = t('dur_12m');
+      });
+
       const searchInp = document.getElementById('searchInput');
-      if (searchInp) searchInp.placeholder = isRu ? 'Поиск...' : 'Qidirish...';
-      showToast(isRu ? '🇷🇺 Русский язык выбран' : "🇺🇿 O'zbek tili tanlandi");
+      if (searchInp) searchInp.placeholder = t('search_ph');
+      const giftSearchInp = document.getElementById('sleekGiftSearch');
+      if (giftSearchInp) giftSearchInp.placeholder = t('gift_search_ph');
+      const topupInp = document.getElementById('topupAmount');
+      if (topupInp) topupInp.placeholder = t('custom_amt_ph');
+
+      document.getElementById('starsBuyBtn').textContent = `${t('stars_send_btn')} (${fmtUzs(selectedStars * 250)})`;
+      document.getElementById('premBuyBtn').textContent = `${t('prem_buy_btn')} (${fmtUzs(selectedPremCost)})`;
+
+      if (selectedPremKey !== '1m') {
+        const labels = { '3m': t('dur_3m'), '6m': t('dur_6m'), '12m': t('dur_12m') };
+        document.getElementById('premOneMonthNote').innerHTML = isRu
+          ? `✅ <b>Premium на ${labels[selectedPremKey]}:</b> Подключается напрямую к аккаунту / подарком. Средства не возвращаются.`
+          : `✅ <b>${labels[selectedPremKey]} Premium:</b> To'g'ridan-to'g'ri akkauntga/hadya sifatida ulanadi. To'lovlar qaytarilmaydi.`;
+      }
+
+      populateFilters(true);
+      syncServiceBalances();
+      syncRefAmountDisplay();
+      renderChekHistory();
+      renderBalanceHistory();
+      renderServiceOrders('stars');
+      renderServiceOrders('prem');
+      if (document.getElementById('svcGiftsView').style.display !== 'none') {
+        renderSleekGifts();
+      }
+      if (lastUserData) {
+        renderUserData(lastUserData);
+      } else {
+        refreshAlerts();
+      }
+      if (allItems.length > 0) {
+        resetAndRender();
+      }
+      if (activeItem) {
+        recalcModal();
+      }
     }
 
-    syncRefAmountDisplay();
-    renderChekHistory();
+    function setUiLang(lang) {
+      currentLang = lang === 'ru' ? 'ru' : 'uz';
+      applyTranslations();
+      showToast(currentLang === 'ru' ? '🇷🇺 Русский язык выбран' : "🇺🇿 O'zbek tili tanlandi");
+    }
+
+    applyTranslations();
     loadUser();
     loadCatalog();
-    renderBalanceHistory();
     if (initialTab) {
       openPage(initialTab);
     }
