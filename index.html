@@ -1843,7 +1843,7 @@
       if (page === 'top') { document.getElementById('pageTop').classList.add('active'); loadLeaderboard(currentTopMult); }
       if (page === 'services') { document.getElementById('pageServices').classList.add('active'); switchSvcSub('hub'); refreshAlerts(); }
       if (page === 'balance') document.getElementById('pageBalance').classList.add('active');
-      if (page === 'friends') document.getElementById('pageFriends').classList.add('active');
+      if (page === 'friends') { document.getElementById('pageFriends').classList.add('active'); loadUser(); }
 
       document.getElementById('dockMarket').classList.toggle('active', page === 'market');
       document.getElementById('dockRentals').classList.toggle('active', page === 'rentals');
@@ -2334,14 +2334,43 @@
       document.getElementById('cardHolderText').textContent = data.cardHolder || 'Sindarov Tölqin';
       refreshAlerts();
 
-      const realRefUrl = botUsername
-        ? ('https://t.me/' + botUsername + '?start=ref_' + userId)
-        : (location.origin + '?startapp=ref_' + userId);
-      document.getElementById('refLinkInput').value = realRefUrl;
-      document.getElementById('refCountVal').textContent = data.user.refCount || 0;
-      document.getElementById('refEarnedVal').textContent = fmtUzs(data.user.refEarned || 0);
+      const uObj = data.user || {};
+      const resolvedBotUsername = data.botUsername || data.bot_username || botUsername || 'NftUzb_bot';
+      const resolvedUserId = String(uObj.id || uObj.userId || userId || '').trim();
+      const realRefUrl = resolvedUserId
+        ? ('https://t.me/' + resolvedBotUsername + '?start=ref_' + resolvedUserId)
+        : ('https://t.me/' + resolvedBotUsername);
 
-      const refs = data.referrals || [];
+      const apiRefCount = Number(uObj.refCount ?? uObj.ref_count ?? data.refCount ?? 0);
+      const apiRefEarned = Number(uObj.refEarned ?? uObj.ref_earned ?? data.refEarned ?? 0);
+      const apiRefs = Array.isArray(data.referrals) ? data.referrals : (Array.isArray(uObj.referrals) ? uObj.referrals : []);
+
+      // Sunucudan gecici olarak 0 veya bos donerse onceki gecerli referans cache'ini koru
+      const cacheKey = 'frent_ref_cache_' + resolvedUserId;
+      let cachedRef = null;
+      try { cachedRef = JSON.parse(localStorage.getItem(cacheKey) || 'null'); } catch (e) {}
+
+      let finalRefCount = apiRefCount;
+      let finalRefEarned = apiRefEarned;
+      let refs = apiRefs;
+
+      if (apiRefs.length > 0 || apiRefCount > 0 || apiRefEarned > 0) {
+        try {
+          localStorage.setItem(cacheKey, JSON.stringify({
+            refCount: Math.max(apiRefCount, apiRefs.length),
+            refEarned: apiRefEarned,
+            referrals: apiRefs
+          }));
+        } catch (e) {}
+      } else if (cachedRef && (cachedRef.refCount > 0 || (cachedRef.referrals && cachedRef.referrals.length > 0))) {
+        finalRefCount = cachedRef.refCount || 0;
+        finalRefEarned = cachedRef.refEarned || 0;
+        refs = cachedRef.referrals || [];
+      }
+
+      document.getElementById('refLinkInput').value = realRefUrl;
+      document.getElementById('refCountVal').textContent = Math.max(finalRefCount, refs.length);
+      document.getElementById('refEarnedVal').textContent = fmtUzs(finalRefEarned);
       document.getElementById('refList').innerHTML = refs.length === 0
         ? `<p style="font-size:13px;color:#64748b;">${tr.noRefs}</p>`
         : refs.map(r => `
@@ -2384,9 +2413,12 @@
 
     async function loadUser() {
       try {
-        const res = await fetch('/api/user/' + encodeURIComponent(userId) + '?name=' + encodeURIComponent(getUserName()) + '&username=' + encodeURIComponent(tgUser.username || '') + '&ref=' + encodeURIComponent(startParam));
+        const initDataStr = (tg && tg.initData) || '';
+        const res = await fetch('/api/user/' + encodeURIComponent(userId) + '?name=' + encodeURIComponent(getUserName()) + '&username=' + encodeURIComponent(tgUser.username || '') + '&ref=' + encodeURIComponent(startParam), {
+          headers: initDataStr ? { 'X-Telegram-Init-Data': initDataStr } : {}
+        });
         const data = await res.json();
-        if (!data.ok) return;
+        if (!data || (!data.ok && !data.user)) return;
         lastUserData = data;
         renderUserData(data);
       } catch (e) {}
