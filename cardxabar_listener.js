@@ -2,17 +2,11 @@ const { TelegramClient } = require('telegram');
 const { StringSession } = require('telegram/sessions');
 const { NewMessage } = require('telegram/events');
 
-// Ayni mesajin iki kez islenmesini onlemek icin hafizada tutulan ID'ler
 const processedMessageIds = new Set();
 
-/**
- * @CardXabarBot mesaj metninden gelen havale tutarini ayristirir.
- * Tum Uzcard / Humo gelen bildirim formatlarini destekler.
- */
 function parseCardXabarMessage(text, expectedCardLast4 = '5852') {
   if (!text) return null;
 
-  // Harcamalari / Platezh / Spisanie mesajlarini yoksay
   const isOutgoing = /Platezh|Spisanie|Списание|Chiqim|Oplata|Оплата/i.test(text) || text.includes('🔴') || text.includes('➖');
   const isIncoming =
     /Perevod na kartu|Popolnenie|Пополнение|Kirim|Zachislenie|Зачисление/i.test(text) ||
@@ -23,16 +17,14 @@ function parseCardXabarMessage(text, expectedCardLast4 = '5852') {
   if (isOutgoing && !isIncoming) return null;
   if (!isIncoming) return null;
 
-  // Kart son 4 hanesi kontrolu (***5852, *5852 veya 5852)
   if (expectedCardLast4 && !text.includes(expectedCardLast4)) {
     return null;
   }
 
-  // "➕ 3 000.00 UZS", "+ 50,137.00 UZS" veya "+ 10 000 so'm" satirindan tutari cek
-  const amountMatch = text.match(/[➕+]\s*([\d\s.,]+)\s*(?:UZS|so'm|som|сум)/i);
+  // Ozel emoji veya farkli unicode + karakterlerini de yakala
+  const amountMatch = text.match(/(?:[➕+]|Perevod na kartu[^\d]{0,15})\s*([\d\s.,]+)\s*(?:UZS|so'm|som|сум)/i);
   if (!amountMatch) return null;
 
-  // Bosluklari ve binlik/ondalik ayiricilari guvenli sekilde temizle
   let rawNum = amountMatch[1].replace(/\s+/g, '');
   if (rawNum.includes(',') && rawNum.includes('.')) {
     rawNum = rawNum.replace(/,/g, '');
@@ -50,9 +42,6 @@ function parseCardXabarMessage(text, expectedCardLast4 = '5852') {
   };
 }
 
-/**
- * Tek bir mesaji kontrol edip eslesiyorsa isler
- */
 async function processIncomingMessage(message, cardLast4, onPaymentConfirmed, source = 'live') {
   if (!message || !message.message) return;
 
@@ -60,17 +49,18 @@ async function processIncomingMessage(message, cardLast4, onPaymentConfirmed, so
   if (msgId && processedMessageIds.has(msgId)) return;
 
   const parsed = parseCardXabarMessage(message.message, cardLast4);
-  if (!parsed) return;
+  if (!parsed) {
+    // Debug: gelen mesaji logla ki neyin eslesmedigini gorelim
+    const snippet = message.message.replace(/\n/g, ' | ').slice(0, 120);
+    console.log(`[CardXabar][${source}][skip] MsgID=${msgId}: ${snippet}`);
+    return;
+  }
 
   if (msgId) processedMessageIds.add(msgId);
-  console.log(`[CardXabar][${source}] Odeme yakalandi: ${parsed.amount} UZS (MsgID: ${msgId}, Kart: ***${parsed.cardLast4})`);
+  console.log(`[CardXabar][${source}][MATCH] Odeme yakalandi: ${parsed.amount} UZS (MsgID: ${msgId}, Kart: ***${parsed.cardLast4})`);
   await onPaymentConfirmed(parsed.amount, parsed);
 }
 
-/**
- * Telegram Userbot dinleyicisini baslatir
- * Hem canli (NewMessage) hem de her 15 saniyede bir yedek polling ile @CardXabarBot'u tarar.
- */
 async function startCardXabarListener(onPaymentConfirmed) {
   const apiId = Number(process.env.TG_API_ID);
   const apiHash = (process.env.TG_API_HASH || '').trim();
@@ -78,7 +68,7 @@ async function startCardXabarListener(onPaymentConfirmed) {
   const cardLast4 = (process.env.CARD_LAST4 || '5852').trim();
 
   if (!apiId || !apiHash || !sessionStr) {
-    console.warn('[CardXabar] TG_API_ID, TG_API_HASH veya TG_SESSION_STRING eksik. Otomatik CardXabar dinleyici baslatilmadi.');
+    console.warn('[CardXabar] TG_API_ID, TG_API_HASH veya TG_SESSION_STRING eksik.');
     return null;
   }
 
@@ -87,45 +77,44 @@ async function startCardXabarListener(onPaymentConfirmed) {
   });
 
   await client.connect();
-  console.log('[CardXabar] MTProto Userbot baglantisi aktif, @CardXabarBot odemeleri dinleniyor (Live + 15sn Polling)...');
+  console.log(`[CardXabar] Baglanti aktif! Kart son 4: ***${cardLast4} (Live + 15sn Polling + Debug)`);
 
-  // 1) Canli mesaj dinleyici
   client.addEventHandler(async (event) => {
     try {
       const message = event.message;
       if (!message || !message.message) return;
-
       const sender = await message.getSender();
       const username = (sender?.username || '').toLowerCase();
-
       if (username !== 'cardxabarbot') return;
-
       await processIncomingMessage(message, cardLast4, onPaymentConfirmed, 'live');
     } catch (err) {
-      console.error('[CardXabar] Canli mesaj isleme hatasi:', err.message);
+      console.error('[CardXabar] Canli mesaj hatasi:', err.message);
     }
   }, new NewMessage({ incoming: true }));
 
-  // 2) Yedek polling (baglanti kopup yeniden baglandiginda kacirilan mesajlari yakalar)
   const pollRecentMessages = async () => {
     try {
-      if (!client.connected) return;
+      if (!client.connected) {
+        console.log('[CardXabar][poll] Client bagli degil, bekleniyor...');
+        return;
+      }
       const messages = await client.getMessages('CardXabarBot', { limit: 5 });
       const nowSec = Math.floor(Date.now() / 1000);
+      let checked = 0;
 
       for (const msg of messages) {
         if (!msg || !msg.message) continue;
-        // Sadece son 15 dakika icindeki mesajlari kontrol et
         if (msg.date && nowSec - msg.date > 15 * 60) continue;
+        checked++;
         await processIncomingMessage(msg, cardLast4, onPaymentConfirmed, 'poll');
       }
+      console.log(`[CardXabar][poll] Tarama tamamlandi. Kontrol edilen mesaj: ${checked}`);
     } catch (err) {
-      console.error('[CardXabar] Polling hatasi:', err.message);
+      console.error('[CardXabar][poll] Hata:', err.message);
     }
   };
 
-  // Baslangicta 3 saniye sonra ilk tarama, sonra her 15 saniyede bir
-  setTimeout(pollRecentMessages, 3000);
+  setTimeout(pollRecentMessages, 4000);
   setInterval(pollRecentMessages, 15000);
 
   return client;
