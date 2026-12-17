@@ -1208,6 +1208,8 @@ app.post('/api/rent', async (req, res) => {
       category: item.category,
       img: item.img,
       days: d,
+      dailyRateUzs: uzsPerDayNow,
+      tonPerDay: item.tonPerDay,
       totalCost,
       tonAddress: cleanTonAddr,
       deliveryStatus,
@@ -1241,6 +1243,52 @@ app.post('/api/rent', async (req, res) => {
   }
 });
 
+// Ijara muddatini uzaytirish (Extend)
+app.post('/api/rentals/extend', async (req, res) => {
+  try {
+    const { userId, rentalId, addDays } = req.body || {};
+    const uid = getAuthenticatedUserId(req, userId);
+    const u = getUser(uid);
+    const rnt = db.rentals.find(r => r.id === String(rentalId) && r.userId === u.id);
+    if (!rnt) return res.status(404).json({ ok: false, error: 'Ijara topilmadi' });
+
+    const d = Math.min(30, Math.max(1, Number(addDays || 1)));
+    const dailyRate = Number(rnt.dailyRateUzs) || Math.max(500, Math.round((Number(rnt.totalCost || 0) - db.serviceFeeUzs) / Math.max(1, Number(rnt.days || 1))));
+    const extendCost = dailyRate * d;
+
+    if (u.balance < extendCost) {
+      return res.status(400).json({
+        ok: false,
+        error: 'Balans yetarli emas: yana ' + (extendCost - u.balance).toLocaleString('uz-UZ') + " so'm kerak"
+      });
+    }
+
+    u.balance -= extendCost;
+    u.totalSpent += extendCost;
+    rnt.days = Number(rnt.days || 0) + d;
+    rnt.totalCost = Number(rnt.totalCost || 0) + extendCost;
+    rnt.dailyRateUzs = dailyRate;
+    const baseExp = Math.max(Date.now(), Number(rnt.expiresAt || Date.now()));
+    rnt.expiresAt = baseExp + d * 86400000;
+
+    await saveDb();
+
+    await notifyAdmin(
+      '⏱ <b>IJARA MUDDATI UZAYTIRILDI!</b>\n' +
+      'Ijara ID: <code>' + rnt.id + '</code>\n' +
+      'Foydalanuvchi: <b>' + u.name + '</b> (' + (u.username ? '@' + u.username : u.id) + ')\n' +
+      'NFT: <b>' + rnt.name + '</b>\n' +
+      'Qo\'shildi: <b>+' + d + ' kun</b> (Jami: ' + rnt.days + ' kun)\n' +
+      'To\'landi: <b>' + extendCost.toLocaleString('uz-UZ') + " so'm</b>\n" +
+      'TON Hamyon: <code>' + (rnt.tonAddress || 'Kiritilmagan') + '</code>'
+    );
+
+    res.json({ ok: true, rental: rnt, user: u, extendCost });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
 app.post('/api/rentals/link', async (req, res) => {
   try {
     const { userId, rentalId, linkData } = req.body || {};
@@ -1267,7 +1315,7 @@ app.post('/api/rentals/link', async (req, res) => {
     };
 
     await notifyAdmin(
-      '🔗 <b>YANGI "ULASH" SO\'ROVI!</b>\n' +
+      '🔗 <b>YANGI "ULASH" / MANZIL O\'ZGARTIRISH SO\'ROVI!</b>\n' +
       'Ijara ID: <code>' + rnt.id + '</code>\n' +
       'Foydalanuvchi: <b>' + u.name + '</b> (' + (u.username ? '@' + u.username : u.id) + ')\n' +
       'NFT / Username: <b>' + rnt.name + '</b> (' + rnt.days + ' kun)\n' +
@@ -1333,7 +1381,7 @@ async function startServer() {
   await initTreasuryWallet();
 
   app.listen(PORT, () => {
-    console.log('FRENT Market Pro v2.9.2 (AutoRent Fixed) running on port', PORT);
+    console.log('FRENT Market Pro v2.9.3 (Rental Manager & Extend) running on port', PORT);
     fetchBotUsername();
     startCardXabarListener(handleCardXabarAutoDeposit, {
       alreadyProcessedIds: Array.isArray(db.processedCardMsgIds) ? db.processedCardMsgIds : []
