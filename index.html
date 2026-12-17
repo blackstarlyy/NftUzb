@@ -2368,7 +2368,7 @@
       document.getElementById('refCountVal').textContent = Math.max(apiRefCount, refs.length);
       document.getElementById('refEarnedVal').textContent = fmtUzs(apiRefEarned);
       document.getElementById('refList').innerHTML = refs.length === 0
-        ? '<p style="font-size:13px;color:#64748b;">Hali do'stlar taklif qilinmagan</p>'
+        ? '<p style="font-size:13px;color:#64748b;">Hali do\'stlar taklif qilinmagan</p>'
         : refs.map(r => `
           <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #221f38;">
             <div>
@@ -2381,7 +2381,7 @@
 
       const rList = data.rentals || [];
       document.getElementById('rentalsList').innerHTML = rList.length === 0
-        ? '<div class="panel" style="text-align:center;color:#64748b;padding:32px 16px;">Hozircha faol ijaralar yo'q</div>'
+        ? '<div class="panel" style="text-align:center;color:#64748b;padding:32px 16px;">Hozircha faol ijaralar yo\'q</div>'
         : rList.map(r => {
           const isConnected = r.deliveryStatus === 'connected';
           const badgeHtml = isConnected
