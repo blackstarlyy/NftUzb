@@ -328,7 +328,7 @@ async function loadDbFromRedis() {
       });
       if (!resp.ok) continue;
       const data = await resp.json();
-      if (data && data.result !== undefined && data.result !== null) {
+      if (data && data.result !== undefined && data.result !== null && String(data.result).trim() !== '') {
         const parsed = parseRedisValue(data.result);
         if (parsed && typeof parsed === 'object') {
           const mergedUsers = { ...(db.users || {}) };
@@ -341,7 +341,9 @@ async function loadDbFromRedis() {
                 balance: Math.max(Number(lu.balance || 0), Number(ru.balance || 0)),
                 totalSpent: Math.max(Number(lu.totalSpent || 0), Number(ru.totalSpent || 0)),
                 rentCount: Math.max(Number(lu.rentCount || 0), Number(ru.rentCount || 0)),
-                refEarned: Math.max(Number(lu.refEarned || 0), Number(ru.refEarned || 0))
+                refCount: Math.max(Number(lu.refCount || 0), Number(ru.refCount || 0)),
+                refEarned: Math.max(Number(lu.refEarned || 0), Number(ru.refEarned || 0)),
+                referredBy: ru.referredBy || lu.referredBy || ''
               };
             }
           }
@@ -384,7 +386,17 @@ function saveDbToRedis() {
           },
           body: payload
         });
-        if (resp.ok) break;
+        if (resp.ok) {
+          await fetch(UPSTASH_URL + '/set/' + encodeURIComponent(REDIS_DB_KEY + '_bak'), {
+            method: 'POST',
+            headers: {
+              Authorization: 'Bearer ' + UPSTASH_TOKEN,
+              'Content-Type': 'application/json'
+            },
+            body: payload
+          }).catch(() => {});
+          break;
+        }
       } catch (err) {
         if (attempt === 2) console.error('Redis yozish xatosi:', err.message);
       }
