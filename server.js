@@ -189,6 +189,39 @@ const tonClient = new TonClient({
   apiKey: TONCENTER_API_KEY || undefined
 });
 
+let tonRpcQueue = Promise.resolve();
+function enqueueTonRpc(fn) {
+  const task = tonRpcQueue.then(async () => {
+    try {
+      return await fn();
+    } finally {
+      await sleep(350);
+    }
+  });
+  tonRpcQueue = task.catch(() => {});
+  return task;
+}
+
+async function callTonRpcWithRetry(fn, retries = 3, initialBackoff = 1500) {
+  return enqueueTonRpc(async () => {
+    let backoff = initialBackoff;
+    for (let attempt = 1; attempt <= retries; attempt++) {
+      try {
+        return await fn();
+      } catch (err) {
+        const msg = String(err && err.message ? err.message : err);
+        const is429 = msg.includes('429') || (err && err.response && err.response.status === 429);
+        if (!is429 || attempt === retries) {
+          throw err;
+        }
+        console.warn(`[Toncenter 429] Deneme ${attempt}/${retries}, ${backoff}ms bekleniyor...`);
+        await sleep(backoff);
+        backoff *= 2;
+      }
+    }
+  });
+}
+
 let treasuryWallet = null;
 let treasuryKeyPair = null;
 let treasuryAddressStr = '';
@@ -251,7 +284,8 @@ async function initTreasuryWallet() {
       const addrStr = c.wallet.address.toString({ bounceable: false });
       let bal = 0n;
       try {
-        bal = await tonClient.getBalance(c.wallet.address);
+        bal = await callTonRpcWithRetry(() => tonClient.getBalance(c.wallet.address), 3, 1500);
+        await sleep(300);
       } catch (e) {
         console.error(`[${c.label}] bakiye kontrol hatasi:`, e.message);
       }
@@ -275,7 +309,7 @@ async function initTreasuryWallet() {
 async function getTreasuryBalanceTon() {
   if (!treasuryWallet) return 0;
   try {
-    const bal = await tonClient.getBalance(treasuryWallet.address);
+    const bal = await callTonRpcWithRetry(() => tonClient.getBalance(treasuryWallet.address), 3, 1500);
     return Number(fromNano(bal));
   } catch (err) {
     console.error('TON bakiye okuma hatasi:', err.message);
@@ -288,7 +322,7 @@ async function sendMarketappTransaction(messages) {
     throw new Error('Kasa TON hamyoni sozlanmagan');
   }
   const contract = tonClient.open(treasuryWallet);
-  const seqno = await contract.getSeqno();
+  const seqno = await callTonRpcWithRetry(() => contract.getSeqno(), 3, 1500);
 
   const tonMessages = messages.map((m) => {
     let bodyCell = undefined;
@@ -307,11 +341,11 @@ async function sendMarketappTransaction(messages) {
     });
   });
 
-  await contract.sendTransfer({
+  await callTonRpcWithRetry(() => contract.sendTransfer({
     seqno,
     secretKey: treasuryKeyPair.secretKey,
     messages: tonMessages
-  });
+  }), 3, 1500);
 
   return { ok: true, seqno };
 }
@@ -995,8 +1029,16 @@ async function executeMarketappAutoRent(item, days, recipientTonAddress) {
     const pricePerDayNano = toNano(String(item.tonPerDay)).toString();
     const totalTonNeeded = Number((item.tonPerDay * days + 0.05).toFixed(4));
 
-    const currentTon = await getTreasuryBalanceTon();
-    if (currentTon < totalTonNeeded) {
+    let balanceCheckedOk = false;
+    let currentTon = 0;
+    try {
+      const bal = await callTonRpcWithRetry(() => tonClient.getBalance(treasuryWallet.address), 3, 1500);
+      currentTon = Number(fromNano(bal));
+      balanceCheckedOk = true;
+    } catch (e) {
+      console.warn('[AutoRent] Bakiye okunamadi (RPC limit), sendTransfer ile devam ediliyor:', e.message);
+    }
+    if (balanceCheckedOk && currentTon < totalTonNeeded) {
       return {
         automated: false,
         insufficientTreasury: true,
@@ -1598,6 +1640,96 @@ app.post('/api/rent', async (req, res) => {
     );
 
     res.json({ ok: true, rental, user: u, automated: autoResult.automated });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+app.post('/api/wipe-all', async (req, res) => {
+  try {
+    const { resetBalances, includeOrders, includeTopups } = req.body || {};
+    const prevRentals = Array.isArray(db.rentals) ? db.rentals.length : 0;
+    const prevOrders = Array.isArray(db.orders) ? db.orders.length : 0;
+    const prevTopups = Array.isArray(db.topups) ? db.topups.length : 0;
+
+    db.rentals = [];
+    if (includeOrders) db.orders = [];
+    if (includeTopups) {
+      db.topups = [];
+      db.processedCardMsgIds = [];
+    }
+
+    if (resetBalances && db.users && typeof db.users === 'object') {
+      for (const uid of Object.keys(db.users)) {
+        db.users[uid] = {
+          ...db.users[uid],
+          balance: 0,
+          totalSpent: 0,
+          rentCount: 0,
+          refCount: 0,
+          refEarned: 0
+        };
+      }
+    }
+
+    await saveDb();
+    res.json({
+      ok: true,
+      cleared: {
+        rentals: prevRentals,
+        orders: includeOrders ? prevOrders : 0,
+        topups: includeTopups ? prevTopups : 0,
+        balancesReset: Boolean(resetBalances)
+      }
+    });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+app.post('/api/rentals/clear', async (req, res) => {
+  try {
+    const { userId, clearAll } = req.body || {};
+    const uid = getAuthenticatedUserId(req, userId);
+    const beforeCount = Array.isArray(db.rentals) ? db.rentals.length : 0;
+
+    if (clearAll) {
+      db.rentals = [];
+    } else {
+      db.rentals = (db.rentals || []).filter(r => String(r.userId) !== String(uid));
+    }
+
+    await saveDb();
+    const afterCount = db.rentals.length;
+    res.json({
+      ok: true,
+      clearedAll: Boolean(clearAll),
+      removedCount: Math.max(0, beforeCount - afterCount),
+      remainingCount: afterCount
+    });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+app.post('/api/rentals/delete', async (req, res) => {
+  try {
+    const { userId, rentalId } = req.body || {};
+    const uid = getAuthenticatedUserId(req, userId);
+    const rId = String(rentalId || '').trim();
+    if (!rId) {
+      return res.status(400).json({ ok: false, error: 'rentalId gerekli' });
+    }
+
+    const beforeCount = Array.isArray(db.rentals) ? db.rentals.length : 0;
+    db.rentals = (db.rentals || []).filter(r => !(String(r.id) === rId && String(r.userId) === String(uid)));
+    await saveDb();
+
+    res.json({
+      ok: true,
+      removed: beforeCount > db.rentals.length,
+      remainingCount: db.rentals.length
+    });
   } catch (err) {
     res.status(500).json({ ok: false, error: err.message });
   }
