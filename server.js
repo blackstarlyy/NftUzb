@@ -666,6 +666,32 @@ app.post('/bot/webhook', async (req, res) => {
           body: JSON.stringify({ callback_query_id: cq.id, text: '✅ Ulandi deb belgilandi!' })
         }).catch(() => {});
       }
+      if (dataStr.startsWith('rnt_retry_')) {
+        const rntId = dataStr.replace('rnt_retry_', '');
+        const rnt = db.rentals.find(r => r.id === rntId);
+        if (rnt) {
+          const item = cachedCatalog.find(x => x.id === String(rnt.itemId)) || {
+            id: rnt.itemId,
+            address: rnt.itemId,
+            name: rnt.name,
+            tonPerDay: Math.max(0.005, (Number(rnt.totalCost || 2750) - db.serviceFeeUzs) / Math.max(1, Number(rnt.days || 1)) / db.rateUzs)
+          };
+          const retryRes = await executeMarketappAutoRent(item, rnt.days || 1, rnt.tonAddress || '');
+          if (retryRes.automated) {
+            rnt.deliveryStatus = 'connected';
+            rnt.txSeqno = retryRes.txSeqno || null;
+            await saveDb();
+            await sendTg(cq.message.chat.id, '⚡ <b>Avto-ijara muvaffaqiyatli bajarildi!</b>\nID: <code>' + rnt.id + '</code>\nSeqno: <code>' + (retryRes.txSeqno || '-') + '</code>');
+          } else {
+            await sendTg(cq.message.chat.id, '❌ <b>Avto-ijara hali ham bajarilmadi:</b>\n<code>' + (retryRes.reason || 'unknown') + '</code>');
+          }
+        }
+        await fetch('https://api.telegram.org/bot' + BOT_TOKEN + '/answerCallbackQuery', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ callback_query_id: cq.id, text: 'Avto-ijara tekshirildi' })
+        }).catch(() => {});
+      }
       if (dataStr.startsWith('ord_done_')) {
         const ordId = dataStr.replace('ord_done_', '');
         const ord = db.orders.find(o => o.id === ordId);
@@ -899,11 +925,19 @@ async function requestMarketappUrl(targetUrl, options = {}) {
 }
 
 async function executeMarketappAutoRent(item, days, recipientTonAddress) {
+  const nftAddr = String(item.address || item.id || '').trim();
+  const orderId = String(item.orderId || '').trim();
+
   if (!MARKETAPP_TOKEN || !treasuryWallet) {
-    return { automated: false, reason: 'wallet_or_token_missing' };
+    return {
+      automated: false,
+      reason: 'wallet_or_token_missing',
+      hasToken: Boolean(MARKETAPP_TOKEN),
+      hasWallet: Boolean(treasuryWallet),
+      treasuryAddress: treasuryAddressStr || ''
+    };
   }
 
-  const nftAddr = String(item.address || item.id || '').trim();
   if (!nftAddr) {
     return { automated: false, reason: 'missing_nft_address' };
   }
@@ -917,38 +951,91 @@ async function executeMarketappAutoRent(item, days, recipientTonAddress) {
     return {
       automated: false,
       insufficientTreasury: true,
-      reason: `Kasa TON balans yetarli emas (${currentTon.toFixed(2)} TON < ${totalTonNeeded} TON)`
+      reason: `Kasa TON balans yetarli emas (${currentTon.toFixed(4)} TON < ${totalTonNeeded} TON, hamyon: ${treasuryAddressStr})`
     };
   }
 
-  try {
-    const url = `https://api.marketapp.org/v1/rent/${encodeURIComponent(nftAddr)}/pay/`;
-    const body = {
-      duration: durationSec,
-      price_per_day: pricePerDayNano,
-      sale_during_rent: false
-    };
-
-    const resp = await requestMarketappUrl(url, { method: 'POST', body });
-    const rawText = await resp.text();
-    if (!resp.ok) {
-      return { automated: false, reason: `MarketApp HTTP ${resp.status}: ${rawText.slice(0, 150)}` };
+  const candidateEndpoints = [
+    {
+      url: `https://api.marketapp.org/v1/rent/${encodeURIComponent(nftAddr)}/pay/`,
+      body: {
+        duration: durationSec,
+        price_per_day: pricePerDayNano,
+        sale_during_rent: false,
+        ...(recipientTonAddress ? { recipient: recipientTonAddress, renter_address: recipientTonAddress, address: recipientTonAddress } : {})
+      }
+    },
+    ...(orderId ? [{
+      url: `https://api.marketapp.org/v1/rent/orders/${encodeURIComponent(orderId)}/pay/`,
+      body: {
+        duration: durationSec,
+        price_per_day: pricePerDayNano,
+        sale_during_rent: false,
+        ...(recipientTonAddress ? { recipient: recipientTonAddress, renter_address: recipientTonAddress, address: recipientTonAddress } : {})
+      }
+    }] : []),
+    {
+      url: `https://api.marketapp.org/v1/rent/${encodeURIComponent(nftAddr)}/rent/`,
+      body: {
+        duration: durationSec,
+        price_per_day: pricePerDayNano,
+        ...(recipientTonAddress ? { recipient: recipientTonAddress, renter_address: recipientTonAddress, address: recipientTonAddress } : {})
+      }
     }
+  ];
 
-    const data = JSON.parse(rawText);
-    const txMessages = data && data.transaction && Array.isArray(data.transaction.messages)
-      ? data.transaction.messages
-      : [];
+  let lastErr = 'no_endpoint_matched';
+  for (const ep of candidateEndpoints) {
+    try {
+      const resp = await requestMarketappUrl(ep.url, { method: 'POST', body: ep.body });
+      const rawText = await resp.text();
+      console.log('[AutoRent] Endpoint:', ep.url, 'HTTP:', resp.status, 'Resp:', rawText.slice(0, 300));
 
-    if (txMessages.length === 0) {
-      return { automated: false, reason: 'transaction.messages bos geldi' };
+      if (!resp.ok) {
+        lastErr = `HTTP ${resp.status} (${ep.url}): ${rawText.slice(0, 140)}`;
+        continue;
+      }
+
+      let data = {};
+      try {
+        data = JSON.parse(rawText);
+      } catch (e) {
+        lastErr = `JSON parse xatosi (${ep.url}): ${rawText.slice(0, 120)}`;
+        continue;
+      }
+
+      const txMessages =
+        (data && data.transaction && Array.isArray(data.transaction.messages) && data.transaction.messages) ||
+        (data && Array.isArray(data.messages) && data.messages) ||
+        (data && data.tx && Array.isArray(data.tx.messages) && data.tx.messages) ||
+        [];
+
+      if (txMessages.length > 0) {
+        const tx = await sendMarketappTransaction(txMessages);
+        return {
+          automated: true,
+          txSeqno: tx.seqno,
+          payTo: txMessages[0].address,
+          payAmount: fromNano(BigInt(txMessages[0].amount)),
+          endpoint: ep.url
+        };
+      }
+
+      if (data && (data.ok === true || data.success === true || data.status === 'ok' || data.status === 'paid' || data.rent_id || data.order_id)) {
+        return {
+          automated: true,
+          txSeqno: data.seqno || data.tx_hash || null,
+          endpoint: ep.url
+        };
+      }
+
+      lastErr = `Transaction/status topilmadi (${ep.url}): ${rawText.slice(0, 140)}`;
+    } catch (err) {
+      lastErr = `${ep.url} -> ${err.message}`;
     }
-
-    const tx = await sendMarketappTransaction(txMessages);
-    return { automated: true, txSeqno: tx.seqno, payTo: txMessages[0].address, payAmount: fromNano(BigInt(txMessages[0].amount)) };
-  } catch (err) {
-    return { automated: false, reason: err.message };
   }
+
+  return { automated: false, reason: lastErr };
 }
 
 async function fetchAllPagesForCategory(endpoint, category) {
@@ -1404,7 +1491,10 @@ app.post('/api/rent', async (req, res) => {
 
     const adminMarkup = {
       inline_keyboard: [
-        [{ text: '✅ Ulandi (Tasdiqlash)', callback_data: 'rnt_done_' + rentalId }]
+        [
+          { text: '🔁 Avto-ijarani urinish', callback_data: 'rnt_retry_' + rentalId },
+          { text: '✅ Ulandi (Tasdiqlash)', callback_data: 'rnt_done_' + rentalId }
+        ]
       ]
     };
 
@@ -1414,7 +1504,7 @@ app.post('/api/rent', async (req, res) => {
       'Foydalanuvchi: <b>' + u.name + '</b> (' + (u.username ? '@' + u.username : u.id) + ')\n' +
       'NFT: <b>' + item.name + '</b> (' + d + ' kun)\n' +
       'TON Hamyon: <code>' + (cleanTonAddr || 'Kiritilmagan (Ulash tugmasi orqali)') + '</code>\n' +
-      'Holat: <b>' + (autoResult.automated ? '✅ Avto-yuborildi' : '⏳ Ulash kutilmoqda') + '</b>\n' +
+      'Holat: <b>' + (autoResult.automated ? '✅ Avto-yuborildi' : '⏳ Ulash kutilmoqda (' + (autoResult.reason || 'auto_off') + ')') + '</b>\n' +
       'Jami: <b>' + totalCost.toLocaleString('uz-UZ') + " so'm</b>",
       autoResult.automated ? null : adminMarkup
     );
@@ -1517,7 +1607,10 @@ async function startServer() {
   await initTreasuryWallet();
 
   app.listen(PORT, () => {
-    console.log('FRENT Market Pro v2.9.2 (AutoRent Fixed) running on port', PORT);
+    console.log('FRENT Market Pro v2.9.3 (AutoRent Debug) running on port', PORT);
+    console.log('[Config Check] MARKETAPP_TOKEN:', MARKETAPP_TOKEN ? 'SET (' + MARKETAPP_TOKEN.length + ' chars)' : 'MISSING');
+    console.log('[Config Check] TON_WALLET_MNEMONIC:', TON_WALLET_MNEMONIC ? 'SET (' + TON_WALLET_MNEMONIC.split(/\s+/).filter(Boolean).length + ' words)' : 'MISSING');
+    console.log('[Config Check] Treasury Wallet:', treasuryWallet ? treasuryAddressStr + ' [' + treasuryWalletVersion + ']' : 'NOT INITIALIZED');
     fetchBotUsername();
     startCardXabarListener(handleCardXabarAutoDeposit, {
       alreadyProcessedIds: Array.isArray(db.processedCardMsgIds) ? db.processedCardMsgIds : []
