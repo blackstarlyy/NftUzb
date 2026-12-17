@@ -1,6 +1,7 @@
 const { TelegramClient } = require('telegram');
 const { StringSession } = require('telegram/sessions');
 const { NewMessage } = require('telegram/events');
+const { ConnectionTCPObfuscated } = require('telegram/network/connection/TCPObfuscated');
 
 const processedMessageIds = new Set();
 
@@ -83,41 +84,21 @@ async function startCardXabarListener(onPaymentConfirmed) {
 
   const client = new TelegramClient(new StringSession(sessionStr), apiId, apiHash, {
     connectionRetries: 5,
-    useWSS: true
+    connection: ConnectionTCPObfuscated
   });
 
-  // Baglanti denemesi (timeout korumali)
   try {
-    console.log('[CardXabar] Telegram MTProto baglantisi kuruluyor (WSS)...');
+    console.log('[CardXabar] Telegram MTProto baglantisi kuruluyor (TCPObfuscated)...');
     await connectWithTimeout(client, 15000);
     console.log('[CardXabar] Baglanti BASARILI! @CardXabarBot dinleniyor...');
   } catch (err) {
-    console.error('[CardXabar] Ilk baglanti hatasi:', err.message);
-    console.log('[CardXabar] WSS olmadan tekrar deneniyor...');
-    try {
-      await client.disconnect().catch(() => {});
-    } catch (e) {}
-
-    const tcpClient = new TelegramClient(new StringSession(sessionStr), apiId, apiHash, {
-      connectionRetries: 5,
-      useWSS: false
-    });
-    return attachHandlersAndPoll(tcpClient, cardLast4, onPaymentConfirmed);
+    console.error('[CardXabar] TCPObfuscated baglanti hatasi:', err.message);
   }
 
   return attachHandlersAndPoll(client, cardLast4, onPaymentConfirmed);
 }
 
 async function attachHandlersAndPoll(client, cardLast4, onPaymentConfirmed) {
-  if (!client.connected) {
-    try {
-      await connectWithTimeout(client, 15000);
-      console.log('[CardXabar] TCP baglantisi BASARILI!');
-    } catch (err) {
-      console.error('[CardXabar] TCP baglanti hatasi:', err.message);
-    }
-  }
-
   client.addEventHandler(async (event) => {
     try {
       const message = event.message;
