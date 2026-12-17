@@ -283,6 +283,14 @@ async function getTreasuryBalanceTon() {
   }
 }
 
+function tonToNanoString(val) {
+  const num = Number(val);
+  if (!Number.isFinite(num) || num <= 0) {
+    return toNano('0.005').toString();
+  }
+  return toNano(num.toFixed(9).replace(/\.?0+$/, '')).toString();
+}
+
 async function sendMarketappTransaction(messages) {
   if (!treasuryWallet || !treasuryKeyPair) {
     throw new Error('Kasa TON hamyoni sozlanmagan');
@@ -299,12 +307,24 @@ async function sendMarketappTransaction(messages) {
         bodyCell = undefined;
       }
     }
-    return internal({
+    let initData = undefined;
+    if (m.stateInit) {
+      try {
+        initData = Cell.fromBase64(m.stateInit);
+      } catch (e) {
+        initData = undefined;
+      }
+    }
+    const msgObj = {
       to: Address.parse(m.address),
       value: BigInt(m.amount),
       bounce: false,
       body: bodyCell
-    });
+    };
+    if (initData) {
+      msgObj.init = initData;
+    }
+    return internal(msgObj);
   });
 
   await contract.sendTransfer({
@@ -676,7 +696,7 @@ app.post('/bot/webhook', async (req, res) => {
             name: rnt.name,
             tonPerDay: Math.max(0.005, (Number(rnt.totalCost || 2750) - db.serviceFeeUzs) / Math.max(1, Number(rnt.days || 1)) / db.rateUzs)
           };
-          const retryRes = await executeMarketappAutoRent(item, rnt.days || 1, rnt.tonAddress || '');
+          const retryRes = await executeMarketappAutoRent(item, rnt.days || 1);
           if (retryRes.automated) {
             rnt.deliveryStatus = 'connected';
             rnt.txSeqno = retryRes.txSeqno || null;
@@ -924,9 +944,8 @@ async function requestMarketappUrl(targetUrl, options = {}) {
   }
 }
 
-async function executeMarketappAutoRent(item, days, recipientTonAddress) {
+async function executeMarketappAutoRent(item, days) {
   const nftAddr = String(item.address || item.id || '').trim();
-  const orderId = String(item.orderId || '').trim();
 
   if (!MARKETAPP_TOKEN || !treasuryWallet) {
     return {
@@ -943,7 +962,7 @@ async function executeMarketappAutoRent(item, days, recipientTonAddress) {
   }
 
   const durationSec = Number(days) * 86400;
-  const pricePerDayNano = toNano(String(item.tonPerDay)).toString();
+  const pricePerDayNano = tonToNanoString(item.tonPerDay);
   const totalTonNeeded = Number((item.tonPerDay * days + 0.05).toFixed(4));
 
   const currentTon = await getTreasuryBalanceTon();
@@ -955,87 +974,120 @@ async function executeMarketappAutoRent(item, days, recipientTonAddress) {
     };
   }
 
-  const candidateEndpoints = [
-    {
-      url: `https://api.marketapp.org/v1/rent/${encodeURIComponent(nftAddr)}/pay/`,
-      body: {
-        duration: durationSec,
-        price_per_day: pricePerDayNano,
-        sale_during_rent: false,
-        ...(recipientTonAddress ? { recipient: recipientTonAddress, renter_address: recipientTonAddress, address: recipientTonAddress } : {})
-      }
-    },
-    ...(orderId ? [{
-      url: `https://api.marketapp.org/v1/rent/orders/${encodeURIComponent(orderId)}/pay/`,
-      body: {
-        duration: durationSec,
-        price_per_day: pricePerDayNano,
-        sale_during_rent: false,
-        ...(recipientTonAddress ? { recipient: recipientTonAddress, renter_address: recipientTonAddress, address: recipientTonAddress } : {})
-      }
-    }] : []),
-    {
-      url: `https://api.marketapp.org/v1/rent/${encodeURIComponent(nftAddr)}/rent/`,
-      body: {
-        duration: durationSec,
-        price_per_day: pricePerDayNano,
-        ...(recipientTonAddress ? { recipient: recipientTonAddress, renter_address: recipientTonAddress, address: recipientTonAddress } : {})
-      }
-    }
-  ];
+  const payUrl = `https://api.marketapp.org/v1/rent/${encodeURIComponent(nftAddr)}/pay/`;
+  const payBody = {
+    duration: durationSec,
+    price_per_day: pricePerDayNano,
+    sale_during_rent: false
+  };
 
-  let lastErr = 'no_endpoint_matched';
-  for (const ep of candidateEndpoints) {
+  try {
+    const resp = await requestMarketappUrl(payUrl, { method: 'POST', body: payBody });
+    const rawText = await resp.text();
+    console.log('[AutoRent] POST', payUrl, 'HTTP:', resp.status, 'Resp:', rawText.slice(0, 300));
+
+    if (!resp.ok) {
+      return {
+        automated: false,
+        reason: `HTTP ${resp.status} (${payUrl}): ${rawText.slice(0, 160)}`
+      };
+    }
+
+    let data = {};
     try {
-      const resp = await requestMarketappUrl(ep.url, { method: 'POST', body: ep.body });
-      const rawText = await resp.text();
-      console.log('[AutoRent] Endpoint:', ep.url, 'HTTP:', resp.status, 'Resp:', rawText.slice(0, 300));
-
-      if (!resp.ok) {
-        lastErr = `HTTP ${resp.status} (${ep.url}): ${rawText.slice(0, 140)}`;
-        continue;
-      }
-
-      let data = {};
-      try {
-        data = JSON.parse(rawText);
-      } catch (e) {
-        lastErr = `JSON parse xatosi (${ep.url}): ${rawText.slice(0, 120)}`;
-        continue;
-      }
-
-      const txMessages =
-        (data && data.transaction && Array.isArray(data.transaction.messages) && data.transaction.messages) ||
-        (data && Array.isArray(data.messages) && data.messages) ||
-        (data && data.tx && Array.isArray(data.tx.messages) && data.tx.messages) ||
-        [];
-
-      if (txMessages.length > 0) {
-        const tx = await sendMarketappTransaction(txMessages);
-        return {
-          automated: true,
-          txSeqno: tx.seqno,
-          payTo: txMessages[0].address,
-          payAmount: fromNano(BigInt(txMessages[0].amount)),
-          endpoint: ep.url
-        };
-      }
-
-      if (data && (data.ok === true || data.success === true || data.status === 'ok' || data.status === 'paid' || data.rent_id || data.order_id)) {
-        return {
-          automated: true,
-          txSeqno: data.seqno || data.tx_hash || null,
-          endpoint: ep.url
-        };
-      }
-
-      lastErr = `Transaction/status topilmadi (${ep.url}): ${rawText.slice(0, 140)}`;
-    } catch (err) {
-      lastErr = `${ep.url} -> ${err.message}`;
+      data = JSON.parse(rawText);
+    } catch (e) {
+      return { automated: false, reason: `JSON parse xatosi (${payUrl}): ${rawText.slice(0, 120)}` };
     }
+
+    const txMessages = (data && data.transaction && Array.isArray(data.transaction.messages))
+      ? data.transaction.messages
+      : [];
+
+    if (txMessages.length > 0) {
+      const tx = await sendMarketappTransaction(txMessages);
+      return {
+        automated: true,
+        txSeqno: tx.seqno,
+        payTo: txMessages[0].address,
+        payAmount: fromNano(BigInt(txMessages[0].amount)),
+        endpoint: payUrl
+      };
+    }
+
+    return { automated: false, reason: `Transaction messages topilmadi (${payUrl}): ${rawText.slice(0, 140)}` };
+  } catch (err) {
+    return { automated: false, reason: `${payUrl} -> ${err.message}` };
+  }
+}
+
+async function executeMarketappAutoExtend(item, extraDays) {
+  const nftAddr = String(item.address || item.id || '').trim();
+
+  if (!MARKETAPP_TOKEN || !treasuryWallet) {
+    return { automated: false, reason: 'wallet_or_token_missing' };
+  }
+  if (!nftAddr) {
+    return { automated: false, reason: 'missing_nft_address' };
   }
 
-  return { automated: false, reason: lastErr };
+  const durationSec = Number(extraDays) * 86400;
+  const pricePerDayNano = tonToNanoString(item.tonPerDay);
+  const totalTonNeeded = Number((item.tonPerDay * extraDays + 0.05).toFixed(4));
+
+  const currentTon = await getTreasuryBalanceTon();
+  if (currentTon < totalTonNeeded) {
+    return {
+      automated: false,
+      insufficientTreasury: true,
+      reason: `Kasa TON balans yetarli emas (${currentTon.toFixed(4)} TON < ${totalTonNeeded} TON, hamyon: ${treasuryAddressStr})`
+    };
+  }
+
+  const extendUrl = `https://api.marketapp.org/v1/rent/${encodeURIComponent(nftAddr)}/extend/`;
+  const extendBody = {
+    duration: durationSec,
+    price_per_day: pricePerDayNano
+  };
+
+  try {
+    const resp = await requestMarketappUrl(extendUrl, { method: 'POST', body: extendBody });
+    const rawText = await resp.text();
+    console.log('[AutoExtend] POST', extendUrl, 'HTTP:', resp.status, 'Resp:', rawText.slice(0, 300));
+
+    if (!resp.ok) {
+      return {
+        automated: false,
+        reason: `HTTP ${resp.status} (${extendUrl}): ${rawText.slice(0, 160)}`
+      };
+    }
+
+    let data = {};
+    try {
+      data = JSON.parse(rawText);
+    } catch (e) {
+      return { automated: false, reason: `JSON parse xatosi (${extendUrl}): ${rawText.slice(0, 120)}` };
+    }
+
+    const txMessages = (data && data.transaction && Array.isArray(data.transaction.messages))
+      ? data.transaction.messages
+      : [];
+
+    if (txMessages.length > 0) {
+      const tx = await sendMarketappTransaction(txMessages);
+      return {
+        automated: true,
+        txSeqno: tx.seqno,
+        payTo: txMessages[0].address,
+        payAmount: fromNano(BigInt(txMessages[0].amount)),
+        endpoint: extendUrl
+      };
+    }
+
+    return { automated: false, reason: `Transaction messages topilmadi (${extendUrl}): ${rawText.slice(0, 140)}` };
+  } catch (err) {
+    return { automated: false, reason: `${extendUrl} -> ${err.message}` };
+  }
 }
 
 async function fetchAllPagesForCategory(endpoint, category) {
@@ -1411,21 +1463,30 @@ app.post('/api/rentals/extend', async (req, res) => {
     rnt.expiresAt = baseExp + extraDays * 86400000;
     rnt.extendedAt = Date.now();
 
-    if (catItem && rnt.tonAddress && MARKETAPP_TOKEN && treasuryWallet) {
-      await executeMarketappAutoRent(catItem, extraDays, rnt.tonAddress).catch(() => {});
+    let extendResult = { automated: false };
+    const targetItem = catItem || {
+      id: rnt.itemId,
+      address: rnt.itemId,
+      name: rnt.name,
+      tonPerDay: Math.max(0.005, dailyRate / db.rateUzs)
+    };
+    if (MARKETAPP_TOKEN && treasuryWallet) {
+      extendResult = await executeMarketappAutoExtend(targetItem, extraDays).catch((err) => ({ automated: false, reason: err.message }));
+      if (extendResult.txSeqno) rnt.txSeqno = extendResult.txSeqno;
     }
 
     await saveDb();
 
     await notifyAdmin(
-      '⏱ <b>IJARA MUDDATI UZAYTIRILDI!</b>\n' +
+      (extendResult.automated ? '⚡ <b>AVTOMATIK IJARA UZAYTIRILDI!</b>' : '⏱ <b>IJARA MUDDATI UZAYTIRILDI!</b>') + '\n' +
       'ID: <code>' + rnt.id + '</code>\n' +
       'Foydalanuvchi: <b>' + u.name + '</b> (' + (u.username ? '@' + u.username : u.id) + ')\n' +
       'NFT: <b>' + rnt.name + '</b> (+' + extraDays + ' kun -> jami ' + rnt.days + ' kun)\n' +
+      'Holat: <b>' + (extendResult.automated ? '✅ Avto-uzaytirildi' : '⏳ ' + (extendResult.reason || 'auto_off')) + '</b>\n' +
       'Qo\'shimcha to\'lov: <b>' + extendCost.toLocaleString('uz-UZ') + " so'm</b>"
     );
 
-    res.json({ ok: true, rental: rnt, user: u, extendCost });
+    res.json({ ok: true, rental: rnt, user: u, extendCost, automated: extendResult.automated });
   } catch (err) {
     res.status(500).json({ ok: false, error: err.message });
   }
@@ -1452,7 +1513,7 @@ app.post('/api/rent', async (req, res) => {
       return res.status(400).json({ ok: false, error: 'Balans yetarli emas' });
     }
 
-    const autoResult = await executeMarketappAutoRent(item, d, cleanTonAddr);
+    const autoResult = await executeMarketappAutoRent(item, d);
 
     if (autoResult.insufficientTreasury) {
       await notifyAdmin('⚠️ <b>DIQQAT: Kasa TON hamyonda mablag\' yetarli emas!</b>\n' + autoResult.reason);
@@ -1607,7 +1668,7 @@ async function startServer() {
   await initTreasuryWallet();
 
   app.listen(PORT, () => {
-    console.log('FRENT Market Pro v2.9.3 (AutoRent Debug) running on port', PORT);
+    console.log('FRENT Market Pro v2.9.4 (Marketapp Pay & Extend Fixed) running on port', PORT);
     console.log('[Config Check] MARKETAPP_TOKEN:', MARKETAPP_TOKEN ? 'SET (' + MARKETAPP_TOKEN.length + ' chars)' : 'MISSING');
     console.log('[Config Check] TON_WALLET_MNEMONIC:', TON_WALLET_MNEMONIC ? 'SET (' + TON_WALLET_MNEMONIC.split(/\s+/).filter(Boolean).length + ' words)' : 'MISSING');
     console.log('[Config Check] Treasury Wallet:', treasuryWallet ? treasuryAddressStr + ' [' + treasuryWalletVersion + ']' : 'NOT INITIALIZED');
