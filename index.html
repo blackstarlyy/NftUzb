@@ -820,28 +820,35 @@
       text-shadow: 0 0 10px rgba(232, 121, 249, 0.65);
     }
 
-    /* Sleek Ijaralarim Cards & Detail Modal */
+    /* Premium Minimal Ijaralarim Cards (No Emojis) */
     .rental-card-sleek {
-      background: linear-gradient(145deg, #151a28, #101420);
-      border: 1px solid #232a3d;
+      background: linear-gradient(180deg, rgba(22, 27, 40, 0.92) 0%, rgba(14, 17, 26, 0.96) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.08);
       border-radius: 18px;
-      padding: 14px;
-      margin-bottom: 11px;
+      padding: 15px;
+      margin-bottom: 12px;
       cursor: pointer;
-      transition: border-color 0.15s, transform 0.15s;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.14s ease, border-color 0.14s ease;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
     }
-    .rental-card-sleek:active { transform: scale(0.985); border-color: #38bdf8; }
+    .rental-card-sleek:active {
+      transform: scale(0.985);
+      border-color: rgba(56, 189, 248, 0.45);
+    }
     .rc-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      margin-bottom: 8px;
+      margin-bottom: 12px;
     }
     .rc-title {
-      font-size: 14.5px;
+      font-size: 15.5px;
       font-weight: 800;
-      color: #fff;
+      letter-spacing: -0.2px;
+      color: #f8fafc;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -852,46 +859,88 @@
       flex-shrink: 0;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
       padding: 4px 10px;
       border-radius: 999px;
       font-size: 11px;
-      font-weight: 800;
+      font-weight: 700;
+      letter-spacing: 0.1px;
+    }
+    .rc-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      flex-shrink: 0;
     }
     .rc-badge-wait {
-      background: rgba(245, 158, 11, 0.14);
-      border: 1px solid rgba(245, 158, 11, 0.35);
-      color: #fbbf24;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.28);
+      color: #fcd34d;
+    }
+    .rc-badge-wait .rc-dot {
+      background: #f59e0b;
+      box-shadow: 0 0 8px rgba(245, 158, 11, 0.85);
     }
     .rc-badge-ok {
-      background: rgba(16, 185, 129, 0.14);
-      border: 1px solid rgba(16, 185, 129, 0.35);
-      color: #34d399;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.28);
+      color: #6ee7b7;
     }
-    .rc-meta-row {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 6px;
-      font-size: 11.5px;
-      color: #94a3b8;
-      margin-bottom: 10px;
+    .rc-badge-ok .rc-dot {
+      background: #10b981;
+      box-shadow: 0 0 8px rgba(16, 185, 129, 0.85);
     }
-    .rc-chip {
-      background: #0b0f19;
-      border: 1px solid #1e2538;
-      border-radius: 8px;
-      padding: 3px 8px;
-      color: #cbd5e1;
-      font-weight: 600;
+    .rc-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
     }
-    .rc-chip-time {
-      color: #38bdf8;
-      border-color: rgba(56, 189, 248, 0.28);
-      background: rgba(56, 189, 248, 0.08);
+    .rc-stat {
+      background: rgba(9, 12, 20, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 12px;
+      padding: 8px 10px;
+    }
+    .rc-stat small {
+      display: block;
+      font-size: 9.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: #64748b;
+      margin-bottom: 3px;
+    }
+    .rc-stat b {
+      display: block;
+      font-size: 12px;
+      font-weight: 800;
+      color: #e2e8f0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .rc-stat.accent b {
+      color: #7dd3fc;
+    }
+    .rc-progress {
+      width: 100%;
+      height: 3px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      overflow: hidden;
+      margin-bottom: 11px;
+    }
+    .rc-progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #38bdf8, #6366f1);
+    }
+    .rc-progress-fill.wait {
+      background: linear-gradient(90deg, #f59e0b, #fbbf24);
     }
     .rc-foot {
-      padding-top: 9px;
+      padding-top: 10px;
       border-top: 1px solid rgba(255, 255, 255, 0.06);
       display: flex;
       align-items: center;
@@ -899,6 +948,7 @@
       gap: 8px;
     }
     .rc-addr {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 11px;
       color: #64748b;
       white-space: nowrap;
@@ -906,9 +956,16 @@
       text-overflow: ellipsis;
     }
     .rc-manage {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
       font-size: 12px;
-      font-weight: 800;
-      color: #38bdf8;
+      font-weight: 700;
+      color: #e2e8f0;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      padding: 5px 10px;
+      border-radius: 9px;
       white-space: nowrap;
       flex-shrink: 0;
     }
@@ -2681,22 +2738,51 @@
         : rList.map(r => {
           const isConnected = r.deliveryStatus === 'connected';
           const badgeHtml = isConnected
-            ? `<span class="rc-badge rc-badge-ok">✅ ${currentLang === 'ru' ? 'Подключено' : 'Ulangan'}</span>`
-            : `<span class="rc-badge rc-badge-wait">⏳ ${currentLang === 'ru' ? 'Ожидает' : 'Kutilmoqda'}</span>`;
+            ? `<span class="rc-badge rc-badge-ok"><span class="rc-dot"></span>${currentLang === 'ru' ? 'Подключено' : 'Ulangan'}</span>`
+            : `<span class="rc-badge rc-badge-wait"><span class="rc-dot"></span>${currentLang === 'ru' ? 'Ожидает' : 'Kutilmoqda'}</span>`;
+          const totalMs = Math.max(1, Number(r.days || 1) * 86400000);
+          const leftMs = Math.max(0, Number(r.expiresAt || 0) - Date.now());
+          const pct = Math.max(6, Math.min(100, Math.round((leftMs / totalMs) * 100)));
+          const timeLbl = currentLang === 'ru' ? 'Осталось' : 'Qoldi';
+          const durLbl = currentLang === 'ru' ? 'Срок' : 'Muddat';
+          const priceLbl = currentLang === 'ru' ? 'Сумма' : 'Summa';
+          const addrText = r.tonAddress
+            ? (r.tonAddress.slice(0, 8) + '...' + r.tonAddress.slice(-6))
+            : (currentLang === 'ru' ? 'Кошелёк не указан' : 'Hamyon ulanmagan');
+          const shortLeft = (() => {
+            const diff = leftMs;
+            if (diff <= 0) return currentLang === 'ru' ? 'Истёк' : 'Tugagan';
+            const d = Math.floor(diff / 86400000);
+            const h = Math.floor((diff % 86400000) / 3600000);
+            if (currentLang === 'ru') return d > 0 ? `${d}д ${h}ч` : `${h}ч`;
+            return d > 0 ? `${d}k ${h}s` : `${h}s`;
+          })();
           return `
           <div class="rental-card-sleek" onclick="openRentalDetail('${r.id}')">
             <div class="rc-top">
               <div class="rc-title">${r.name}</div>
               ${badgeHtml}
             </div>
-            <div class="rc-meta-row">
-              <span class="rc-chip">${r.days} ${tr.daysUnit}</span>
-              <span class="rc-chip">${fmtUzs(r.totalCost)}</span>
-              <span class="rc-chip rc-chip-time">⏱ ${formatTimeLeft(r.expiresAt)}</span>
+            <div class="rc-stats-grid">
+              <div class="rc-stat">
+                <small>${durLbl}</small>
+                <b>${r.days} ${tr.daysUnit}</b>
+              </div>
+              <div class="rc-stat">
+                <small>${priceLbl}</small>
+                <b>${fmtNum(r.totalCost)}</b>
+              </div>
+              <div class="rc-stat accent">
+                <small>${timeLbl}</small>
+                <b>${shortLeft}</b>
+              </div>
+            </div>
+            <div class="rc-progress">
+              <div class="rc-progress-fill ${isConnected ? '' : 'wait'}" style="width:${pct}%"></div>
             </div>
             <div class="rc-foot">
-              <span class="rc-addr">${r.tonAddress ? ('TON: ' + r.tonAddress.slice(0, 12) + '...') : (currentLang === 'ru' ? 'Кошелёк не указан' : 'Hamyon ulanmagan')}</span>
-              <span class="rc-manage">${currentLang === 'ru' ? 'Управлять ›' : 'Boshqarish ›'}</span>
+              <span class="rc-addr">${addrText}</span>
+              <span class="rc-manage">${currentLang === 'ru' ? 'Управлять' : 'Boshqarish'} <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
             </div>
           </div>
         `;
