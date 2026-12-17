@@ -527,18 +527,84 @@
 
     .red-alert {
       display: none;
-      margin-top: 10px;
-      background: rgba(239, 68, 68, 0.16);
-      border: 1.5px solid #ef4444;
-      color: #fca5a5;
-      border-radius: 12px;
-      padding: 10px 12px;
+      margin-top: 12px;
+      background: linear-gradient(135deg, rgba(24, 16, 48, 0.96), rgba(45, 16, 62, 0.94));
+      border: 1.5px solid rgba(244, 114, 182, 0.72);
+      color: #fdf2f8;
+      border-radius: 16px;
+      padding: 12px 14px;
       font-size: 12.5px;
       font-weight: 800;
       text-align: center;
       cursor: pointer;
+      box-shadow: 0 0 18px rgba(236, 72, 153, 0.28), 0 0 32px rgba(168, 85, 247, 0.22), inset 0 0 12px rgba(56, 189, 248, 0.12);
+      animation: neonAlertGlow 2.2s ease-in-out infinite;
     }
     .red-alert.show { display: block; }
+    @keyframes neonAlertGlow {
+      0%, 100% {
+        border-color: rgba(244, 114, 182, 0.72);
+        box-shadow: 0 0 16px rgba(236, 72, 153, 0.26), 0 0 28px rgba(168, 85, 247, 0.18);
+      }
+      50% {
+        border-color: rgba(56, 189, 248, 0.85);
+        box-shadow: 0 0 22px rgba(56, 189, 248, 0.34), 0 0 36px rgba(236, 72, 153, 0.28);
+      }
+    }
+    .neon-pay-instruction {
+      display: none;
+      margin-top: 14px;
+      background: linear-gradient(135deg, rgba(12, 20, 44, 0.97), rgba(28, 16, 58, 0.95));
+      border: 1.5px solid rgba(56, 189, 248, 0.78);
+      border-radius: 18px;
+      padding: 15px;
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.26), 0 0 42px rgba(168, 85, 247, 0.2), inset 0 0 14px rgba(56, 189, 248, 0.1);
+    }
+    .neon-pay-instruction.show { display: block; }
+    .neon-pay-title {
+      font-size: 13.5px;
+      font-weight: 900;
+      background: linear-gradient(90deg, #7dd3fc, #f472b6, #facc15);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 8px;
+    }
+    .neon-pay-line {
+      font-size: 12.5px;
+      color: #e2e8f0;
+      line-height: 1.55;
+      margin-bottom: 6px;
+    }
+    .neon-pay-amount {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 6px 12px;
+      border-radius: 11px;
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid rgba(125, 211, 252, 0.55);
+      color: #fde047;
+      font-weight: 900;
+      font-size: 13.5px;
+      text-shadow: 0 0 10px rgba(250, 204, 21, 0.45);
+    }
+    .neon-deposit-toast {
+      position: fixed;
+      top: 66px;
+      left: 14px;
+      right: 14px;
+      z-index: 130;
+      display: none;
+      background: linear-gradient(135deg, rgba(10, 22, 42, 0.98), rgba(28, 16, 62, 0.96));
+      border: 1.5px solid rgba(52, 211, 153, 0.85);
+      border-radius: 18px;
+      padding: 13px 15px;
+      color: #ecfdf5;
+      font-size: 13px;
+      font-weight: 800;
+      text-align: center;
+      box-shadow: 0 0 24px rgba(16, 185, 129, 0.36), 0 0 42px rgba(56, 189, 248, 0.24);
+    }
+    .neon-deposit-toast.show { display: block; }
 
     .prem-note-1m {
       margin-top: 8px;
@@ -776,6 +842,7 @@
   </div>
 
   <div id="toast" class="toast"></div>
+  <div id="neonDepositToast" class="neon-deposit-toast"></div>
 
   <div class="topbar">
     <div class="user-pill">
@@ -1148,7 +1215,16 @@
         <button class="pkg-card" onclick="pickTopup(500000, this)"><b>500 000</b><small data-uz="so'm" data-ru="сум" style="display:block;color:#94a3b8;font-size:10px;">so'm</small></button>
       </div>
       <input id="topupAmount" type="number" min="10000" class="input" placeholder="Summa (min 10 000 so'm)" />
-      <button id="topupSubmitBtn" class="primary-btn" onclick="requestTopup()">To'lov qildim • So'rov yuborish</button>
+      <button id="topupSubmitBtn" class="primary-btn" onclick="requestTopup()">Ödeme yap • Kart bilgilerini göster</button>
+      <div id="neonPayBox" class="neon-pay-instruction">
+        <div class="neon-pay-title" id="neonPayTitle">⚡ Ödeme Bilgileri Hazır</div>
+        <div class="neon-pay-line" id="neonPayCardInfo">Kart: <b>5614 6820 0349 5852</b> • <b>Sindarov Tölqin</b></div>
+        <div class="neon-pay-line" id="neonPayAmountLine">Lütfen şu kadar ödeme yapın: <span class="neon-pay-amount" id="neonPayExactAmount">10 000 so'm</span></div>
+        <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="copy-mini" onclick="copyCard()">Kartı Kopyala</button>
+          <button type="button" class="copy-mini" style="background:linear-gradient(135deg,#10b981,#059669);" onclick="confirmPaymentSent()">Ödemeyi Yaptım</button>
+        </div>
+      </div>
       <div class="refund-badge" id="balRefund">⛔ Muhim qoida: kartaga o'tkazilgan mablag'lar qaytarilmaydi (pul qaytarish yo'q). Faqat aniq qaror bilan to'lov qiling.</div>
     </div>
   </div>
@@ -1673,7 +1749,7 @@
       document.getElementById('cardLabel').textContent = tr.cardLabel;
       document.getElementById('copyCardBtn').textContent = tr.copyBtn;
       document.getElementById('topupAmount').placeholder = tr.topupPlaceholder;
-      document.getElementById('topupSubmitBtn').textContent = tr.topupSubmitBtn;
+      document.getElementById('topupSubmitBtn').textContent = currentLang === 'ru' ? 'Оплатить • Показать реквизиты' : 'Ödeme yap • Kart bilgilerini göster';
       document.getElementById('balRefund').textContent = tr.balRefund;
 
       document.getElementById('friendsTitle').textContent = tr.friendsTitle;
@@ -2067,6 +2143,7 @@
       daysInput.value = item.minDays;
       document.getElementById('mDaysLabel').textContent = tr.daysLabel(item.minDays, item.maxDays);
 
+      document.getElementById('modalAlert').classList.remove('show');
       recalcModal();
       document.getElementById('nftModal').classList.add('open');
 
@@ -2126,16 +2203,18 @@
       const missRow = document.getElementById('cMissingRow');
       const btn = document.getElementById('mActionBtn');
       const mAlert = document.getElementById('modalAlert');
+      mAlert.classList.remove('show');
       if (missing > 0) {
         missRow.style.display = 'flex';
         document.getElementById('cMissingVal').textContent = fmtUzs(missing);
-        btn.textContent = tr.fillMissingBtn(fmtUzs(missing));
-        mAlert.textContent = tr.insufficientAlert(fmtUzs(missing));
-        mAlert.classList.add('show');
+        btn.textContent = currentLang === 'ru'
+          ? `Арендовать (${fmtUzs(total)})`
+          : `Kirala (${fmtUzs(total)})`;
       } else {
         missRow.style.display = 'none';
-        btn.textContent = tr.rentNowBtn(fmtUzs(total));
-        mAlert.classList.remove('show');
+        btn.textContent = currentLang === 'ru'
+          ? `Арендовать (${fmtUzs(total)})`
+          : `Kirala (${fmtUzs(total)})`;
       }
     }
 
@@ -2155,10 +2234,16 @@
       const tr = t();
       const d = Math.min(activeItem.maxDays, Math.max(activeItem.minDays, Number(document.getElementById('mDaysInput').value || activeItem.minDays)));
       const total = activeItem.uzsPerDay * d + serviceFeeUzs;
+      const mAlert = document.getElementById('modalAlert');
       if (userBalance < total) {
-        handleModalTopupJump();
+        const missing = total - userBalance;
+        mAlert.innerHTML = currentLang === 'ru'
+          ? `⚡ Недостаточно баланса! Внесите ещё <b>${fmtUzs(missing)}</b> для аренды (нажмите, чтобы перейти к пополнению)`
+          : `⚡ Bakiye yetersiz! Kiralamak için <b>${fmtUzs(missing)}</b> yatırın (bakiye yüklemek için tıklayın)`;
+        mAlert.classList.add('show');
         return;
       }
+      mAlert.classList.remove('show');
       try {
         const tonAddr = (document.getElementById('mTonInput').value || '').trim();
         if (tonAddr) localStorage.setItem('frent_ton_addr', tonAddr);
@@ -2295,8 +2380,22 @@
       copyText(document.getElementById('cardNumText').textContent.replace(/\s+/g, ''));
       showToast(t().cardCopiedToast);
     }
+    let pendingTopupAmount = 0;
+    function showNeonDepositAlert(addedAmount) {
+      const el = document.getElementById('neonDepositToast');
+      if (!el) return;
+      el.innerHTML = currentLang === 'ru'
+        ? `⚡ Баланс пополнен! Зачислено <b>+${fmtUzs(addedAmount)}</b>`
+        : `⚡ Bakiye eklendi! <b>+${fmtUzs(addedAmount)}</b> yatırıldı`;
+      el.classList.add('show');
+      setTimeout(() => { el.classList.remove('show'); }, 4500);
+    }
+
     async function requestTopup() {
       const amountUzs = Number(document.getElementById('topupAmount').value || 0);
+      if (amountUzs < 10000) {
+        return showToast(currentLang === 'ru' ? 'Минимум 10 000 сум' : "Minimal summa 10 000 so'm");
+      }
       const res = await fetch('/api/topup/request', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -2304,12 +2403,28 @@
       });
       const data = await res.json();
       if (!data.ok) return showToast(data.error);
-      document.getElementById('topupAmount').value = '';
-      const exactSum = data.exactAmountUzs || data.amountUzs;
-      const msg = currentLang === 'ru'
-        ? `✅ Заявка создана! Переведите ТОЧНО ${fmtNum(exactSum)} сум для авто-зачисления!`
-        : `✅ So'rov yaratildi! Avto-tasdiqlash uchun kartaga ANIQ ${fmtNum(exactSum)} so'm o'tkazing!`;
-      showToast(msg);
+      const exactSum = Number(data.exactAmountUzs || data.amountUzs || amountUzs);
+      pendingTopupAmount = exactSum;
+      const cardNum = document.getElementById('cardNumText').textContent;
+      const cardHolder = document.getElementById('cardHolderText').textContent;
+      const payBox = document.getElementById('neonPayBox');
+      document.getElementById('neonPayTitle').textContent = currentLang === 'ru'
+        ? '⚡ Реквизиты для оплаты готовы'
+        : '⚡ Ödeme Kart Bilgileri Hazır';
+      document.getElementById('neonPayCardInfo').innerHTML = currentLang === 'ru'
+        ? `Карта: <b>${cardNum}</b> • <b>${cardHolder}</b>`
+        : `Kart: <b>${cardNum}</b> • <b>${cardHolder}</b>`;
+      document.getElementById('neonPayAmountLine').innerHTML = currentLang === 'ru'
+        ? `Пожалуйста, оплатите ровно столько: <span class="neon-pay-amount">${fmtUzs(exactSum)}</span>`
+        : `Lütfen şu kadar ödeme yapın: <span class="neon-pay-amount">${fmtUzs(exactSum)}</span>`;
+      payBox.classList.add('show');
+    }
+
+    function confirmPaymentSent() {
+      const amt = pendingTopupAmount || Number(document.getElementById('topupAmount').value || 10000);
+      showToast(currentLang === 'ru'
+        ? `⏳ Платёж на ${fmtUzs(amt)} проверяется автоматически...`
+        : `⏳ ${fmtUzs(amt)} tutarındaki ödemeniz otomatik kontrol ediliyor...`);
     }
 
     function switchTopPeriod(p) {
@@ -2384,7 +2499,12 @@
 
     function renderUserData(data) {
       const tr = t();
-      userBalance = data.user.balance || 0;
+      const prevBal = Number(userBalance || 0);
+      const nextBal = Number(data.user.balance || 0);
+      if (lastUserData && nextBal > prevBal) {
+        showNeonDepositAlert(nextBal - prevBal);
+      }
+      userBalance = nextBal;
       serviceFeeUzs = data.serviceFeeUzs || 2200;
       botUsername = data.botUsername || '';
       document.getElementById('userBalance').textContent = fmtNum(userBalance);
