@@ -1157,21 +1157,35 @@ async function refreshMarketappCatalog() {
   if (isFetching || isAutoRentActive || !MARKETAPP_TOKEN) return;
   isFetching = true;
   try {
+    const prevById = new Map(cachedCatalog.map(it => [String(it.id), it]));
     const bucketMap = { gifts: [], usernames: [], numbers: [] };
     const syncMerged = () => {
       const merged = [...bucketMap.gifts, ...bucketMap.usernames, ...bucketMap.numbers];
       if (merged.length > 0) {
-        cachedCatalog = merged;
-        lastMarketappDebug.count = merged.length;
+        // Keep previously loaded items from any category that temporarily returned empty or rate-limited
+        const presentIds = new Set(merged.map(it => String(it.id)));
+        const preserved = [];
+        for (const [id, oldItem] of prevById.entries()) {
+          if (!presentIds.has(id)) {
+            preserved.push(oldItem);
+          }
+        }
+        cachedCatalog = [...merged, ...preserved];
+        lastMarketappDebug.count = cachedCatalog.length;
         lastMarketappDebug.error = '';
       }
     };
 
-    await Promise.all([
-      fetchAllPagesForCategory('/v1/rent/gifts/', 'gifts').then(items => { bucketMap.gifts = items; syncMerged(); }),
-      fetchAllPagesForCategory('/v1/rent/usernames/', 'usernames').then(items => { bucketMap.usernames = items; syncMerged(); }),
-      fetchAllPagesForCategory('/v1/rent/numbers/', 'numbers').then(items => { bucketMap.numbers = items; syncMerged(); })
-    ]);
+    const giftsItems = await fetchAllPagesForCategory('/v1/rent/gifts/', 'gifts');
+    if (giftsItems.length > 0) { bucketMap.gifts = giftsItems; syncMerged(); }
+    await sleep(600);
+
+    const usernamesItems = await fetchAllPagesForCategory('/v1/rent/usernames/', 'usernames');
+    if (usernamesItems.length > 0) { bucketMap.usernames = usernamesItems; syncMerged(); }
+    await sleep(600);
+
+    const numbersItems = await fetchAllPagesForCategory('/v1/rent/numbers/', 'numbers');
+    if (numbersItems.length > 0) { bucketMap.numbers = numbersItems; syncMerged(); }
   } catch (err) {
     lastMarketappDebug.error = err.message;
   } finally {
