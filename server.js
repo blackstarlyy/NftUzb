@@ -937,18 +937,7 @@ app.get('/api/user/:id', async (req, res) => {
 });
 
 function allocateUniqueTopupAmount(baseAmount) {
-  const twoHoursAgo = Date.now() - 2 * 60 * 60 * 1000;
-  const activeAmounts = new Set(
-    db.topups
-      .filter(t => t.status === 'pending' && (t.createdAt || 0) >= twoHoursAgo)
-      .map(t => Number(t.exactAmountUzs || t.amountUzs))
-  );
-  if (!activeAmounts.has(baseAmount)) return baseAmount;
-  for (let offset = 1; offset <= 99; offset++) {
-    const candidate = baseAmount + offset;
-    if (!activeAmounts.has(candidate)) return candidate;
-  }
-  return baseAmount + Math.floor(1 + Math.random() * 99);
+  return Number(baseAmount);
 }
 
 app.post('/api/topup/request', async (req, res) => {
