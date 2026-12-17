@@ -21,7 +21,6 @@ function parseCardXabarMessage(text, expectedCardLast4 = '5852') {
     return null;
   }
 
-  // Ozel emoji veya farkli unicode + karakterlerini de yakala
   const amountMatch = text.match(/(?:[➕+]|Perevod na kartu[^\d]{0,15})\s*([\d\s.,]+)\s*(?:UZS|so'm|som|сум)/i);
   if (!amountMatch) return null;
 
@@ -50,7 +49,6 @@ async function processIncomingMessage(message, cardLast4, onPaymentConfirmed, so
 
   const parsed = parseCardXabarMessage(message.message, cardLast4);
   if (!parsed) {
-    // Debug: gelen mesaji logla ki neyin eslesmedigini gorelim
     const snippet = message.message.replace(/\n/g, ' | ').slice(0, 120);
     console.log(`[CardXabar][${source}][skip] MsgID=${msgId}: ${snippet}`);
     return;
@@ -59,6 +57,15 @@ async function processIncomingMessage(message, cardLast4, onPaymentConfirmed, so
   if (msgId) processedMessageIds.add(msgId);
   console.log(`[CardXabar][${source}][MATCH] Odeme yakalandi: ${parsed.amount} UZS (MsgID: ${msgId}, Kart: ***${parsed.cardLast4})`);
   await onPaymentConfirmed(parsed.amount, parsed);
+}
+
+function connectWithTimeout(client, ms = 15000) {
+  return Promise.race([
+    client.connect(),
+    new Promise((_, reject) =>
+      setTimeout(() => reject(new Error(`connect() ${ms / 1000}sn icinde yanit vermedi (timeout)`)), ms)
+    )
+  ]);
 }
 
 async function startCardXabarListener(onPaymentConfirmed) {
@@ -72,12 +79,44 @@ async function startCardXabarListener(onPaymentConfirmed) {
     return null;
   }
 
+  console.log(`[CardXabar] Baslatiliyor... (API_ID=${apiId}, Kart=***${cardLast4}, SessionUzunluk=${sessionStr.length})`);
+
   const client = new TelegramClient(new StringSession(sessionStr), apiId, apiHash, {
-    connectionRetries: 10
+    connectionRetries: 5,
+    useWSS: true
   });
 
-  await client.connect();
-  console.log(`[CardXabar] Baglanti aktif! Kart son 4: ***${cardLast4} (Live + 15sn Polling + Debug)`);
+  // Baglanti denemesi (timeout korumali)
+  try {
+    console.log('[CardXabar] Telegram MTProto baglantisi kuruluyor (WSS)...');
+    await connectWithTimeout(client, 15000);
+    console.log('[CardXabar] Baglanti BASARILI! @CardXabarBot dinleniyor...');
+  } catch (err) {
+    console.error('[CardXabar] Ilk baglanti hatasi:', err.message);
+    console.log('[CardXabar] WSS olmadan tekrar deneniyor...');
+    try {
+      await client.disconnect().catch(() => {});
+    } catch (e) {}
+
+    const tcpClient = new TelegramClient(new StringSession(sessionStr), apiId, apiHash, {
+      connectionRetries: 5,
+      useWSS: false
+    });
+    return attachHandlersAndPoll(tcpClient, cardLast4, onPaymentConfirmed);
+  }
+
+  return attachHandlersAndPoll(client, cardLast4, onPaymentConfirmed);
+}
+
+async function attachHandlersAndPoll(client, cardLast4, onPaymentConfirmed) {
+  if (!client.connected) {
+    try {
+      await connectWithTimeout(client, 15000);
+      console.log('[CardXabar] TCP baglantisi BASARILI!');
+    } catch (err) {
+      console.error('[CardXabar] TCP baglanti hatasi:', err.message);
+    }
+  }
 
   client.addEventHandler(async (event) => {
     try {
@@ -95,8 +134,9 @@ async function startCardXabarListener(onPaymentConfirmed) {
   const pollRecentMessages = async () => {
     try {
       if (!client.connected) {
-        console.log('[CardXabar][poll] Client bagli degil, bekleniyor...');
-        return;
+        console.log('[CardXabar][poll] Client bagli degil, baglaniyor...');
+        await connectWithTimeout(client, 12000).catch((e) => console.error('[CardXabar][poll] Reconnect hatasi:', e.message));
+        if (!client.connected) return;
       }
       const messages = await client.getMessages('CardXabarBot', { limit: 5 });
       const nowSec = Math.floor(Date.now() / 1000);
@@ -104,7 +144,7 @@ async function startCardXabarListener(onPaymentConfirmed) {
 
       for (const msg of messages) {
         if (!msg || !msg.message) continue;
-        if (msg.date && nowSec - msg.date > 15 * 60) continue;
+        if (msg.date && nowSec - msg.date > 30 * 60) continue;
         checked++;
         await processIncomingMessage(msg, cardLast4, onPaymentConfirmed, 'poll');
       }
@@ -114,7 +154,7 @@ async function startCardXabarListener(onPaymentConfirmed) {
     }
   };
 
-  setTimeout(pollRecentMessages, 4000);
+  setTimeout(pollRecentMessages, 3000);
   setInterval(pollRecentMessages, 15000);
 
   return client;
