@@ -977,6 +977,29 @@
     .rm-ext-btn.active { border-color: #38bdf8; background: rgba(56, 189, 248, 0.16); }
     .rm-ext-btn b { display: block; font-size: 14px; font-weight: 800; }
     .rm-ext-btn small { display: block; font-size: 10.5px; color: #cbd5e1; margin-top: 2px; }
+  
+    .rd-timer-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      margin-top: 7px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.11);
+      border: 1px solid rgba(56, 189, 248, 0.34);
+      color: #7dd3fc;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.1px;
+    }
+    .rd-timer-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #38bdf8;
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.9);
+    }
+
   </style>
 </head>
 <body>
@@ -1504,9 +1527,12 @@
   <div class="modal-bg" id="rentalDetailModal" onclick="if(event.target===this) closeRentalDetailModal()">
     <div class="modal-sheet" style="padding:20px 16px 28px;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-        <div>
+        <div style="min-width:0;flex:1;padding-right:8px;">
           <h3 id="rdName" style="font-size:20px;font-weight:900;">NFT</h3>
-          <small id="rdStatus" style="color:#fbbf24;font-size:12px;font-weight:700;">⏳ Ulash kutilmoqda</small>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:5px;">
+            <span id="rdStatus" class="rc-badge rc-badge-wait" style="padding:3px 9px;font-size:11px;"><span class="rc-dot"></span>Kutilmoqda</span>
+            <span id="rdLiveCountdown" class="rd-timer-bar" style="margin-top:0;"><span class="rd-timer-dot"></span><span id="rdLiveCountdownText">0k 0s 0d 0sn</span></span>
+          </div>
         </div>
         <button class="modal-close" style="position:static;" onclick="closeRentalDetailModal()">✕</button>
       </div>
@@ -2881,17 +2907,45 @@
     let activeRentalObj = null;
     let selectedExtendDays = 1;
 
+    function formatDetailedCountdown(expiresAt) {
+      const diff = Math.max(0, Number(expiresAt || 0) - Date.now());
+      if (diff <= 0) {
+        return currentLang === 'ru' ? 'Время вышло' : 'Vaqt tugadi';
+      }
+      const days = Math.floor(diff / 86400000);
+      const hours = Math.floor((diff % 86400000) / 3600000);
+      const mins = Math.floor((diff % 3600000) / 60000);
+      const secs = Math.floor((diff % 60000) / 1000);
+      if (currentLang === 'ru') {
+        return `${days}д ${hours}ч ${mins}м ${secs}с`;
+      }
+      return `${days} kun ${hours} soat ${mins} daq ${secs} son`;
+    }
+
     function formatTimeLeft(expiresAt) {
       const diff = Number(expiresAt || 0) - Date.now();
       if (diff <= 0) return currentLang === 'ru' ? 'Срок истёк' : 'Muddati tugagan';
       const days = Math.floor(diff / 86400000);
       const hours = Math.floor((diff % 86400000) / 3600000);
       const mins = Math.floor((diff % 3600000) / 60000);
+      const secs = Math.floor((diff % 60000) / 1000);
       if (currentLang === 'ru') {
-        return days > 0 ? `${days} дн. ${hours} ч. осталось` : `${hours} ч. ${mins} мин. осталось`;
+        return `${days}д ${hours}ч ${mins}м ${secs}с`;
       }
-      return days > 0 ? `${days} kun ${hours} soat qoldi` : `${hours} soat ${mins} daqiqa qoldi`;
+      return `${days} kun ${hours} soat ${mins} daq ${secs} son`;
     }
+
+    function updateOpenRentalTimer() {
+      const modal = document.getElementById('rentalDetailModal');
+      if (!activeRentalObj || !modal || !modal.classList.contains('open')) return;
+      const txt = formatDetailedCountdown(activeRentalObj.expiresAt);
+      const liveEl = document.getElementById('rdLiveCountdownText');
+      const leftEl = document.getElementById('rdTimeLeft');
+      if (liveEl) liveEl.textContent = txt;
+      if (leftEl) leftEl.textContent = txt;
+    }
+
+    setInterval(updateOpenRentalTimer, 1000);
 
     function getDailyRate(r) {
       return Number(r.dailyRateUzs) || Math.max(500, Math.round((Number(r.totalCost || 0) - (serviceFeeUzs || 2200)) / Math.max(1, Number(r.days || 1))));
@@ -2908,8 +2962,11 @@
       document.getElementById('rdName').textContent = r.name;
       const isConn = r.deliveryStatus === 'connected';
       const statusEl = document.getElementById('rdStatus');
-      statusEl.textContent = isConn ? tr.connectedBadge : tr.pendingLinkBadge;
-      statusEl.style.color = isConn ? '#34d399' : '#fbbf24';
+      statusEl.className = 'rc-badge ' + (isConn ? 'rc-badge-ok' : 'rc-badge-wait');
+      statusEl.style.padding = '3px 9px';
+      statusEl.style.fontSize = '11px';
+      statusEl.innerHTML = `<span class="rc-dot"></span>${isConn ? (currentLang === 'ru' ? 'Подключено' : 'Ulangan') : (currentLang === 'ru' ? 'Ожидает' : 'Kutilmoqda')}`;
+      updateOpenRentalTimer();
 
       document.getElementById('rdTimeLeftLbl').textContent = currentLang === 'ru' ? 'Осталось времени:' : 'Qolgan vaqt:';
       document.getElementById('rdDaysLbl').textContent = currentLang === 'ru' ? 'Общий срок:' : 'Jami muddat:';
