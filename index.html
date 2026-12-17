@@ -288,11 +288,16 @@
     }
     .pod-ava {
       width: 48px; height: 48px; border-radius: 999px; margin: 0 auto 8px;
-      background: #1e2436; border: 2px solid #38bdf8;
+      background: linear-gradient(135deg, #6366f1, #ec4899); border: 2px solid #38bdf8;
       display: flex; align-items: center; justify-content: center;
-      font-weight: 900; font-size: 18px; position: relative;
+      font-weight: 900; font-size: 18px; color: #fff; position: relative; overflow: visible;
     }
-    .podium-card.first .pod-ava { width: 58px; height: 58px; border-color: #f59e0b; }
+    .pod-ava-inner {
+      width: 100%; height: 100%; border-radius: 999px; overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .pod-ava-inner img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .podium-card.first .pod-ava { width: 60px; height: 60px; border-color: #f59e0b; box-shadow: 0 0 18px rgba(245, 158, 11, 0.35); }
     .pod-rank {
       position: absolute; bottom: -4px; right: -4px;
       width: 20px; height: 20px; border-radius: 999px;
@@ -1383,15 +1388,11 @@
 
   <div id="pageBalance" class="page-sec">
     <div class="sec-title" id="balTitle">Balansni to'ldirish</div>
-    <div class="sec-sub" id="balSub">Avval kartaga to'lov qiling, so'ngra summani tanlab so'rov yuboring</div>
-    <div class="panel">
-      <div class="card-box">
-        <small id="cardLabel" style="display:block;font-size:11px;color:#94a3b8;margin-bottom:5px;">TO'LOV UCHUN KARTA (UZCARD / HUMO)</small>
-        <div class="card-row">
-          <span class="card-num" id="cardNumText">5614 6820 0349 5852</span>
-          <button id="copyCardBtn" class="copy-mini" onclick="copyCard()">Nusxalash</button>
-        </div>
-        <div style="margin-top:6px;font-size:13px;font-weight:700;color:#e2e8f0;" id="cardHolderText">Sindarov Tölqin</div>
+    <div class="sec-sub" id="balSub">Summani tanlang va karta ma'lumotlarini ochish uchun bosing</div>
+    <div class="panel" style="background:linear-gradient(165deg,rgba(23,28,44,0.96),rgba(12,15,24,0.98));border-color:rgba(255,255,255,0.08);">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+        <span id="balStep1Lbl" style="font-size:11px;font-weight:800;letter-spacing:0.6px;color:#94a3b8;text-transform:uppercase;">1. Summani tanlang</span>
+        <span style="font-size:11px;font-weight:700;color:#818cf8;">UZCARD • HUMO</span>
       </div>
       <div class="pkg-grid" id="topupPkgGrid">
         <button class="pkg-card" onclick="pickTopup(10000, this)"><b>10 000</b><small data-uz="so'm" data-ru="сум" style="display:block;color:#94a3b8;font-size:10px;">so'm</small></button>
@@ -1401,18 +1402,25 @@
         <button class="pkg-card" onclick="pickTopup(250000, this)"><b>250 000</b><small data-uz="so'm" data-ru="сум" style="display:block;color:#94a3b8;font-size:10px;">so'm</small></button>
         <button class="pkg-card" onclick="pickTopup(500000, this)"><b>500 000</b><small data-uz="so'm" data-ru="сум" style="display:block;color:#94a3b8;font-size:10px;">so'm</small></button>
       </div>
-      <input id="topupAmount" type="number" min="10000" class="input" placeholder="Summa (min 10 000 so'm)" />
-      <button id="topupSubmitBtn" class="primary-btn" onclick="requestTopup()">To'lov qilish • Karta ma'lumotlarini ko'rsatish</button>
+      <input id="topupAmount" type="number" min="10000" class="input" placeholder="Summa (min 10 000 so'm)" style="background:rgba(9,12,20,0.85);border-color:rgba(255,255,255,0.1);font-weight:700;" />
+      <button id="topupSubmitBtn" class="primary-btn" style="background:linear-gradient(135deg,#6366f1,#2563eb);box-shadow:0 8px 22px rgba(37,99,235,0.32);" onclick="requestTopup()">To'lov qilish • Karta ma'lumotlarini ko'rsatish</button>
+
       <div id="neonPayBox" class="neon-pay-instruction">
-        <div class="neon-pay-title" id="neonPayTitle">⚡ To'lov Karta Ma'lumotlari Tayyor</div>
-        <div class="neon-pay-line" id="neonPayCardInfo">Kart: <b>5614 6820 0349 5852</b> • <b>Sindarov Tölqin</b></div>
-        <div class="neon-pay-line" id="neonPayAmountLine">Iltimos, aniq shu summani o'tkazing: <span class="neon-pay-amount" id="neonPayExactAmount">10 000 so'm</span></div>
+        <div class="neon-pay-title" id="neonPayTitle">Karta ma'lumotlari tayyor</div>
+        <div class="card-box" id="revealedCardBox" style="margin-top:8px;margin-bottom:10px;">
+          <small id="cardLabel" style="display:block;font-size:10.5px;color:#93c5fd;margin-bottom:6px;font-weight:700;letter-spacing:0.4px;">TO'LOV UCHUN KARTA (UZCARD / HUMO)</small>
+          <div class="card-row">
+            <span class="card-num" id="cardNumText">5614 6820 0349 5852</span>
+            <button type="button" id="copyCardBtn" class="copy-mini" onclick="copyCard()">Nusxalash</button>
+          </div>
+          <div style="margin-top:7px;font-size:13px;font-weight:700;color:#e2e8f0;" id="cardHolderText">Sindarov Tölqin</div>
+        </div>
+        <div class="neon-pay-line" id="neonPayAmountLine">O'tkazma summasi: <span class="neon-pay-amount" id="neonPayExactAmount">10 000 so'm</span></div>
         <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
-          <button type="button" class="copy-mini" onclick="copyCard()">Kartani nusxalash</button>
-          <button type="button" class="copy-mini" style="background:linear-gradient(135deg,#10b981,#059669);" onclick="confirmPaymentSent()">To'lov qildim</button>
+          <button type="button" class="copy-mini" style="flex:1;padding:9px 12px;background:linear-gradient(135deg,#10b981,#059669);" id="paidConfirmBtn" onclick="confirmPaymentSent()">To'lov qildim</button>
         </div>
       </div>
-      <div class="refund-badge" id="balRefund">⛔ Muhim qoida: kartaga o'tkazilgan mablag'lar qaytarilmaydi (pul qaytarish yo'q). Faqat aniq qaror bilan to'lov qiling.</div>
+      <div class="refund-badge" id="balRefund">Muhim qoida: kartaga o'tkazilgan mablag'lar qaytarilmaydi.</div>
     </div>
   </div>
 
@@ -1962,7 +1970,8 @@
       }
 
       document.getElementById('balTitle').textContent = tr.balTitle;
-      document.getElementById('balSub').textContent = tr.balSub;
+      document.getElementById('balSub').textContent = currentLang === 'ru' ? 'Выберите сумму и откройте реквизиты карты' : "Summani tanlang va karta ma'lumotlarini ochish uchun bosing";
+      document.getElementById('paidConfirmBtn').textContent = currentLang === 'ru' ? 'Я оплатил' : "To'lov qildim";
       document.getElementById('cardLabel').textContent = tr.cardLabel;
       document.getElementById('copyCardBtn').textContent = tr.copyBtn;
       document.getElementById('topupAmount').placeholder = tr.topupPlaceholder;
@@ -2638,8 +2647,8 @@
     function confirmPaymentSent() {
       const amt = pendingTopupAmount || Number(document.getElementById('topupAmount').value || 10000);
       showToast(currentLang === 'ru'
-        ? `⏳ Платёж на ${fmtUzs(amt)} проверяется автоматически...`
-        : `⏳ ${fmtUzs(amt)} miqdoridagi to'lovingiz avtomatik tekshirilmoqda...`);
+        ? `Платёж на ${fmtUzs(amt)} проверяется автоматически...`
+        : `${fmtUzs(amt)} miqdoridagi to'lovingiz avtomatik tekshirilmoqda...`);
     }
 
     function switchTopPeriod(p) {
@@ -2648,6 +2657,24 @@
       currentTopMult = p === 'month' ? 3 : 1;
       loadLeaderboard(currentTopMult);
     }
+    function resolveLeaderAvatar(u) {
+      const direct = u.photo_url || u.photoUrl || u.avatar || u.avatarUrl || '';
+      if (direct) return direct;
+      const myNames = [getUserName(), rawFirstName, 'Ck'].filter(Boolean).map(s => String(s).trim().toLowerCase());
+      const sameUser = (u.userId && String(u.userId) === String(userId)) || myNames.includes(String(u.name || '').trim().toLowerCase());
+      if (sameUser && tgUser.photo_url) return tgUser.photo_url;
+      return '';
+    }
+
+    function renderLeaderAvatarHtml(u) {
+      const url = resolveLeaderAvatar(u);
+      const initial = (u.name || 'U').charAt(0).toUpperCase();
+      if (url) {
+        return `<div class="pod-ava-inner"><img src="${url}" alt="" onerror="this.parentElement.textContent='${initial}'" /></div>`;
+      }
+      return `<div class="pod-ava-inner">${initial}</div>`;
+    }
+
     async function loadLeaderboard(mult = 1) {
       const tr = t();
       try {
@@ -2666,31 +2693,37 @@
 
         document.getElementById('podiumGrid').innerHTML = `
           ${p2 ? `<div class="podium-card">
-            <div class="pod-ava">${p2.name.charAt(0)}<span class="pod-rank" style="background:#cbd5e1;">2</span></div>
+            <div class="pod-ava">${renderLeaderAvatarHtml(p2)}<span class="pod-rank" style="background:#cbd5e1;">2</span></div>
             <b style="font-size:12px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${p2.name}</b>
             <span style="font-size:12px;font-weight:800;color:#38bdf8;">${fmtNum(p2.totalSpent)}</span>
             <small style="display:block;font-size:10px;color:#64748b;">${tr.purchasesCount(p2.rentCount)}</small>
           </div>` : '<div></div>'}
           <div class="podium-card first">
             <div style="font-size:16px;margin-bottom:2px;">👑</div>
-            <div class="pod-ava">${p1.name.charAt(0)}<span class="pod-rank">1</span></div>
+            <div class="pod-ava">${renderLeaderAvatarHtml(p1)}<span class="pod-rank">1</span></div>
             <b style="font-size:13px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${p1.name}</b>
             <span style="font-size:13.5px;font-weight:900;color:#fbbf24;">${fmtNum(p1.totalSpent)}</span>
             <small style="display:block;font-size:10px;color:#94a3b8;">${tr.purchasesCount(p1.rentCount)}</small>
           </div>
           ${p3 ? `<div class="podium-card">
-            <div class="pod-ava">${p3.name.charAt(0)}<span class="pod-rank" style="background:#d97706;color:#fff;">3</span></div>
+            <div class="pod-ava">${renderLeaderAvatarHtml(p3)}<span class="pod-rank" style="background:#d97706;color:#fff;">3</span></div>
             <b style="font-size:12px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${p3.name}</b>
             <span style="font-size:12px;font-weight:800;color:#38bdf8;">${fmtNum(p3.totalSpent)}</span>
             <small style="display:block;font-size:10px;color:#64748b;">${tr.purchasesCount(p3.rentCount)}</small>
           </div>` : '<div></div>'}
         `;
 
-        document.getElementById('topList').innerHTML = list.slice(3).map((u, idx) => `
+        document.getElementById('topList').innerHTML = list.slice(3).map((u, idx) => {
+          const avUrl = resolveLeaderAvatar(u);
+          const initChar = (u.name || 'U').charAt(0).toUpperCase();
+          const avContent = avUrl
+            ? `<img src="${avUrl}" alt="" style="width:100%;height:100%;object-fit:cover;display:block;" onerror="this.parentElement.textContent='${initChar}'" />`
+            : initChar;
+          return `
           <div class="top-row">
             <div style="display:flex;align-items:center;gap:10px;">
               <span style="width:20px;font-size:12px;font-weight:800;color:#64748b;">${idx + 4}</span>
-              <div style="width:34px;height:34px;border-radius:999px;background:#1e2436;display:flex;align-items:center;justify-content:center;font-weight:800;">${u.name.charAt(0)}</div>
+              <div style="width:34px;height:34px;border-radius:999px;background:linear-gradient(135deg,#6366f1,#ec4899);overflow:hidden;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;">${avContent}</div>
               <div>
                 <b style="font-size:13px;display:block;">${u.name}</b>
                 <small style="font-size:11px;color:#64748b;">${tr.purchasesCount(u.rentCount)}</small>
@@ -2698,7 +2731,8 @@
             </div>
             <b style="font-size:13px;color:#fbbf24;">${fmtUzs(u.totalSpent)}</b>
           </div>
-        `).join('');
+        `;
+        }).join('');
       } catch (e) {}
     }
 
