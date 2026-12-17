@@ -2839,32 +2839,50 @@
     }
 
     async function requestTopup() {
-      const amountUzs = Number(document.getElementById('topupAmount').value || 0);
-      if (amountUzs < 10000) {
-        return showToast(currentLang === 'ru' ? 'Минимум 10 000 сум' : "Minimal summa 10 000 so'm");
+      const amountInput = document.getElementById('topupAmount');
+      const amountUzs = Number(amountInput ? amountInput.value : 0);
+      if (amountUzs < 5000) {
+        return showToast(currentLang === 'ru' ? 'Минимум 5 000 сум' : "Minimal summa 5 000 so'm");
       }
-      const res = await fetch('/api/topup/request', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ userId, amountUzs })
-      });
-      const data = await res.json();
-      if (!data.ok) return showToast(data.error);
-      const exactSum = Number(data.exactAmountUzs || data.amountUzs || amountUzs);
-      pendingTopupAmount = exactSum;
-      const cardNum = document.getElementById('cardNumText').textContent;
-      const cardHolder = document.getElementById('cardHolderText').textContent;
       const payBox = document.getElementById('neonPayBox');
-      document.getElementById('neonPayTitle').textContent = currentLang === 'ru'
-        ? '⚡ Реквизиты для оплаты готовы'
-        : "⚡ To'lov Karta Ma'lumotlari Tayyor";
-      document.getElementById('neonPayCardInfo').innerHTML = currentLang === 'ru'
-        ? `Карта: <b>${cardNum}</b> • <b>${cardHolder}</b>`
-        : `Kart: <b>${cardNum}</b> • <b>${cardHolder}</b>`;
-      document.getElementById('neonPayAmountLine').innerHTML = currentLang === 'ru'
-        ? `Пожалуйста, оплатите ровно столько: <span class="neon-pay-amount">${fmtUzs(exactSum)}</span>`
-        : `Iltimos, aniq shu summani o'tkazing: <span class="neon-pay-amount">${fmtUzs(exactSum)}</span>`;
-      payBox.classList.add('show');
+      const cardNum = (document.getElementById('cardNumText')?.textContent || '5614 6820 0349 5852').trim();
+      const cardHolder = (document.getElementById('cardHolderText')?.textContent || 'Tölqin Sindarov').trim();
+      let exactSum = amountUzs;
+
+      try {
+        const res = await fetch('/api/topup/request', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-User-Id': String(userId || '') },
+          body: JSON.stringify({ userId, amountUzs })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (data && data.ok) {
+          exactSum = Number(data.exactAmountUzs || data.amountUzs || amountUzs);
+        }
+      } catch (e) {}
+
+      pendingTopupAmount = exactSum;
+      if (document.getElementById('neonPayTitle')) {
+        document.getElementById('neonPayTitle').textContent = currentLang === 'ru'
+          ? '⚡ Реквизиты для оплаты готовы'
+          : "⚡ To'lov Karta Ma'lumotlari Tayyor";
+      }
+      if (document.getElementById('cardNumText')) {
+        document.getElementById('cardNumText').textContent = cardNum;
+      }
+      if (document.getElementById('cardHolderText')) {
+        document.getElementById('cardHolderText').textContent = cardHolder;
+      }
+      if (document.getElementById('neonPayAmountLine')) {
+        document.getElementById('neonPayAmountLine').innerHTML = currentLang === 'ru'
+          ? `Пожалуйста, оплатите ровно столько: <span class="neon-pay-amount" id="neonPayExactAmount">${fmtUzs(exactSum)}</span>`
+          : `Iltimos, aniq shu summani o'tkazing: <span class="neon-pay-amount" id="neonPayExactAmount">${fmtUzs(exactSum)}</span>`;
+      }
+      if (payBox) {
+        payBox.style.display = 'block';
+        payBox.classList.add('show');
+        payBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
     }
 
     function confirmPaymentSent() {
