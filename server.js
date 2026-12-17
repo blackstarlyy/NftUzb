@@ -573,7 +573,7 @@ app.post('/bot/webhook', async (req, res) => {
         if (rnt) {
           rnt.deliveryStatus = 'connected';
           await saveDb();
-          await sendTg(rnt.userId, '✅ <b>' + rnt.name + '</b> muvaffaqiyatli profilingizga ulandi! ("Ijaralarim" bo'limini tekshiring)');
+          await sendTg(rnt.userId, '✅ <b>' + rnt.name + "</b> muvaffaqiyatli profilingizga ulandi! (\"Ijaralarim\" bo'limini tekshiring)");
         }
         await fetch('https://api.telegram.org/bot' + BOT_TOKEN + '/answerCallbackQuery', {
           method: 'POST',
