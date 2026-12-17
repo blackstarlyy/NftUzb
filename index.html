@@ -878,6 +878,7 @@
     <div class="spinner-dots">
       <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
     </div>
+<script>(function(){setTimeout(function(){var s=document.getElementById('splash');if(s){s.style.opacity='0';s.style.pointerEvents='none';s.classList.add('hide');}},1500);})();</script>
   </div>
 
   <div id="toast" class="toast"></div>
@@ -1524,7 +1525,11 @@
 
     function hideSplashSafely() {
       const sp = document.getElementById('splash');
-      if (sp) sp.classList.add('hide');
+      if (sp) {
+        sp.classList.add('hide');
+        sp.style.opacity = '0';
+        sp.style.pointerEvents = 'none';
+      }
     }
     setTimeout(hideSplashSafely, 500);
     window.addEventListener('DOMContentLoaded', () => setTimeout(hideSplashSafely, 300));
