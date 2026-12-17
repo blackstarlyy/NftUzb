@@ -336,7 +336,7 @@ async function sendMarketappTransaction(messages) {
     return internal({
       to: Address.parse(m.address),
       value: BigInt(m.amount),
-      bounce: false,
+      bounce: true,
       body: bodyCell
     });
   });
