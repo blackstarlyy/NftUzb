@@ -2190,22 +2190,42 @@
     }
 
     function pickSleekGiftToMarket(giftName) {
-      activeCategory = 'gifts';
-      openPage('market');
-      document.querySelectorAll('.cat-item').forEach(el => el.classList.remove('active'));
-      const giftCatEl = document.getElementById('cat-gifts');
-      if (giftCatEl) giftCatEl.classList.add('active');
-      const sInp = document.getElementById('searchInput');
-      if (sInp) {
-        sInp.value = giftName;
+      const gObj = SLEEK_GIFTS.find(g => g.name.toLowerCase() === String(giftName || '').toLowerCase()) || {
+        name: giftName,
+        price: 3800,
+        stars: 15,
+        art: '🎁'
+      };
+      const costUzs = Number(gObj.price || 3800);
+      if (userBalance < costUzs) {
+        goTopupWithAlert(costUzs);
+        return;
       }
-      resetAndRender();
-      const matched = filteredItems.find(x => x.name.toLowerCase().includes(String(giftName || '').toLowerCase())) || filteredItems[0];
-      if (matched) {
-        openNftModal(matched.id);
-      } else {
-        showToast(currentLang === 'ru' ? `Подарок «${giftName}» скоро появится в каталоге` : `"${giftName}" gifti bozorda qidirildi`);
-      }
+      userBalance = Math.max(0, userBalance - costUzs);
+      document.getElementById('userBalance').textContent = fmtNum(userBalance);
+      syncServiceBalances();
+      refreshAlerts();
+      recordLocalServiceOrder(
+        'stars',
+        `${gObj.art} ${gObj.name} (${gObj.stars} Stars)`,
+        fmtUzs(costUzs)
+      );
+      fetch('/api/service-order', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          userId,
+          type: 'Telegram Gift',
+          target: userUsername || getUserName(),
+          amountLabel: `${gObj.name} (${gObj.stars} Stars)`,
+          costUzs
+        })
+      }).catch(() => {});
+      showToast(
+        currentLang === 'ru'
+          ? `🎁 Подарок «${gObj.name}» (${gObj.stars} Stars) отправлен! Списано ${fmtUzs(costUzs)}.`
+          : `🎁 ${gObj.name} (${gObj.stars} Stars) gifti yuborildi! ${fmtUzs(costUzs)} yechildi.`
+      );
     }
 
     function openPage(page) {
