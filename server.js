@@ -1,5 +1,5 @@
 /**
- * server.js - Complete Express server with automated 429 retry logic for requestMarketappUrl
+ * server.js - Complete Express server with root ('/') endpoint and automated 429 retry logic
  */
 
 const express = require('express');
@@ -7,6 +7,22 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 
 app.use(express.json());
+
+/**
+ * Root ('/') endpoint to prevent "Cannot GET /" errors on Render / health probes
+ */
+app.get('/', (req, res) => {
+  res.status(200).json({
+    status: 'OK',
+    message: 'Server is running properly.',
+    endpoints: {
+      root: '/',
+      health: '/health',
+      marketapp: '/api/marketapp'
+    },
+    timestamp: new Date().toISOString()
+  });
+});
 
 /**
  * requestMarketappUrl with automated 429 Too Many Requests retry logic and exponential backoff
