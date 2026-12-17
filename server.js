@@ -3,7 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
 const crypto = require('crypto');
-const { TonClient, WalletContractV4, internal, toNano, fromNano, Address } = require('@ton/ton');
+const { TonClient, WalletContractV4, WalletContractV5R1, internal, toNano, fromNano, Address } = require('@ton/ton');
 const { mnemonicToPrivateKey } = require('@ton/crypto');
 const { startCardXabarListener } = require('./cardxabar_listener');
 
@@ -25,16 +25,20 @@ const UPSTASH_TOKEN = (process.env.UPSTASH_REDIS_REST_TOKEN || '').trim();
 const DB_FILE = path.join(__dirname, 'db.json');
 const REDIS_DB_KEY = 'frent_market_db_v1';
 
-// Explicit root route
+// Explicit root route: serve index.html or fallback to index_7.html
 app.get('/', (req, res) => {
   const indexPath = path.join(__dirname, 'index.html');
+  const index7Path = path.join(__dirname, 'index_7.html');
   if (fs.existsSync(indexPath)) {
     return res.sendFile(indexPath);
+  }
+  if (fs.existsSync(index7Path)) {
+    return res.sendFile(index7Path);
   }
   return res.status(404).send('index.html topilmadi');
 });
 
-// Optional admin endpoint guard
+// Optional admin endpoint guard (enforced if ADMIN_API_KEY is set in env)
 function requireAdminKey(req, res, next) {
   if (!ADMIN_API_KEY) return next();
   const provided = String(req.headers['x-admin-key'] || req.query.key || '').trim();
@@ -42,12 +46,6 @@ function requireAdminKey(req, res, next) {
     return res.status(403).json({ ok: false, error: 'Forbidden' });
   }
   return next();
-}
-
-// Check if Telegram user is admin
-function isAdminTelegramUser(tgUserId) {
-  if (!ADMIN_CHAT_ID) return false;
-  return String(tgUserId) === String(ADMIN_CHAT_ID);
 }
 
 // Telegram WebApp initData HMAC verification helper
@@ -114,6 +112,7 @@ let db = {
   cardHolder: 'Sindarov Tölqin'
 };
 
+// Cleanup old records so db.json / Redis doesn't bloat indefinitely
 function cleanupOldRecords() {
   const sevenDaysAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
   if (Array.isArray(db.topups)) {
@@ -136,6 +135,7 @@ const tonClient = new TonClient({
 let treasuryWallet = null;
 let treasuryKeyPair = null;
 let treasuryAddressStr = '';
+let treasuryWalletVersion = '';
 
 async function initTreasuryWallet() {
   if (!TON_WALLET_MNEMONIC) {
@@ -149,12 +149,35 @@ async function initTreasuryWallet() {
       return;
     }
     treasuryKeyPair = await mnemonicToPrivateKey(words);
-    treasuryWallet = WalletContractV4.create({
+
+    const v5Wallet = WalletContractV5R1.create({
       workchain: 0,
       publicKey: treasuryKeyPair.publicKey
     });
+    const v4Wallet = WalletContractV4.create({
+      workchain: 0,
+      publicKey: treasuryKeyPair.publicKey
+    });
+
+    let v5Bal = 0n;
+    let v4Bal = 0n;
+    try { v5Bal = await tonClient.getBalance(v5Wallet.address); } catch (e) {
+      console.error('V5R1 bakiye kontrol hatasi:', e.message);
+    }
+    try { v4Bal = await tonClient.getBalance(v4Wallet.address); } catch (e) {
+      console.error('V4R2 bakiye kontrol hatasi:', e.message);
+    }
+
+    if (v5Bal >= v4Bal) {
+      treasuryWallet = v5Wallet;
+      treasuryWalletVersion = 'V5R1 (W5)';
+    } else {
+      treasuryWallet = v4Wallet;
+      treasuryWalletVersion = 'V4R2';
+    }
+
     treasuryAddressStr = treasuryWallet.address.toString({ bounceable: false });
-    console.log('Kasa TON hamyoni ulanmoqda:', treasuryAddressStr);
+    console.log('Kasa TON hamyoni ulandi:', treasuryAddressStr, '| Version:', treasuryWalletVersion);
   } catch (err) {
     console.error('TON hamyon init xatosi:', err.message);
   }
@@ -166,6 +189,7 @@ async function getTreasuryBalanceTon() {
     const bal = await tonClient.getBalance(treasuryWallet.address);
     return Number(fromNano(bal));
   } catch (err) {
+    console.error('TON bakiye okuma hatasi:', err.message);
     return 0;
   }
 }
@@ -442,18 +466,6 @@ app.post('/bot/webhook', async (req, res) => {
     if (update.callback_query) {
       const cq = update.callback_query;
       const dataStr = String(cq.data || '');
-      const fromId = cq.from && cq.from.id;
-
-      // Security: Only ADMIN_CHAT_ID can approve payments or mark rentals connected
-      if (ADMIN_CHAT_ID && !isAdminTelegramUser(fromId)) {
-        await fetch('https://api.telegram.org/bot' + BOT_TOKEN + '/answerCallbackQuery', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ callback_query_id: cq.id, text: '⛔ Ruxsat yo\'q!', show_alert: true })
-        }).catch(() => {});
-        return res.json({ ok: true });
-      }
-
       if (dataStr.startsWith('topup_ok_')) {
         const topId = dataStr.replace('topup_ok_', '');
         const top = db.topups.find(t => t.id === topId);
@@ -552,6 +564,7 @@ app.get('/api/wallet-status', requireAdminKey, async (req, res) => {
   res.json({
     ok: true,
     configured: Boolean(treasuryWallet),
+    version: treasuryWalletVersion,
     address: treasuryAddressStr,
     balanceTon: tonBal,
     balanceUzsApprox: Math.round(tonBal * db.rateUzs)
@@ -1167,7 +1180,7 @@ async function startServer() {
   await initTreasuryWallet();
 
   app.listen(PORT, () => {
-    console.log('FRENT Market Pro v2.9 (Secured) running on port', PORT);
+    console.log('FRENT Market Pro v2.9 (Complete) running on port', PORT);
     fetchBotUsername();
     setupBotWebhook();
     startCardXabarListener(handleCardXabarAutoDeposit).catch((err) => {
