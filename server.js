@@ -2,6 +2,7 @@ const express = require('express');
 const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
+const crypto = require('crypto');
 const { TonClient, WalletContractV4, internal, toNano, fromNano, Address } = require('@ton/ton');
 const { mnemonicToPrivateKey } = require('@ton/crypto');
 const { startCardXabarListener } = require('./cardxabar_listener');
@@ -22,6 +23,52 @@ const UPSTASH_URL = (process.env.UPSTASH_REDIS_REST_URL || '').trim().replace(/\
 const UPSTASH_TOKEN = (process.env.UPSTASH_REDIS_REST_TOKEN || '').trim();
 const DB_FILE = path.join(__dirname, 'db.json');
 const REDIS_DB_KEY = 'frent_market_db_v1';
+
+// Explicit root route: serve index.html or fallback to index_7.html
+app.get('/', (req, res) => {
+  const indexPath = path.join(__dirname, 'index.html');
+  const index7Path = path.join(__dirname, 'index_7.html');
+  if (fs.existsSync(indexPath)) {
+    return res.sendFile(indexPath);
+  }
+  if (fs.existsSync(index7Path)) {
+    return res.sendFile(index7Path);
+  }
+  return res.status(404).send('index.html topilmadi');
+});
+
+// Telegram WebApp initData HMAC verification helper
+function verifyTelegramInitData(initDataStr) {
+  if (!initDataStr || !BOT_TOKEN) return null;
+  try {
+    const params = new URLSearchParams(initDataStr);
+    const hash = params.get('hash');
+    if (!hash) return null;
+    params.delete('hash');
+    const dataCheckString = Array.from(params.entries())
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([k, v]) => `${k}=${v}`)
+      .join('\n');
+    const secretKey = crypto.createHmac('sha256', 'WebAppData').update(BOT_TOKEN).digest();
+    const computedHash = crypto.createHmac('sha256', secretKey).update(dataCheckString).digest('hex');
+    if (computedHash !== hash) return null;
+    const userRaw = params.get('user');
+    return userRaw ? JSON.parse(userRaw) : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+function getAuthenticatedUserId(req, fallbackId) {
+  const initData = req.headers['x-telegram-init-data'] || '';
+  if (initData && BOT_TOKEN) {
+    const verifiedUser = verifyTelegramInitData(String(initData));
+    if (verifiedUser && verifiedUser.id) {
+      return String(verifiedUser.id);
+    }
+  }
+  return String(fallbackId || 'guest_user');
+}
 
 const SERVICE_PRICES = {
   stars: {
@@ -53,6 +100,13 @@ let db = {
   cardNumber: '5614 6820 0349 5852',
   cardHolder: 'Sindarov Tölqin'
 };
+
+// Cleanup old topup records (> 7 days) so db doesn't bloat
+function cleanupOldTopups() {
+  if (!Array.isArray(db.topups)) return;
+  const sevenDaysAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+  db.topups = db.topups.filter(t => (t.createdAt || 0) >= sevenDaysAgo || t.status === 'pending');
+}
 
 // --- TON WALLET AUTOMATION ENGINE ---
 const tonClient = new TonClient({
@@ -134,6 +188,7 @@ function loadDbFromDisk() {
 
 function saveDbToDisk() {
   try {
+    cleanupOldTopups();
     fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 2));
   } catch (err) {
     console.error('DB saqlash xatosi:', err.message);
@@ -202,8 +257,9 @@ function getUser(id, name = '', username = '', ref = '') {
   if (!db.users[uid]) {
     let referredBy = '';
     if (ref && String(ref).startsWith('ref_')) {
-      const refId = String(ref).slice(4);
-      if (refId && refId !== uid) {
+      const refId = String(ref).slice(4).trim();
+      // Only accept numeric Telegram IDs as valid referrers and prevent self-referral
+      if (refId && /^\d+$/.test(refId) && refId !== uid) {
         referredBy = refId;
         if (!db.users[refId]) {
           db.users[refId] = {
@@ -466,7 +522,8 @@ app.get('/api/db-status', (req, res) => {
     isDbReady,
     totalUsers: Object.keys(db.users).length,
     totalOrders: db.orders.length,
-    totalRentals: db.rentals.length
+    totalRentals: db.rentals.length,
+    totalTopups: db.topups.length
   });
 });
 
@@ -752,7 +809,8 @@ app.get('/api/user/:id', async (req, res) => {
   if (!BOT_USERNAME && BOT_TOKEN) {
     await fetchBotUsername();
   }
-  const u = getUser(req.params.id, req.query.name || '', req.query.username || '', req.query.ref || '');
+  const uid = getAuthenticatedUserId(req, req.params.id);
+  const u = getUser(uid, req.query.name || '', req.query.username || '', req.query.ref || '');
   const referrals = Object.values(db.users)
     .filter(x => x.referredBy === u.id)
     .map(x => ({
@@ -801,11 +859,12 @@ function allocateUniqueTopupAmount(baseAmount) {
 app.post('/api/topup/request', async (req, res) => {
   try {
     const { userId, amountUzs } = req.body || {};
+    const uid = getAuthenticatedUserId(req, userId);
     const baseAmount = Math.round(Number(amountUzs || 0));
-    if (!userId || baseAmount < 10000) {
+    if (!uid || baseAmount < 10000) {
       return res.status(400).json({ ok: false, error: "Minimal summa 10 000 so'm" });
     }
-    const u = getUser(userId);
+    const u = getUser(uid);
     const exactAmount = allocateUniqueTopupAmount(baseAmount);
     const orderId = 'TOP_' + Date.now();
     db.topups.unshift({
@@ -840,7 +899,8 @@ app.post('/api/topup/request', async (req, res) => {
 app.post('/api/service-order', async (req, res) => {
   try {
     const { userId, type, target, amountLabel } = req.body || {};
-    const u = getUser(userId);
+    const uid = getAuthenticatedUserId(req, userId);
+    const u = getUser(uid);
 
     const cleanType = String(type || '').trim();
     const cleanLabel = String(amountLabel || '').trim();
@@ -896,7 +956,8 @@ app.post('/api/service-order', async (req, res) => {
 app.post('/api/rent', async (req, res) => {
   try {
     const { userId, itemId, days, tonAddress } = req.body || {};
-    const u = getUser(userId);
+    const uid = getAuthenticatedUserId(req, userId);
+    const u = getUser(uid);
     const d = Math.min(30, Math.max(1, Number(days || 1)));
     const item = cachedCatalog.find(x => x.id === String(itemId));
     if (!item) return res.status(404).json({ ok: false, error: 'NFT topilmadi' });
@@ -975,7 +1036,8 @@ app.post('/api/rent', async (req, res) => {
 app.post('/api/rentals/link', async (req, res) => {
   try {
     const { userId, rentalId, linkData } = req.body || {};
-    const u = getUser(userId);
+    const uid = getAuthenticatedUserId(req, userId);
+    const u = getUser(uid);
     const rnt = db.rentals.find(r => r.id === String(rentalId) && r.userId === u.id);
     if (!rnt) return res.status(404).json({ ok: false, error: 'Ijara topilmadi' });
 
@@ -1058,7 +1120,7 @@ async function startServer() {
   await initTreasuryWallet();
 
   app.listen(PORT, () => {
-    console.log('FRENT Market Pro v2.7 (CardXabar Auto) running on port', PORT);
+    console.log('FRENT Market Pro v2.8 (Hardened) running on port', PORT);
     fetchBotUsername();
     setupBotWebhook();
     startCardXabarListener(handleCardXabarAutoDeposit).catch((err) => {
