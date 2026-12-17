@@ -25,20 +25,16 @@ const UPSTASH_TOKEN = (process.env.UPSTASH_REDIS_REST_TOKEN || '').trim();
 const DB_FILE = path.join(__dirname, 'db.json');
 const REDIS_DB_KEY = 'frent_market_db_v1';
 
-// Explicit root route: serve index.html or fallback to index_7.html
+// Explicit root route
 app.get('/', (req, res) => {
   const indexPath = path.join(__dirname, 'index.html');
-  const index7Path = path.join(__dirname, 'index_7.html');
   if (fs.existsSync(indexPath)) {
     return res.sendFile(indexPath);
-  }
-  if (fs.existsSync(index7Path)) {
-    return res.sendFile(index7Path);
   }
   return res.status(404).send('index.html topilmadi');
 });
 
-// Optional admin endpoint guard (enforced if ADMIN_API_KEY is set in env)
+// Optional admin endpoint guard
 function requireAdminKey(req, res, next) {
   if (!ADMIN_API_KEY) return next();
   const provided = String(req.headers['x-admin-key'] || req.query.key || '').trim();
@@ -46,6 +42,12 @@ function requireAdminKey(req, res, next) {
     return res.status(403).json({ ok: false, error: 'Forbidden' });
   }
   return next();
+}
+
+// Check if Telegram user is admin
+function isAdminTelegramUser(tgUserId) {
+  if (!ADMIN_CHAT_ID) return false;
+  return String(tgUserId) === String(ADMIN_CHAT_ID);
 }
 
 // Telegram WebApp initData HMAC verification helper
@@ -112,7 +114,6 @@ let db = {
   cardHolder: 'Sindarov Tölqin'
 };
 
-// Cleanup old records so db.json / Redis doesn't bloat indefinitely
 function cleanupOldRecords() {
   const sevenDaysAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
   if (Array.isArray(db.topups)) {
@@ -327,7 +328,6 @@ function getUser(id, name = '', username = '', ref = '') {
       db.users[uid].username = username;
       changed = true;
     }
-    // If user didn't have a referrer yet and just arrived via a valid ref link before spending
     if (!db.users[uid].referredBy && (db.users[uid].totalSpent || 0) === 0 && ref) {
       if (applyReferralIfEligible(db.users[uid], ref)) {
         changed = true;
@@ -442,6 +442,18 @@ app.post('/bot/webhook', async (req, res) => {
     if (update.callback_query) {
       const cq = update.callback_query;
       const dataStr = String(cq.data || '');
+      const fromId = cq.from && cq.from.id;
+
+      // Security: Only ADMIN_CHAT_ID can approve payments or mark rentals connected
+      if (ADMIN_CHAT_ID && !isAdminTelegramUser(fromId)) {
+        await fetch('https://api.telegram.org/bot' + BOT_TOKEN + '/answerCallbackQuery', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ callback_query_id: cq.id, text: '⛔ Ruxsat yo\'q!', show_alert: true })
+        }).catch(() => {});
+        return res.json({ ok: true });
+      }
+
       if (dataStr.startsWith('topup_ok_')) {
         const topId = dataStr.replace('topup_ok_', '');
         const top = db.topups.find(t => t.id === topId);
@@ -812,7 +824,6 @@ app.get('/api/catalog', async (req, res) => {
   if (cachedCatalog.length === 0 && !isFetching) {
     refreshMarketappCatalog();
   }
-  // Always reflect current db.rateUzs dynamically
   const dynamicItems = cachedCatalog.map(item => ({
     ...item,
     uzsPerDay: Math.round(item.tonPerDay * db.rateUzs)
@@ -1156,7 +1167,7 @@ async function startServer() {
   await initTreasuryWallet();
 
   app.listen(PORT, () => {
-    console.log('FRENT Market Pro v2.9 (Complete) running on port', PORT);
+    console.log('FRENT Market Pro v2.9 (Secured) running on port', PORT);
     fetchBotUsername();
     setupBotWebhook();
     startCardXabarListener(handleCardXabarAutoDeposit).catch((err) => {
