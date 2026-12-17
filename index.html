@@ -122,7 +122,7 @@
     .b-purple { background: linear-gradient(135deg, #1e1b4b, #4c1d95, #6d28d9); }
     .b-blue { background: linear-gradient(135deg, #0c4a6e, #0369a1, #2563eb); }
     .b-indigo { background: linear-gradient(135deg, #172554, #1e40af, #4338ca); }
-    .b-amber { background: linear-gradient(135deg, #1e1b4b, #312e81, #4f4655); }
+    .b-amber { background: linear-gradient(135deg, #1e1b4b, #312e81, #4f46e5); }
     .banner-text h3 { font-size: 20px; font-weight: 900; margin-bottom: 4px; }
     .banner-text p { font-size: 12.5px; color: rgba(255,255,255,0.82); }
     .banner-icon {
@@ -305,8 +305,6 @@
       margin-bottom: 8px;
     }
 
-
-    /* FRENT Signature Hub & Subviews */
     .svc-hub-bal {
       background: linear-gradient(145deg, #161b2e 0%, #0e1220 100%);
       border: 1px solid rgba(56, 189, 248, 0.26);
@@ -504,14 +502,6 @@
       margin-top: 10px;
     }
 
-    .svc-hero {
-      background: linear-gradient(135deg, #2e1065, #4c1d95, #1e1b4b);
-      border-radius: 20px; padding: 18px; margin-bottom: 12px; position: relative; overflow: hidden;
-    }
-    .svc-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
-    .svc-tile {
-      background: #141824; border: 1px solid #202636; border-radius: 18px; padding: 14px; cursor: pointer;
-    }
     .pkg-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0 12px; }
     .pkg-card {
       background: #0d111a; border: 1.5px solid #202636; border-radius: 14px;
@@ -777,7 +767,7 @@
       background: rgba(16, 185, 129, 0.16); color: #34d399;
       padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 800;
     }
-      .neon-wait-card {
+    .neon-wait-card {
       position: relative;
       background: linear-gradient(135deg, rgba(15, 23, 42, 0.94), rgba(24, 18, 54, 0.92));
       border: 1.5px solid rgba(56, 189, 248, 0.55);
@@ -864,7 +854,6 @@
     </div>
   </div>
 
-  <!-- 1. BOZOR PAGE -->
   <div id="pageMarket">
     <div class="banner-wrap">
       <div class="banner-track" id="bannerTrack" onscroll="onBannerScroll()">
@@ -972,14 +961,12 @@
     <div id="scrollSentinel" style="text-align:center;padding:18px;color:#64748b;font-size:12.5px;"></div>
   </div>
 
-  <!-- 2. IJARALAR PAGE -->
   <div id="pageRentals" class="page-sec">
     <div class="sec-title" id="rentalsTitle">Ijaralarim</div>
     <div class="sec-sub" id="rentalsSub">Faol NFT, @username va +888 ijaralaringiz</div>
     <div id="rentalsList"></div>
   </div>
 
-  <!-- 3. TOP REYTING PAGE -->
   <div id="pageTop" class="page-sec">
     <div class="sec-title" id="topTitle">Top reyting</div>
     <div class="sec-sub" id="topSub">Eng ko'p sarflaganlar: gift va NFT ijara bo'yicha</div>
@@ -991,7 +978,6 @@
     <div id="topList"></div>
   </div>
 
-  <!-- 4. XIZMATLAR (HUB + STARS + PREMIUM + GIFTLAR) PAGE -->
   <div id="pageServices" class="page-sec">
     <div id="svcHubView">
       <div class="sec-title" id="svcTitle">Xizmatlar</div>
@@ -1193,7 +1179,6 @@
     </div>
   </div>
 
-  <!-- 5. BALANS PAGE -->
   <div id="pageBalance" class="page-sec">
     <div class="sec-title" id="balTitle">Balansni to'ldirish</div>
     <div class="sec-sub" id="balSub">Avval kartaga to'lov qiling, so'ngra summani tanlab so'rov yuboring</div>
@@ -1219,7 +1204,7 @@
       <div id="neonPayBox" class="neon-pay-instruction">
         <div class="neon-pay-title" id="neonPayTitle">⚡ To'lov Karta Ma'lumotlari Tayyor</div>
         <div class="neon-pay-line" id="neonPayCardInfo">Kart: <b>5614 6820 0349 5852</b> • <b>Sindarov Tölqin</b></div>
-        <div class="neon-pay-line" id="neonPayAmountLine">Lütfen şu kadar ödeme yapın: <span class="neon-pay-amount" id="neonPayExactAmount">10 000 so'm</span></div>
+        <div class="neon-pay-line" id="neonPayAmountLine">Iltimos, aniq shu summani o'tkazing: <span class="neon-pay-amount" id="neonPayExactAmount">10 000 so'm</span></div>
         <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" class="copy-mini" onclick="copyCard()">Kartani nusxalash</button>
           <button type="button" class="copy-mini" style="background:linear-gradient(135deg,#10b981,#059669);" onclick="confirmPaymentSent()">To'lov qildim</button>
@@ -1229,7 +1214,6 @@
     </div>
   </div>
 
-  <!-- 6. DO'STLAR (REFERAL) PAGE -->
   <div id="pageFriends" class="page-sec">
     <div class="sec-title" id="friendsTitle">Do'stlar & Keshbek</div>
     <div class="sec-sub" id="friendsSub">Taklif qilgan do'stingizning har bir xarajatidan 10% keshbek oling</div>
@@ -1256,7 +1240,6 @@
     </div>
   </div>
 
-  <!-- FLOATING GLASS DOCK -->
   <div class="bottom-dock">
     <div class="dock-circle" id="dockServices" onclick="openPage('services')">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
@@ -1280,7 +1263,6 @@
     </div>
   </div>
 
-  <!-- FULL EDGE-TO-EDGE NFT DETAIL & RENTAL MODAL -->
   <div class="modal-bg" id="nftModal" onclick="if(event.target===this) closeModal()">
     <div class="modal-sheet">
       <div class="hero-stage" id="heroStage">
@@ -1340,8 +1322,6 @@
     </div>
   </div>
 
-
-  <!-- ULASH (CONNECT TO PROFILE / WALLET) MODAL -->
   <div class="modal-bg" id="linkModal" onclick="if(event.target===this) closeLinkModal()">
     <div class="modal-sheet" style="padding:20px 16px 28px;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
@@ -1629,7 +1609,7 @@
 
     setTimeout(() => {
       document.getElementById('splash').classList.add('hide');
-    }, 950);
+    }, 500);
 
     let allItems = [];
     let filteredItems = [];
@@ -1749,7 +1729,9 @@
       document.getElementById('cardLabel').textContent = tr.cardLabel;
       document.getElementById('copyCardBtn').textContent = tr.copyBtn;
       document.getElementById('topupAmount').placeholder = tr.topupPlaceholder;
-      document.getElementById('topupSubmitBtn').textContent = currentLang === 'ru' ? 'Оплатить • Показать реквизиты' : 'To'lov qilish • Karta ma'lumotlarini ko'rsatish';
+      document.getElementById('topupSubmitBtn').textContent = currentLang === 'ru'
+        ? 'Оплатить • Показать реквизиты'
+        : "To'lov qilish • Karta ma'lumotlarini ko'rsatish";
       document.getElementById('balRefund').textContent = tr.balRefund;
 
       document.getElementById('friendsTitle').textContent = tr.friendsTitle;
@@ -1863,7 +1845,6 @@
       bannerIdx = (bannerIdx + 1) % 4;
       track.scrollTo({ left: bannerIdx * (track.clientWidth + 10), behavior: 'smooth' });
     }, 4200);
-
 
     let sleekGiftFilter = 'all';
     const SLEEK_GIFTS = [
@@ -2207,15 +2188,12 @@
       if (missing > 0) {
         missRow.style.display = 'flex';
         document.getElementById('cMissingVal').textContent = fmtUzs(missing);
-        btn.textContent = currentLang === 'ru'
-          ? `Арендовать (${fmtUzs(total)})`
-          : `Ijaraga olish (${fmtUzs(total)})`;
       } else {
         missRow.style.display = 'none';
-        btn.textContent = currentLang === 'ru'
-          ? `Арендовать (${fmtUzs(total)})`
-          : `Ijaraga olish (${fmtUzs(total)})`;
       }
+      btn.textContent = currentLang === 'ru'
+        ? `Арендовать (${fmtUzs(total)})`
+        : `Ijaraga olish (${fmtUzs(total)})`;
     }
 
     function handleModalTopupJump() {
@@ -2410,7 +2388,7 @@
       const payBox = document.getElementById('neonPayBox');
       document.getElementById('neonPayTitle').textContent = currentLang === 'ru'
         ? '⚡ Реквизиты для оплаты готовы'
-        : '⚡ To'lov Karta Ma'lumotlari Tayyor';
+        : "⚡ To'lov Karta Ma'lumotlari Tayyor";
       document.getElementById('neonPayCardInfo').innerHTML = currentLang === 'ru'
         ? `Карта: <b>${cardNum}</b> • <b>${cardHolder}</b>`
         : `Kart: <b>${cardNum}</b> • <b>${cardHolder}</b>`;
@@ -2523,7 +2501,6 @@
       const apiRefEarned = Number(uObj.refEarned ?? uObj.ref_earned ?? data.refEarned ?? 0);
       const apiRefs = Array.isArray(data.referrals) ? data.referrals : (Array.isArray(uObj.referrals) ? uObj.referrals : []);
 
-      // Sunucudan gecici olarak 0 veya bos donerse onceki gecerli referans cache'ini koru
       const cacheKey = 'frent_ref_cache_' + resolvedUserId;
       let cachedRef = null;
       try { cachedRef = JSON.parse(localStorage.getItem(cacheKey) || 'null'); } catch (e) {}
@@ -2602,7 +2579,6 @@
       } catch (e) {}
     }
 
-
     let neonWaitTimer = null;
     let neonSecondsLeft = 18;
     function startNeonWait(customTitle, customDesc) {
@@ -2649,7 +2625,6 @@
       }
     }
 
-
     let linkingRentalId = '';
     function openLinkModal(rId, rName) {
       linkingRentalId = rId;
@@ -2672,7 +2647,7 @@
         const data = await res.json();
         if (!data.ok) return showToast(data.error || t().serverErrToast);
         closeLinkModal();
-        showToast(currentLang === 'ru' ? '✅ Ulash so'rovi yuborildi!' : '✅ Ulash so\'rovi yuborildi!');
+        showToast(currentLang === 'ru' ? '✅ Ulash so\'rovi yuborildi!' : "✅ Ulash so'rovi yuborildi!");
         loadUser();
       } catch (e) {
         showToast(t().serverErrToast);
