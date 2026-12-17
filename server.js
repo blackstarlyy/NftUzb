@@ -101,6 +101,7 @@ const SERVICE_PRICES = {
 };
 
 let isDbReady = false;
+let redisLoadedSuccessfully = false;
 let saveQueue = Promise.resolve();
 
 let db = {
@@ -108,6 +109,7 @@ let db = {
   topups: [],
   rentals: [],
   orders: [],
+  processedCardMsgIds: [],
   rateUzs: 55000,
   serviceFeeUzs: 2200,
   cardNumber: '5614 6820 0349 5852',
@@ -274,39 +276,120 @@ function saveDbToDisk() {
   }
 }
 
+function parseRedisValue(raw) {
+  let curr = raw;
+  for (let i = 0; i < 3; i++) {
+    if (typeof curr === 'string') {
+      try {
+        curr = JSON.parse(curr);
+      } catch (e) {
+        break;
+      }
+    }
+  }
+  return curr;
+}
+
+function reconcileApprovedTopupsAndBalances() {
+  if (!db.users || typeof db.users !== 'object') db.users = {};
+  if (!Array.isArray(db.topups)) db.topups = [];
+  if (!Array.isArray(db.orders)) db.orders = [];
+  if (!Array.isArray(db.rentals)) db.rentals = [];
+
+  // Ensure every approved topup is reflected cleanly without losing existing balances
+  for (const t of db.topups) {
+    if (t && t.status === 'approved' && t.userId) {
+      const uid = String(t.userId);
+      if (!db.users[uid]) {
+        db.users[uid] = {
+          id: uid,
+          name: 'Foydalanuvchi',
+          username: '',
+          balance: 0,
+          totalSpent: 0,
+          rentCount: 0,
+          refCount: 0,
+          refEarned: 0,
+          referredBy: '',
+          tonAddress: '',
+          joinedAt: Date.now()
+        };
+      }
+      if (!t.creditedToBalance) {
+        const amt = Number(t.exactAmountUzs || t.amountUzs || 0);
+        if (amt > 0) {
+          db.users[uid].balance = Number(db.users[uid].balance || 0) + amt;
+          t.creditedToBalance = true;
+        }
+      }
+    }
+  }
+}
+
 async function loadDbFromRedis() {
   if (!UPSTASH_URL || !UPSTASH_TOKEN) {
     console.warn('DIQQAT: Upstash Redis sozlanmagan! Render qayta ishga tushganda malumotlar ochishi mumkin.');
     isDbReady = true;
     return false;
   }
-  try {
-    const resp = await fetch(UPSTASH_URL + '/get/' + encodeURIComponent(REDIS_DB_KEY), {
-      headers: { Authorization: 'Bearer ' + UPSTASH_TOKEN }
-    });
-    if (!resp.ok) return false;
-    const data = await resp.json();
-    if (data && data.result) {
-      const parsed = typeof data.result === 'string' ? JSON.parse(data.result) : data.result;
-      if (parsed && typeof parsed === 'object') {
-        db = {
-          ...db,
-          ...parsed,
-          users: { ...(db.users || {}), ...(parsed.users || {}) }
-        };
-        saveDbToDisk();
+
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      const resp = await fetch(UPSTASH_URL + '/get/' + encodeURIComponent(REDIS_DB_KEY), {
+        headers: { Authorization: 'Bearer ' + UPSTASH_TOKEN }
+      });
+      if (!resp.ok) {
+        console.warn(`[Redis] Okuma HTTP ${resp.status} (deneme ${attempt}/3)`);
+        continue;
       }
+      const data = await resp.json();
+      if (data && data.result !== undefined && data.result !== null) {
+        const parsed = parseRedisValue(data.result);
+        if (parsed && typeof parsed === 'object') {
+          const mergedUsers = { ...(db.users || {}) };
+          if (parsed.users && typeof parsed.users === 'object') {
+            for (const [uid, ru] of Object.entries(parsed.users)) {
+              const lu = mergedUsers[uid] || {};
+              mergedUsers[uid] = {
+                ...lu,
+                ...ru,
+                balance: Math.max(Number(lu.balance || 0), Number(ru.balance || 0)),
+                totalSpent: Math.max(Number(lu.totalSpent || 0), Number(ru.totalSpent || 0)),
+                rentCount: Math.max(Number(lu.rentCount || 0), Number(ru.rentCount || 0)),
+                refEarned: Math.max(Number(lu.refEarned || 0), Number(ru.refEarned || 0))
+              };
+            }
+          }
+          db = {
+            ...db,
+            ...parsed,
+            users: mergedUsers,
+            topups: Array.isArray(parsed.topups) ? parsed.topups : (db.topups || []),
+            orders: Array.isArray(parsed.orders) ? parsed.orders : (db.orders || []),
+            rentals: Array.isArray(parsed.rentals) ? parsed.rentals : (db.rentals || []),
+            processedCardMsgIds: Array.isArray(parsed.processedCardMsgIds) ? parsed.processedCardMsgIds : (db.processedCardMsgIds || [])
+          };
+          reconcileApprovedTopupsAndBalances();
+          saveDbToDisk();
+        }
+      }
+      isDbReady = true;
+      redisLoadedSuccessfully = true;
+      console.log(`[Redis] Veritabani basariyla yuklendi (deneme ${attempt}/3). Kullanici sayisi: ${Object.keys(db.users).length}`);
+      return true;
+    } catch (err) {
+      console.error(`[Redis] Okuma hatasi (deneme ${attempt}/3):`, err.message);
+      await new Promise(r => setTimeout(r, 600));
     }
-    isDbReady = true;
-    return true;
-  } catch (err) {
-    console.error('Redis oqish xatosi:', err.message);
-    return false;
   }
+
+  isDbReady = true;
+  console.warn('[Redis] 3 denemede de okunamadi, mevcut/disk DB korunuyor.');
+  return false;
 }
 
 function saveDbToRedis() {
-  if (!UPSTASH_URL || !UPSTASH_TOKEN || !isDbReady) return Promise.resolve();
+  if (!UPSTASH_URL || !UPSTASH_TOKEN || !isDbReady || !redisLoadedSuccessfully) return Promise.resolve();
   saveQueue = saveQueue.then(async () => {
     const payload = JSON.stringify(JSON.stringify(db));
     for (let attempt = 1; attempt <= 2; attempt++) {
@@ -512,6 +595,7 @@ app.post('/bot/webhook', async (req, res) => {
           const u = getUser(top.userId);
           const creditAmount = Number(top.exactAmountUzs || top.amountUzs);
           u.balance += creditAmount;
+          top.creditedToBalance = true;
           await saveDb();
           await sendTg(u.id, '✅ <b>Balansingiz to\'ldirildi!</b>\nSumma: <b>+' + creditAmount.toLocaleString('uz-UZ') + " so'm</b>\nYangi balans: <b>" + u.balance.toLocaleString('uz-UZ') + " so'm</b>");
         }
@@ -869,6 +953,17 @@ async function refreshMarketappCatalog() {
   }
 }
 
+app.get('/api/status', (req, res) => {
+  res.json({
+    ok: true,
+    catalogReady: cachedCatalog.length > 0,
+    isFetchingCatalog: isFetching,
+    dbReady: isDbReady,
+    redisLoaded: redisLoadedSuccessfully,
+    estimatedWaitSeconds: 18
+  });
+});
+
 app.get('/api/catalog', async (req, res) => {
   if (cachedCatalog.length === 0 && !isFetching) {
     refreshMarketappCatalog();
@@ -1147,7 +1242,12 @@ app.post('/api/rentals/link', async (req, res) => {
   }
 });
 
-async function handleCardXabarAutoDeposit(amount, meta) {
+async function handleCardXabarAutoDeposit(amount, meta, msgId = null) {
+  if (!Array.isArray(db.processedCardMsgIds)) db.processedCardMsgIds = [];
+  if (msgId && db.processedCardMsgIds.includes(msgId)) {
+    return;
+  }
+
   const twoHoursAgo = Date.now() - 2 * 60 * 60 * 1000;
   const candidates = db.topups
     .filter(t => t.status === 'pending' && Number(t.exactAmountUzs || t.amountUzs) === Number(amount) && (t.createdAt || 0) >= twoHoursAgo)
@@ -1155,6 +1255,13 @@ async function handleCardXabarAutoDeposit(amount, meta) {
 
   const matched = candidates[0];
   if (!matched) {
+    if (msgId) {
+      db.processedCardMsgIds.push(msgId);
+      if (db.processedCardMsgIds.length > 500) {
+        db.processedCardMsgIds = db.processedCardMsgIds.slice(-500);
+      }
+      await saveDb();
+    }
     console.log(`[CardXabar] ${amount} UZS odeme geldi ama eslesen bekleyen talep bulunamadi.`);
     await notifyAdmin(
       '⚠️ <b>CardXabar: Mos so\'rov topilmadi</b>\n' +
@@ -1164,12 +1271,19 @@ async function handleCardXabarAutoDeposit(amount, meta) {
     return;
   }
 
+  if (msgId) {
+    db.processedCardMsgIds.push(msgId);
+    if (db.processedCardMsgIds.length > 500) {
+      db.processedCardMsgIds = db.processedCardMsgIds.slice(-500);
+    }
+  }
   matched.status = 'approved';
   matched.approvedAt = Date.now();
   matched.approvedBy = 'cardxabar_auto';
 
   const u = getUser(matched.userId);
   u.balance += Number(amount);
+  matched.creditedToBalance = true;
   await saveDb();
 
   await sendTg(
@@ -1196,8 +1310,9 @@ async function startServer() {
   app.listen(PORT, () => {
     console.log('FRENT Market Pro v2.9 (Complete) running on port', PORT);
     fetchBotUsername();
-    setupBotWebhook();
-    startCardXabarListener(handleCardXabarAutoDeposit).catch((err) => {
+    startCardXabarListener(handleCardXabarAutoDeposit, {
+      alreadyProcessedIds: Array.isArray(db.processedCardMsgIds) ? db.processedCardMsgIds : []
+    }).catch((err) => {
       console.error('[CardXabar] Dinleyici baslatma hatasi:', err.message);
     });
     setTimeout(() => {

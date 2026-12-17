@@ -711,6 +711,56 @@
       background: rgba(16, 185, 129, 0.16); color: #34d399;
       padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 800;
     }
+      .neon-wait-card {
+      position: relative;
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.94), rgba(24, 18, 54, 0.92));
+      border: 1.5px solid rgba(56, 189, 248, 0.55);
+      border-radius: 18px;
+      padding: 13px 15px;
+      margin: 0 14px 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 0 22px rgba(56, 189, 248, 0.18), 0 0 38px rgba(168, 85, 247, 0.14), inset 0 0 14px rgba(56, 189, 248, 0.08);
+      animation: neonPulseBorder 2.4s ease-in-out infinite;
+    }
+    @keyframes neonPulseBorder {
+      0%, 100% {
+        box-shadow: 0 0 18px rgba(56, 189, 248, 0.2), 0 0 34px rgba(168, 85, 247, 0.14), inset 0 0 10px rgba(56, 189, 248, 0.08);
+        border-color: rgba(56, 189, 248, 0.55);
+      }
+      50% {
+        box-shadow: 0 0 26px rgba(168, 85, 247, 0.34), 0 0 44px rgba(56, 189, 248, 0.24), inset 0 0 16px rgba(168, 85, 247, 0.14);
+        border-color: rgba(192, 132, 252, 0.78);
+      }
+    }
+    .neon-ring {
+      width: 36px; height: 36px; border-radius: 999px; flex-shrink: 0;
+      border: 2.5px solid rgba(56, 189, 248, 0.22);
+      border-top-color: #38bdf8;
+      border-right-color: #c084fc;
+      animation: spin 0.9s linear infinite;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.45);
+    }
+    .neon-wait-text b {
+      display: block; font-size: 13px; font-weight: 800;
+      background: linear-gradient(90deg, #7dd3fc, #e879f9, #fbbf24);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      margin-bottom: 2px;
+    }
+    .neon-wait-text small {
+      display: block; font-size: 11.5px; color: #cbd5e1; line-height: 1.35;
+    }
+    .neon-countdown {
+      margin-left: auto;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(192, 132, 252, 0.5);
+      color: #f0abfc;
+      font-size: 11.5px; font-weight: 900;
+      padding: 5px 10px; border-radius: 999px;
+      white-space: nowrap;
+      text-shadow: 0 0 10px rgba(232, 121, 249, 0.65);
+    }
   </style>
 </head>
 <body>
@@ -843,6 +893,14 @@
       </div>
     </div>
 
+    <div id="neonWaitBanner" class="neon-wait-card" style="display:none;">
+      <div class="neon-ring"></div>
+      <div class="neon-wait-text">
+        <b id="neonWaitTitle">⚡ Sistem Hazırlanıyor</b>
+        <small id="neonWaitDesc">Katalog ve servisler yükleniyor, yaklaşık 15–20 saniye bekle kanka...</small>
+      </div>
+      <span class="neon-countdown" id="neonWaitBadge">15–20s</span>
+    </div>
     <div class="nft-grid" id="nftGrid"></div>
     <div id="scrollSentinel" style="text-align:center;padding:18px;color:#64748b;font-size:12.5px;"></div>
   </div>
@@ -1071,40 +1129,26 @@
   <!-- 5. BALANS PAGE -->
   <div id="pageBalance" class="page-sec">
     <div class="sec-title" id="balTitle">Balansni to'ldirish</div>
-    <div class="sec-sub" id="balSub">Summani tanlang, so'ngra kartaga o'tkazing</div>
+    <div class="sec-sub" id="balSub">Avval kartaga to'lov qiling, so'ngra summani tanlab so'rov yuboring</div>
     <div class="panel">
-      <!-- 1-QADAM: Summa tanlash (karta yashirin) -->
-      <div id="topupStep1">
-        <div class="pkg-grid" id="topupPkgGrid">
-          <button class="pkg-card" onclick="pickTopup(10000, this)"><b>10 000</b><small data-uz="so'm" data-ru="сум" style="display:block;color:#94a3b8;font-size:10px;">so'm</small></button>
-          <button class="pkg-card" onclick="pickTopup(25000, this)"><b>25 000</b><small data-uz="so'm" data-ru="сум" style="display:block;color:#94a3b8;font-size:10px;">so'm</small></button>
-          <button class="pkg-card" onclick="pickTopup(50000, this)"><b>50 000</b><small data-uz="so'm" data-ru="сум" style="display:block;color:#94a3b8;font-size:10px;">so'm</small></button>
-          <button class="pkg-card" onclick="pickTopup(100000, this)"><b>100 000</b><small data-uz="so'm" data-ru="сум" style="display:block;color:#94a3b8;font-size:10px;">so'm</small></button>
-          <button class="pkg-card" onclick="pickTopup(250000, this)"><b>250 000</b><small data-uz="so'm" data-ru="сум" style="display:block;color:#94a3b8;font-size:10px;">so'm</small></button>
-          <button class="pkg-card" onclick="pickTopup(500000, this)"><b>500 000</b><small data-uz="so'm" data-ru="сум" style="display:block;color:#94a3b8;font-size:10px;">so'm</small></button>
+      <div class="card-box">
+        <small id="cardLabel" style="display:block;font-size:11px;color:#94a3b8;margin-bottom:5px;">TO'LOV UCHUN KARTA (UZCARD / HUMO)</small>
+        <div class="card-row">
+          <span class="card-num" id="cardNumText">5614 6820 0349 5852</span>
+          <button id="copyCardBtn" class="copy-mini" onclick="copyCard()">Nusxalash</button>
         </div>
-        <input id="topupAmount" type="number" min="10000" class="input" placeholder="Summa (min 10 000 so'm)" />
-        <button id="topupSubmitBtn" class="primary-btn" onclick="requestTopup()">To'lov qilish</button>
+        <div style="margin-top:6px;font-size:13px;font-weight:700;color:#e2e8f0;" id="cardHolderText">Sindarov Tölqin</div>
       </div>
-
-      <!-- 2-QADAM: Karta va aniq summa ko'rsatiladi + Tekshirish tugmasi -->
-      <div id="topupStep2" style="display:none;">
-        <div style="background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.35);border-radius:14px;padding:12px;margin-bottom:12px;text-align:center;">
-          <small id="topupPayExactLbl" style="display:block;font-size:11.5px;color:#94a3b8;margin-bottom:4px;">Kartaga ANIQ shu summani o'tkazing:</small>
-          <b id="topupExactSumText" style="font-size:22px;font-weight:900;color:#38bdf8;">10 000 so'm</b>
-        </div>
-        <div class="card-box">
-          <small id="cardLabel" style="display:block;font-size:11px;color:#94a3b8;margin-bottom:5px;">TO'LOV UCHUN KARTA (UZCARD / HUMO)</small>
-          <div class="card-row">
-            <span class="card-num" id="cardNumText">5614 6820 0349 5852</span>
-            <button id="copyCardBtn" class="copy-mini" onclick="copyCard()">Nusxalash</button>
-          </div>
-          <div style="margin-top:6px;font-size:13px;font-weight:700;color:#e2e8f0;" id="cardHolderText">Sindarov Tölqin</div>
-        </div>
-        <button id="topupCheckBtn" class="primary-btn" style="background:linear-gradient(135deg,#10b981,#059669);margin-bottom:8px;" onclick="checkTopupStatus()">✅ To'lov qildim • Tekshirish</button>
-        <button id="topupBackBtn" class="primary-btn" style="background:#1e293b;color:#cbd5e1;font-size:13px;padding:11px;" onclick="resetTopupStep()">← Boshqa summa tanlash</button>
+      <div class="pkg-grid" id="topupPkgGrid">
+        <button class="pkg-card" onclick="pickTopup(10000, this)"><b>10 000</b><small data-uz="so'm" data-ru="сум" style="display:block;color:#94a3b8;font-size:10px;">so'm</small></button>
+        <button class="pkg-card" onclick="pickTopup(25000, this)"><b>25 000</b><small data-uz="so'm" data-ru="сум" style="display:block;color:#94a3b8;font-size:10px;">so'm</small></button>
+        <button class="pkg-card" onclick="pickTopup(50000, this)"><b>50 000</b><small data-uz="so'm" data-ru="сум" style="display:block;color:#94a3b8;font-size:10px;">so'm</small></button>
+        <button class="pkg-card" onclick="pickTopup(100000, this)"><b>100 000</b><small data-uz="so'm" data-ru="сум" style="display:block;color:#94a3b8;font-size:10px;">so'm</small></button>
+        <button class="pkg-card" onclick="pickTopup(250000, this)"><b>250 000</b><small data-uz="so'm" data-ru="сум" style="display:block;color:#94a3b8;font-size:10px;">so'm</small></button>
+        <button class="pkg-card" onclick="pickTopup(500000, this)"><b>500 000</b><small data-uz="so'm" data-ru="сум" style="display:block;color:#94a3b8;font-size:10px;">so'm</small></button>
       </div>
-
+      <input id="topupAmount" type="number" min="10000" class="input" placeholder="Summa (min 10 000 so'm)" />
+      <button id="topupSubmitBtn" class="primary-btn" onclick="requestTopup()">To'lov qildim • So'rov yuborish</button>
       <div class="refund-badge" id="balRefund">⛔ Muhim qoida: kartaga o'tkazilgan mablag'lar qaytarilmaydi (pul qaytarish yo'q). Faqat aniq qaror bilan to'lov qiling.</div>
     </div>
   </div>
@@ -1327,12 +1371,12 @@
         prem1mSuccessToast: "💎 1 oylik Premium buyurtmasi @frentmarket ga yuborildi (profilga kirish orqali ulanadi)!",
         premSuccessToast: (lbl) => `💎 Telegram Premium (${lbl}) buyurtmasi yuborildi!`,
         balTitle: "Balansni to'ldirish",
-        balSub: "Summani tanlang va To'lov qilish tugmasini bosing",
+        balSub: "Avval kartaga to'lov qiling, so'ngra summani tanlab so'rov yuboring",
         cardLabel: "TO'LOV UCHUN KARTA (UZCARD / HUMO)",
         copyBtn: "Nusxalash",
         shareBtn: "Ulashish",
         topupPlaceholder: "Summa (min 10 000 so'm)",
-        topupSubmitBtn: "To'lov qilish",
+        topupSubmitBtn: "To'lov qildim • So'rov yuborish",
         balRefund: "⛔ Muhim qoida: kartaga o'tkazilgan mablag'lar qaytarilmaydi (pul qaytarish yo'q). Faqat aniq qaror bilan to'lov qiling.",
         cardCopiedToast: "Karta raqami nusxalandi!",
         topupSentToast: (id) => `✅ So'rov yuborildi! ID: ${id} (Pul qaytarilmaydi)`,
@@ -1441,12 +1485,12 @@
         prem1mSuccessToast: "💎 Заказ Premium на 1 мес. отправлен @frentmarket (подключение через вход в профиль)!",
         premSuccessToast: (lbl) => `💎 Заказ Telegram Premium (${lbl}) отправлен!`,
         balTitle: "Пополнение баланса",
-        balSub: "Выберите сумму и нажмите Оплатить",
+        balSub: "Сначала переведите на карту, затем выберите сумму и отправьте заявку",
         cardLabel: "КАРТА ДЛЯ ОПЛАТЫ (UZCARD / HUMO)",
         copyBtn: "Копировать",
         shareBtn: "Поделиться",
         topupPlaceholder: "Сумма (мин. 10 000 сум)",
-        topupSubmitBtn: "Оплатить",
+        topupSubmitBtn: "Я оплатил • Отправить заявку",
         balRefund: "⛔ Важное правило: переведённые на карту средства возврату не подлежат. Оплачивайте только при точном решении.",
         cardCopiedToast: "Номер карты скопирован!",
         topupSentToast: (id) => `✅ Заявка отправлена! ID: ${id} (Возврат не предусмотрен)`,
@@ -2251,19 +2295,8 @@
       copyText(document.getElementById('cardNumText').textContent.replace(/\s+/g, ''));
       showToast(t().cardCopiedToast);
     }
-    let pendingTopupStartBal = 0;
-
-    function resetTopupStep() {
-      document.getElementById('topupStep2').style.display = 'none';
-      document.getElementById('topupStep1').style.display = 'block';
-    }
-
     async function requestTopup() {
       const amountUzs = Number(document.getElementById('topupAmount').value || 0);
-      if (amountUzs < 10000) {
-        return showToast(currentLang === 'ru' ? 'Минимум 10 000 сум' : "Minimal summa 10 000 so'm");
-      }
-      pendingTopupStartBal = userBalance;
       const res = await fetch('/api/topup/request', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -2271,25 +2304,12 @@
       });
       const data = await res.json();
       if (!data.ok) return showToast(data.error);
+      document.getElementById('topupAmount').value = '';
       const exactSum = data.exactAmountUzs || data.amountUzs;
-      document.getElementById('topupExactSumText').textContent = fmtUzs(exactSum);
-      document.getElementById('topupStep1').style.display = 'none';
-      document.getElementById('topupStep2').style.display = 'block';
       const msg = currentLang === 'ru'
-        ? `✅ Переведите ТОЧНО ${fmtNum(exactSum)} сум на карту ниже!`
-        : `✅ Quyidagi kartaga ANIQ ${fmtNum(exactSum)} so'm o'tkazing!`;
+        ? `✅ Заявка создана! Переведите ТОЧНО ${fmtNum(exactSum)} сум для авто-зачисления!`
+        : `✅ So'rov yaratildi! Avto-tasdiqlash uchun kartaga ANIQ ${fmtNum(exactSum)} so'm o'tkazing!`;
       showToast(msg);
-    }
-
-    async function checkTopupStatus() {
-      await loadUser();
-      if (userBalance > pendingTopupStartBal) {
-        showToast(currentLang === 'ru' ? '✅ Оплата подтверждена! Баланс пополнен!' : "✅ To'lov tasdiqlandi! Balans to'ldirildi!");
-        document.getElementById('topupAmount').value = '';
-        resetTopupStep();
-      } else {
-        showToast(currentLang === 'ru' ? '⏳ Оплата пока не найдена, подождите 10-20 секунд и нажмите ещё раз.' : "⏳ To'lov hali ko'rinmadi, 10-20 soniya kutib qayta bosing.");
-      }
     }
 
     function switchTopPeriod(p) {
@@ -2462,11 +2482,42 @@
       } catch (e) {}
     }
 
+
+    let neonWaitTimer = null;
+    let neonSecondsLeft = 18;
+    function startNeonWait(customTitle, customDesc) {
+      const el = document.getElementById('neonWaitBanner');
+      if (!el) return;
+      if (customTitle) document.getElementById('neonWaitTitle').textContent = customTitle;
+      if (customDesc) document.getElementById('neonWaitDesc').textContent = customDesc;
+      neonSecondsLeft = 18;
+      document.getElementById('neonWaitBadge').textContent = '15–20s (' + neonSecondsLeft + 's)';
+      el.style.display = 'flex';
+      if (neonWaitTimer) clearInterval(neonWaitTimer);
+      neonWaitTimer = setInterval(() => {
+        neonSecondsLeft = Math.max(1, neonSecondsLeft - 1);
+        document.getElementById('neonWaitBadge').textContent = '15–20s (' + neonSecondsLeft + 's)';
+      }, 1000);
+    }
+    function stopNeonWait() {
+      const el = document.getElementById('neonWaitBanner');
+      if (el) el.style.display = 'none';
+      if (neonWaitTimer) {
+        clearInterval(neonWaitTimer);
+        neonWaitTimer = null;
+      }
+    }
+
     async function loadCatalog() {
+      startNeonWait(
+        currentLang === 'ru' ? '⚡ Загрузка маркета' : '⚡ Katalog Yuklanmoqda',
+        currentLang === 'ru' ? 'Подождите ~15–20 сек., подгружаем лоты и сервисы...' : 'Taxminan 15–20 soniya kuting, katalog va xizmatlar yuklanmoqda...'
+      );
       try {
         const res = await fetch('/api/catalog');
         const data = await res.json();
         if (data.ok && Array.isArray(data.items) && data.items.length > 0) {
+          stopNeonWait();
           allItems = data.items;
           populateFilters();
           resetAndRender();

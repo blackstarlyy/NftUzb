@@ -57,7 +57,7 @@ async function processIncomingMessage(message, cardLast4, onPaymentConfirmed, so
 
   if (msgId) processedMessageIds.add(msgId);
   console.log(`[CardXabar][${source}][MATCH] Odeme yakalandi: ${parsed.amount} UZS (MsgID: ${msgId}, Kart: ***${parsed.cardLast4})`);
-  await onPaymentConfirmed(parsed.amount, parsed);
+  await onPaymentConfirmed(parsed.amount, parsed, msgId);
 }
 
 function connectWithTimeout(client, ms = 15000) {
@@ -69,11 +69,17 @@ function connectWithTimeout(client, ms = 15000) {
   ]);
 }
 
-async function startCardXabarListener(onPaymentConfirmed) {
+async function startCardXabarListener(onPaymentConfirmed, options = {}) {
   const apiId = Number(process.env.TG_API_ID);
   const apiHash = (process.env.TG_API_HASH || '').trim();
   const sessionStr = (process.env.TG_SESSION_STRING || '').trim();
   const cardLast4 = (process.env.CARD_LAST4 || '5852').trim();
+
+  if (Array.isArray(options.alreadyProcessedIds)) {
+    for (const id of options.alreadyProcessedIds) {
+      if (id !== undefined && id !== null) processedMessageIds.add(id);
+    }
+  }
 
   if (!apiId || !apiHash || !sessionStr) {
     console.warn('[CardXabar] TG_API_ID, TG_API_HASH veya TG_SESSION_STRING eksik.');
@@ -116,7 +122,7 @@ async function attachHandlersAndPoll(client, cardLast4, onPaymentConfirmed) {
     try {
       if (!client.connected) {
         console.log('[CardXabar][poll] Client bagli degil, baglaniyor...');
-        await connectWithTimeout(client, 12000).catch((e) => console.error('[CardXabar][poll] Reconnect hatasi:', e.message));
+        await connectWithTimeout(client, 12000).catch(() => {});
         if (!client.connected) return;
       }
       const messages = await client.getMessages('CardXabarBot', { limit: 5 });
@@ -125,7 +131,8 @@ async function attachHandlersAndPoll(client, cardLast4, onPaymentConfirmed) {
 
       for (const msg of messages) {
         if (!msg || !msg.message) continue;
-        if (msg.date && nowSec - msg.date > 30 * 60) continue;
+        if (msg.id && processedMessageIds.has(msg.id)) continue;
+        if (msg.date && nowSec - msg.date > 5 * 60) continue;
         checked++;
         await processIncomingMessage(msg, cardLast4, onPaymentConfirmed, 'poll');
       }
