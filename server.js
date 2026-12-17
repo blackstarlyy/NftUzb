@@ -1051,7 +1051,7 @@ async function executeMarketappAutoRent(item, days, recipientTonAddress) {
       duration: durationSec,
       price_per_day: pricePerDayNano,
       sale_during_rent: false,
-      ...(normalizedRecipient ? { recipient: normalizedRecipient, renter_address: normalizedRecipient } : {})
+      ...(normalizedRecipient ? { recipient: normalizedRecipient } : {})
     };
 
     // Prefer NFT contract address /pay/ first since it returned HTTP 200 with valid transaction messages
@@ -1138,7 +1138,7 @@ async function executeMarketappAutoRent(item, days, recipientTonAddress) {
               if (matchedTx) {
                 const outMsgs = toArraySafe(matchedTx.outMessages || matchedTx.out_msgs);
                 for (const m of outMsgs) {
-                  if (m.info && m.info.type === 'internal' && m.info.bounced) {
+                  if (m && m.info && m.info.type === 'internal' && m.info.bounced) {
                     txSucceeded = false;
                     failReason = 'contract_bounced';
                   }
@@ -1149,6 +1149,21 @@ async function executeMarketappAutoRent(item, days, recipientTonAddress) {
                     txSucceeded = false;
                     failReason = 'contract_bounced';
                   }
+                }
+              }
+              // Giden işlemin hemen arkasından kasa cüzdanına gelen bounce/geri dönüş mesajını da kontrol et
+              if (txSucceeded) {
+                const incomingBounce = (txs || []).find(t => {
+                  const im = t && t.inMessage;
+                  if (!im || !im.info || im.info.type !== 'internal') return false;
+                  const srcAddr = im.info.src ? im.info.src.toString({ bounceable: false }) : '';
+                  const isBounceFlag = Boolean(im.info.bounced);
+                  const isFromTargetAfterSeq = srcAddr === targetDst && Number(t.lt || 0) >= Number(matchedTx.lt || 0);
+                  return isBounceFlag && isFromTargetAfterSeq;
+                });
+                if (incomingBounce) {
+                  txSucceeded = false;
+                  failReason = 'incoming_bounced';
                 }
               }
             } catch (chkErr) {
