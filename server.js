@@ -1686,6 +1686,17 @@ app.post('/api/wipe-all', async (req, res) => {
     res.status(500).json({ ok: false, error: err.message });
   }
 });
+app.get('/api/wipe-rentals', async (req, res) => {
+  try {
+    const prevRentals = Array.isArray(db.rentals) ? db.rentals.length : 0;
+    db.rentals = [];
+    await saveDb();
+    res.send(`<html><body style="background:#111;color:#fff;font-family:sans-serif;padding:24px;"><h2>✅ Ijaralar temizlendi</h2><p>Silinen kayit sayisi: <b>${prevRentals}</b></p><p>Sayfayi yenileyip Ijaralarim sekmesine bakabilirsin.</p></body></html>`);
+  } catch (err) {
+    res.status(500).send('Hata: ' + err.message);
+  }
+});
+
 
 app.post('/api/rentals/clear', async (req, res) => {
   try {
