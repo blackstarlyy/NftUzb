@@ -4,7 +4,9 @@ const path = require('path');
 const zlib = require('zlib');
 const crypto = require('crypto');
 const { TonClient, WalletContractV4, WalletContractV5R1, internal, toNano, fromNano, Address } = require('@ton/ton');
-const { mnemonicToPrivateKey } = require('@ton/crypto');
+const { mnemonicToPrivateKey, keyPairFromSeed } = require('@ton/crypto');
+const bip39 = require('bip39');
+const { derivePath } = require('ed25519-hd-key');
 const { startCardXabarListener } = require('./cardxabar_listener');
 
 const app = express();
@@ -112,7 +114,6 @@ let db = {
   cardHolder: 'Sindarov Tölqin'
 };
 
-// Cleanup old records so db.json / Redis doesn't bloat indefinitely
 function cleanupOldRecords() {
   const sevenDaysAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
   if (Array.isArray(db.topups)) {
@@ -126,7 +127,7 @@ function cleanupOldRecords() {
   }
 }
 
-// --- TON WALLET AUTOMATION ENGINE ---
+// --- TON WALLET AUTOMATION ENGINE (BIP-39 + TON STANDARD, V5R1 + V4R2) ---
 const tonClient = new TonClient({
   endpoint: 'https://toncenter.com/api/v2/jsonRPC',
   apiKey: TONCENTER_API_KEY || undefined
@@ -148,34 +149,69 @@ async function initTreasuryWallet() {
       console.error('TON_WALLET_MNEMONIC xato uzunlikda:', words.length);
       return;
     }
-    treasuryKeyPair = await mnemonicToPrivateKey(words);
 
-    const v5Wallet = WalletContractV5R1.create({
-      workchain: 0,
-      publicKey: treasuryKeyPair.publicKey
-    });
-    const v4Wallet = WalletContractV4.create({
-      workchain: 0,
-      publicKey: treasuryKeyPair.publicKey
-    });
+    const candidates = [];
 
-    let v5Bal = 0n;
-    let v4Bal = 0n;
-    try { v5Bal = await tonClient.getBalance(v5Wallet.address); } catch (e) {
-      console.error('V5R1 bakiye kontrol hatasi:', e.message);
-    }
-    try { v4Bal = await tonClient.getBalance(v4Wallet.address); } catch (e) {
-      console.error('V4R2 bakiye kontrol hatasi:', e.message);
-    }
-
-    if (v5Bal >= v4Bal) {
-      treasuryWallet = v5Wallet;
-      treasuryWalletVersion = 'V5R1 (W5)';
-    } else {
-      treasuryWallet = v4Wallet;
-      treasuryWalletVersion = 'V4R2';
+    // 1. Gram Wallet / BIP-39 (m/44'/607'/0')
+    try {
+      const mnemonicStr = words.join(' ');
+      if (bip39.validateMnemonic(mnemonicStr)) {
+        const seed = await bip39.mnemonicToSeed(mnemonicStr);
+        const derived = derivePath("m/44'/607'/0'", seed.toString('hex'));
+        const bipKeyPair = keyPairFromSeed(derived.key);
+        candidates.push({
+          label: 'BIP39-V5R1 (W5)',
+          keyPair: bipKeyPair,
+          wallet: WalletContractV5R1.create({ workchain: 0, publicKey: bipKeyPair.publicKey })
+        });
+        candidates.push({
+          label: 'BIP39-V4R2',
+          keyPair: bipKeyPair,
+          wallet: WalletContractV4.create({ workchain: 0, publicKey: bipKeyPair.publicKey })
+        });
+      }
+    } catch (e) {
+      console.error('BIP-39 derive hatasi:', e.message);
     }
 
+    // 2. Standard TON mnemonic
+    try {
+      const stdKeyPair = await mnemonicToPrivateKey(words);
+      candidates.push({
+        label: 'TON-V5R1 (W5)',
+        keyPair: stdKeyPair,
+        wallet: WalletContractV5R1.create({ workchain: 0, publicKey: stdKeyPair.publicKey })
+      });
+      candidates.push({
+        label: 'TON-V4R2',
+        keyPair: stdKeyPair,
+        wallet: WalletContractV4.create({ workchain: 0, publicKey: stdKeyPair.publicKey })
+      });
+    } catch (e) {
+      console.error('Standard TON derive hatasi:', e.message);
+    }
+
+    let best = candidates[0];
+    let bestBal = -1n;
+
+    for (const c of candidates) {
+      const addrStr = c.wallet.address.toString({ bounceable: false });
+      let bal = 0n;
+      try {
+        bal = await tonClient.getBalance(c.wallet.address);
+      } catch (e) {
+        console.error(`[${c.label}] bakiye kontrol hatasi:`, e.message);
+      }
+      console.log(`Aday cuzdan [${c.label}]: ${addrStr} | Bakiye: ${fromNano(bal)} TON`);
+      if (bal > bestBal) {
+        bestBal = bal;
+        best = c;
+      }
+    }
+
+    treasuryWallet = best.wallet;
+    treasuryKeyPair = best.keyPair;
+    treasuryWalletVersion = best.label;
     treasuryAddressStr = treasuryWallet.address.toString({ bounceable: false });
     console.log('Kasa TON hamyoni ulandi:', treasuryAddressStr, '| Version:', treasuryWalletVersion);
   } catch (err) {
