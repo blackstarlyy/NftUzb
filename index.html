@@ -1071,26 +1071,40 @@
   <!-- 5. BALANS PAGE -->
   <div id="pageBalance" class="page-sec">
     <div class="sec-title" id="balTitle">Balansni to'ldirish</div>
-    <div class="sec-sub" id="balSub">Avval kartaga to'lov qiling, so'ngra summani tanlab so'rov yuboring</div>
+    <div class="sec-sub" id="balSub">Summani tanlang, so'ngra kartaga o'tkazing</div>
     <div class="panel">
-      <div class="card-box">
-        <small id="cardLabel" style="display:block;font-size:11px;color:#94a3b8;margin-bottom:5px;">TO'LOV UCHUN KARTA (UZCARD / HUMO)</small>
-        <div class="card-row">
-          <span class="card-num" id="cardNumText">5614 6820 0349 5852</span>
-          <button id="copyCardBtn" class="copy-mini" onclick="copyCard()">Nusxalash</button>
+      <!-- 1-QADAM: Summa tanlash (karta yashirin) -->
+      <div id="topupStep1">
+        <div class="pkg-grid" id="topupPkgGrid">
+          <button class="pkg-card" onclick="pickTopup(10000, this)"><b>10 000</b><small data-uz="so'm" data-ru="сум" style="display:block;color:#94a3b8;font-size:10px;">so'm</small></button>
+          <button class="pkg-card" onclick="pickTopup(25000, this)"><b>25 000</b><small data-uz="so'm" data-ru="сум" style="display:block;color:#94a3b8;font-size:10px;">so'm</small></button>
+          <button class="pkg-card" onclick="pickTopup(50000, this)"><b>50 000</b><small data-uz="so'm" data-ru="сум" style="display:block;color:#94a3b8;font-size:10px;">so'm</small></button>
+          <button class="pkg-card" onclick="pickTopup(100000, this)"><b>100 000</b><small data-uz="so'm" data-ru="сум" style="display:block;color:#94a3b8;font-size:10px;">so'm</small></button>
+          <button class="pkg-card" onclick="pickTopup(250000, this)"><b>250 000</b><small data-uz="so'm" data-ru="сум" style="display:block;color:#94a3b8;font-size:10px;">so'm</small></button>
+          <button class="pkg-card" onclick="pickTopup(500000, this)"><b>500 000</b><small data-uz="so'm" data-ru="сум" style="display:block;color:#94a3b8;font-size:10px;">so'm</small></button>
         </div>
-        <div style="margin-top:6px;font-size:13px;font-weight:700;color:#e2e8f0;" id="cardHolderText">Sindarov Tölqin</div>
+        <input id="topupAmount" type="number" min="10000" class="input" placeholder="Summa (min 10 000 so'm)" />
+        <button id="topupSubmitBtn" class="primary-btn" onclick="requestTopup()">Hisob yaratish • Davom etish</button>
       </div>
-      <div class="pkg-grid" id="topupPkgGrid">
-        <button class="pkg-card" onclick="pickTopup(10000, this)"><b>10 000</b><small data-uz="so'm" data-ru="сум" style="display:block;color:#94a3b8;font-size:10px;">so'm</small></button>
-        <button class="pkg-card" onclick="pickTopup(25000, this)"><b>25 000</b><small data-uz="so'm" data-ru="сум" style="display:block;color:#94a3b8;font-size:10px;">so'm</small></button>
-        <button class="pkg-card" onclick="pickTopup(50000, this)"><b>50 000</b><small data-uz="so'm" data-ru="сум" style="display:block;color:#94a3b8;font-size:10px;">so'm</small></button>
-        <button class="pkg-card" onclick="pickTopup(100000, this)"><b>100 000</b><small data-uz="so'm" data-ru="сум" style="display:block;color:#94a3b8;font-size:10px;">so'm</small></button>
-        <button class="pkg-card" onclick="pickTopup(250000, this)"><b>250 000</b><small data-uz="so'm" data-ru="сум" style="display:block;color:#94a3b8;font-size:10px;">so'm</small></button>
-        <button class="pkg-card" onclick="pickTopup(500000, this)"><b>500 000</b><small data-uz="so'm" data-ru="сум" style="display:block;color:#94a3b8;font-size:10px;">so'm</small></button>
+
+      <!-- 2-QADAM: Karta va aniq summa ko'rsatiladi + Tekshirish tugmasi -->
+      <div id="topupStep2" style="display:none;">
+        <div style="background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.35);border-radius:14px;padding:12px;margin-bottom:12px;text-align:center;">
+          <small id="topupPayExactLbl" style="display:block;font-size:11.5px;color:#94a3b8;margin-bottom:4px;">Kartaga ANIQ shu summani o'tkazing:</small>
+          <b id="topupExactSumText" style="font-size:22px;font-weight:900;color:#38bdf8;">10 000 so'm</b>
+        </div>
+        <div class="card-box">
+          <small id="cardLabel" style="display:block;font-size:11px;color:#94a3b8;margin-bottom:5px;">TO'LOV UCHUN KARTA (UZCARD / HUMO)</small>
+          <div class="card-row">
+            <span class="card-num" id="cardNumText">5614 6820 0349 5852</span>
+            <button id="copyCardBtn" class="copy-mini" onclick="copyCard()">Nusxalash</button>
+          </div>
+          <div style="margin-top:6px;font-size:13px;font-weight:700;color:#e2e8f0;" id="cardHolderText">Sindarov Tölqin</div>
+        </div>
+        <button id="topupCheckBtn" class="primary-btn" style="background:linear-gradient(135deg,#10b981,#059669);margin-bottom:8px;" onclick="checkTopupStatus()">✅ To'lov qildim • Tekshirish</button>
+        <button id="topupBackBtn" class="primary-btn" style="background:#1e293b;color:#cbd5e1;font-size:13px;padding:11px;" onclick="resetTopupStep()">← Boshqa summa tanlash</button>
       </div>
-      <input id="topupAmount" type="number" min="10000" class="input" placeholder="Summa (min 10 000 so'm)" />
-      <button id="topupSubmitBtn" class="primary-btn" onclick="requestTopup()">To'lov qildim • So'rov yuborish</button>
+
       <div class="refund-badge" id="balRefund">⛔ Muhim qoida: kartaga o'tkazilgan mablag'lar qaytarilmaydi (pul qaytarish yo'q). Faqat aniq qaror bilan to'lov qiling.</div>
     </div>
   </div>
@@ -2237,8 +2251,19 @@
       copyText(document.getElementById('cardNumText').textContent.replace(/\s+/g, ''));
       showToast(t().cardCopiedToast);
     }
+    let pendingTopupStartBal = 0;
+
+    function resetTopupStep() {
+      document.getElementById('topupStep2').style.display = 'none';
+      document.getElementById('topupStep1').style.display = 'block';
+    }
+
     async function requestTopup() {
       const amountUzs = Number(document.getElementById('topupAmount').value || 0);
+      if (amountUzs < 10000) {
+        return showToast(currentLang === 'ru' ? 'Минимум 10 000 сум' : "Minimal summa 10 000 so'm");
+      }
+      pendingTopupStartBal = userBalance;
       const res = await fetch('/api/topup/request', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -2246,12 +2271,25 @@
       });
       const data = await res.json();
       if (!data.ok) return showToast(data.error);
-      document.getElementById('topupAmount').value = '';
       const exactSum = data.exactAmountUzs || data.amountUzs;
+      document.getElementById('topupExactSumText').textContent = fmtUzs(exactSum);
+      document.getElementById('topupStep1').style.display = 'none';
+      document.getElementById('topupStep2').style.display = 'block';
       const msg = currentLang === 'ru'
-        ? `✅ Заявка создана! Переведите ТОЧНО ${fmtNum(exactSum)} сум для авто-зачисления!`
-        : `✅ So'rov yaratildi! Avto-tasdiqlash uchun kartaga ANIQ ${fmtNum(exactSum)} so'm o'tkazing!`;
+        ? `✅ Переведите ТОЧНО ${fmtNum(exactSum)} сум на карту ниже!`
+        : `✅ Quyidagi kartaga ANIQ ${fmtNum(exactSum)} so'm o'tkazing!`;
       showToast(msg);
+    }
+
+    async function checkTopupStatus() {
+      await loadUser();
+      if (userBalance > pendingTopupStartBal) {
+        showToast(currentLang === 'ru' ? '✅ Оплата подтверждена! Баланс пополнен!' : "✅ To'lov tasdiqlandi! Balans to'ldirildi!");
+        document.getElementById('topupAmount').value = '';
+        resetTopupStep();
+      } else {
+        showToast(currentLang === 'ru' ? '⏳ Оплата пока не найдена, подождите 10-20 секунд и нажмите ещё раз.' : "⏳ To'lov hali ko'rinmadi, 10-20 soniya kutib qayta bosing.");
+      }
     }
 
     function switchTopPeriod(p) {
