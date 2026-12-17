@@ -377,29 +377,34 @@
     /* Chek orqali to'lov modal sheet */
     .check-sheet-box {
       width: 100%; max-width: 500px; max-height: 92vh; overflow-y: auto;
-      background: #141416; border-radius: 24px 24px 0 0;
-      border-top: 1px solid rgba(255,255,255,0.12);
-      padding: 20px 16px 26px;
+      background: radial-gradient(circle at 82% 8%, rgba(56, 189, 248, 0.18), transparent 46%), linear-gradient(165deg, #15192e 0%, #0b0e1c 100%);
+      border-radius: 26px 26px 0 0;
+      border-top: 1px solid rgba(125, 211, 252, 0.26);
+      box-shadow: 0 -16px 42px rgba(2, 6, 23, 0.8);
+      padding: 22px 16px 28px;
     }
     .card-copy-box {
-      background: #232327; border: 1px solid #323238; border-radius: 16px;
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.15), rgba(99, 102, 241, 0.16));
+      border: 1px solid rgba(125, 211, 252, 0.24); border-radius: 18px;
       padding: 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
       margin: 14px 0;
     }
     .copy-pill-btn {
-      background: #3a3a40; color: #fff; border: none; border-radius: 11px;
+      background: linear-gradient(135deg, #2563eb, #7c3aed); color: #fff; border: none; border-radius: 12px;
       padding: 10px 14px; font-size: 12.5px; font-weight: 800; cursor: pointer; flex-shrink: 0;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.35);
     }
     .check-btn-grid {
       display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px;
     }
     .btn-dark-slate {
-      background: #2b2b30; color: #fff; border: none; border-radius: 14px;
+      background: rgba(30, 41, 59, 0.85); color: #e2e8f0; border: 1px solid rgba(148, 163, 184, 0.2); border-radius: 14px;
       padding: 14px 10px; font-size: 13.5px; font-weight: 800; cursor: pointer;
     }
     .btn-blue-send {
-      background: #3b6ea5; color: #fff; border: none; border-radius: 14px;
+      background: linear-gradient(135deg, #0ea5e9, #6366f1); color: #fff; border: none; border-radius: 14px;
       padding: 14px 10px; font-size: 13.5px; font-weight: 800; cursor: pointer;
+      box-shadow: 0 8px 20px rgba(14, 165, 233, 0.3);
     }
 
     .podium-toggle {
@@ -1008,7 +1013,7 @@
     <div id="scrollSentinel" style="text-align:center;padding:18px;color:#64748b;font-size:12.5px;"></div>
   </div>
 
-  <div id="pageRentals" class="page-sec">
+  <div id="pageRentals" class="page-sec" style="min-height:74vh;padding-bottom:96px;background:radial-gradient(circle at 50% 65%, rgba(29, 78, 216, 0.14), rgba(9, 13, 24, 0.95) 70%);border-radius:20px;">
     <div class="sec-title">Ijaralarim</div>
     <div class="sec-sub">Faol NFT, @username va +888 ijaralaringiz</div>
     <div id="rentalsList"></div>
@@ -1287,15 +1292,7 @@
 
       <div style="margin-top:4px;">
         <b style="font-size:14.5px;font-weight:800;display:block;margin-bottom:6px;">Cheklarim</b>
-        <div id="chekHistoryList">
-          <div class="ref-check-item">
-            <div>
-              <b style="font-size:13.5px;font-weight:800;display:block;">20 000 so'm · #1185</b>
-              <small style="font-size:11.5px;color:#94a3b8;">Sabab: Chek yuklanmadi (muddat tugadi)</small>
-            </div>
-            <span class="ref-badge-rejected">Rad etildi</span>
-          </div>
-        </div>
+        <div id="chekHistoryList"></div>
       </div>
     </div>
 
@@ -1649,9 +1646,7 @@
 
     const localServiceOrders = { stars: [], prem: [] };
     const localBalanceHistory = [];
-    const localChekHistory = [
-      { amount: 20000, code: '#1185', reason: 'Sabab: Chek yuklanmadi (muddat tugadi)', status: 'rejected' }
-    ];
+    const localChekHistory = [];
     let pickedChekFileName = '';
 
     function getTopupAmountValue() {
@@ -1667,6 +1662,10 @@
     function renderChekHistory() {
       const el = document.getElementById('chekHistoryList');
       if (!el) return;
+      if (!localChekHistory.length) {
+        el.innerHTML = '<div style="font-size:12px;color:#64748b;padding:8px 2px;">Hali yuborilgan chek yo\'q</div>';
+        return;
+      }
       el.innerHTML = localChekHistory.map(c => {
         const badgeCls = c.status === 'approved' ? 'ref-badge-approved' : (c.status === 'pending' ? 'ref-badge-pending' : 'ref-badge-rejected');
         const badgeTxt = c.status === 'approved' ? 'Tasdiqlandi' : (c.status === 'pending' ? 'Kutilmoqda' : 'Rad etildi');
@@ -2346,7 +2345,7 @@
     }
 
     function renderUserData(data) {
-      userBalance = Number(data.user.balance || 0);
+      userBalance = Number((data.user && (data.user.balance ?? data.user.bal ?? data.user.uzs)) ?? data.balance ?? 0);
       serviceFeeUzs = data.serviceFeeUzs || 2200;
       botUsername = data.botUsername || '';
       document.getElementById('userBalance').textContent = fmtNum(userBalance);
