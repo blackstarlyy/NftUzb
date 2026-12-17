@@ -886,7 +886,7 @@ function normalizeMarketappItem(raw, category, idx) {
   return {
     id: String(addr || raw.id || (category + '_' + idx)),
     address: addr,
-    orderId: raw.order_id || raw.id || '',
+    orderId: String(raw.order_id || raw.listing_id || raw.id || ''),
     name,
     collection,
     category,
@@ -998,32 +998,27 @@ async function executeMarketappAutoRent(item, days, recipientTonAddress) {
     };
   }
 
+  const basePayBody = {
+    duration: durationSec,
+    price_per_day: pricePerDayNano,
+    sale_during_rent: false,
+    ...(recipientTonAddress ? { recipient: recipientTonAddress, renter_address: recipientTonAddress, address: recipientTonAddress } : {})
+  };
+
   const candidateEndpoints = [
+    ...(orderId ? [
+      {
+        url: `https://api.marketapp.org/v1/rent/${encodeURIComponent(orderId)}/pay/`,
+        body: basePayBody
+      },
+      {
+        url: `https://api.marketapp.org/v1/rent/orders/${encodeURIComponent(orderId)}/pay/`,
+        body: basePayBody
+      }
+    ] : []),
     {
       url: `https://api.marketapp.org/v1/rent/${encodeURIComponent(nftAddr)}/pay/`,
-      body: {
-        duration: durationSec,
-        price_per_day: pricePerDayNano,
-        sale_during_rent: false,
-        ...(recipientTonAddress ? { recipient: recipientTonAddress, renter_address: recipientTonAddress, address: recipientTonAddress } : {})
-      }
-    },
-    ...(orderId ? [{
-      url: `https://api.marketapp.org/v1/rent/orders/${encodeURIComponent(orderId)}/pay/`,
-      body: {
-        duration: durationSec,
-        price_per_day: pricePerDayNano,
-        sale_during_rent: false,
-        ...(recipientTonAddress ? { recipient: recipientTonAddress, renter_address: recipientTonAddress, address: recipientTonAddress } : {})
-      }
-    }] : []),
-    {
-      url: `https://api.marketapp.org/v1/rent/${encodeURIComponent(nftAddr)}/rent/`,
-      body: {
-        duration: durationSec,
-        price_per_day: pricePerDayNano,
-        ...(recipientTonAddress ? { recipient: recipientTonAddress, renter_address: recipientTonAddress, address: recipientTonAddress } : {})
-      }
+      body: basePayBody
     }
   ];
 
