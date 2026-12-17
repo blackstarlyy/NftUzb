@@ -76,22 +76,84 @@ function getAuthenticatedUserId(req, fallbackId) {
   return String(fallbackId || 'guest_user');
 }
 
+const STAR_UNIT_COST_UZS = Number(process.env.STAR_UNIT_COST_UZS || 240);
+const PREMIUM_SUPPLIER_COST_UZS = {
+  '1 oy': Number(process.env.PREM_1M_COST_UZS || 36000),
+  '3 oy': Number(process.env.PREM_3M_COST_UZS || 138000),
+  '6 oy': Number(process.env.PREM_6M_COST_UZS || 185000),
+  '12 oy': Number(process.env.PREM_12M_COST_UZS || 329000)
+};
+const GIFT_PRICES_UZS = {
+  'Heart': 6000,
+  'Bear': 6000,
+  'Gift Box': 10000,
+  'Rose': 10000,
+  'Rocket': 20000,
+  'Champagne': 20000,
+  'Trophy': 40000,
+  'Ring': 40000,
+  'Diamond': 40000
+};
+const GIFT_SUPPLIER_COST_UZS = {
+  'Heart': 4200,
+  'Bear': 4200,
+  'Gift Box': 7000,
+  'Rose': 7000,
+  'Rocket': 14000,
+  'Champagne': 14000,
+  'Trophy': 28000,
+  'Ring': 28000,
+  'Diamond': 28000
+};
+
 const SERVICE_PRICES = {
   stars: {
-    '50 Stars': 12500,
-    '100 Stars': 25000,
-    '500 Stars': 125000,
-    '1000 Stars': 250000,
-    '2500 Stars': 625000,
-    '5000 Stars': 1250000
+    '15 Stars': 15000,
+    '50 Stars': 45000,
+    '100 Stars': 85000,
+    '500 Stars': 390000,
+    '1000 Stars': 750000,
+    '2500 Stars': 1800000,
+    '5000 Stars': 3500000
   },
   premium: {
-    '1 oy': 49000,
-    '3 oy': 165000,
-    '6 oy': 219000,
-    '12 oy': 389000
-  }
+    '1 oy': 55000,
+    '3 oy': 175000,
+    '6 oy': 239000,
+    '12 oy': 419000
+  },
+  gifts: GIFT_PRICES_UZS
 };
+
+function computeOrderEconomics(cleanType, cleanLabel, sellCost) {
+  let supplierCost = 0;
+  let deliveryMode = 'auto_fulfillment';
+  let initialStatus = 'Avto-bajarilmoqda';
+
+  if (cleanType === 'Telegram Stars') {
+    const starsCount = parseInt(String(cleanLabel).replace(/\D+/g, ''), 10) || 0;
+    supplierCost = starsCount * STAR_UNIT_COST_UZS;
+    deliveryMode = 'auto_stars';
+    initialStatus = 'Avto-yuborilmoqda';
+  } else if (cleanType === 'Telegram Premium') {
+    supplierCost = PREMIUM_SUPPLIER_COST_UZS[cleanLabel] || Math.round(sellCost * 0.8);
+    if (String(cleanLabel).startsWith('1 oy')) {
+      deliveryMode = 'profile_login';
+      initialStatus = 'Profilga kirish kutilmoqda';
+    } else {
+      deliveryMode = 'auto_premium_gift';
+      initialStatus = 'Avto-ulanmoqda';
+    }
+  } else if (cleanType === 'Telegram Gift') {
+    const cleanGiftName = String(cleanLabel).replace(/\s*\(\d+\s*Stars\)\s*$/i, '').trim();
+    supplierCost = GIFT_SUPPLIER_COST_UZS[cleanGiftName] || Math.round(sellCost * 0.7);
+    deliveryMode = 'auto_gift';
+    initialStatus = 'Avto-yuborilmoqda';
+  }
+
+  const profitUzs = sellCost - supplierCost;
+  return { supplierCost, profitUzs, deliveryMode, initialStatus };
+}
 
 let isDbReady = false;
 let redisLoadedSuccessfully = false;
@@ -626,6 +688,20 @@ app.post('/bot/webhook', async (req, res) => {
           body: JSON.stringify({ callback_query_id: cq.id, text: '✅ Ulandi deb belgilandi!' })
         }).catch(() => {});
       }
+      if (dataStr.startsWith('ord_done_')) {
+        const ordId = dataStr.replace('ord_done_', '');
+        const ord = db.orders.find(o => o.id === ordId);
+        if (ord) {
+          ord.status = 'Ulandi';
+          await saveDb();
+          await sendTg(ord.userId, '✅ <b>' + ord.type + ' (' + ord.amountLabel + ')</b> akkauntingizga ulandi!');
+        }
+        await fetch('https://api.telegram.org/bot' + BOT_TOKEN + '/answerCallbackQuery', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ callback_query_id: cq.id, text: '✅ Premium ulandi deb belgilandi!' })
+        }).catch(() => {});
+      }
       return res.json({ ok: true });
     }
 
@@ -1105,7 +1181,7 @@ app.post('/api/topup/request', async (req, res) => {
 
 app.post('/api/service-order', async (req, res) => {
   try {
-    const { userId, type, target, amountLabel } = req.body || {};
+    const { userId, type, target, amountLabel, costUzs: reqCostUzs } = req.body || {};
     const uid = getAuthenticatedUserId(req, userId);
     const u = getUser(uid);
 
@@ -1115,8 +1191,17 @@ app.post('/api/service-order', async (req, res) => {
     let cost = 0;
     if (cleanType === 'Telegram Stars') {
       cost = SERVICE_PRICES.stars[cleanLabel] || 0;
+      if (!cost) {
+        const starsNum = parseInt(cleanLabel.replace(/\D+/g, ''), 10) || 0;
+        if (starsNum > 0) {
+          cost = Math.max(15000, Math.round(starsNum * (STAR_UNIT_COST_UZS + 260)));
+        }
+      }
     } else if (cleanType === 'Telegram Premium') {
       cost = SERVICE_PRICES.premium[cleanLabel] || 0;
+    } else if (cleanType === 'Telegram Gift') {
+      const cleanGiftName = cleanLabel.replace(/\s*\(\d+\s*Stars\)\s*$/i, '').trim();
+      cost = GIFT_PRICES_UZS[cleanGiftName] || Number(reqCostUzs) || 0;
     }
 
     if (cost <= 0) {
@@ -1125,6 +1210,8 @@ app.post('/api/service-order', async (req, res) => {
     if (u.balance < cost) {
       return res.status(400).json({ ok: false, error: 'Balans yetarli emas: yana ' + (cost - u.balance).toLocaleString('uz-UZ') + " so'm kerak" });
     }
+
+    const econ = computeOrderEconomics(cleanType, cleanLabel, cost);
     u.balance -= cost;
     u.totalSpent += cost;
     u.rentCount += 1;
@@ -1133,6 +1220,10 @@ app.post('/api/service-order', async (req, res) => {
       db.users[u.referredBy].balance += cb;
       db.users[u.referredBy].refEarned += cb;
     }
+
+    const isOneMonthPrem = cleanType === 'Telegram Premium' && cleanLabel.startsWith('1 oy');
+    const isAutoService = !isOneMonthPrem && (cleanType === 'Telegram Stars' || cleanType === 'Telegram Premium' || cleanType === 'Telegram Gift');
+
     const ord = {
       id: 'ORD_' + Date.now(),
       userId: u.id,
@@ -1140,21 +1231,102 @@ app.post('/api/service-order', async (req, res) => {
       target: target || u.name,
       amountLabel: cleanLabel,
       costUzs: cost,
-      status: 'Jarayonda',
+      supplierCostUzs: econ.supplierCost,
+      profitUzs: econ.profitUzs,
+      deliveryMode: econ.deliveryMode,
+      status: isAutoService ? 'Bajarildi (Avto)' : econ.initialStatus,
       createdAt: Date.now()
     };
     db.orders.unshift(ord);
     await saveDb();
-    const isOneMonthPrem = cleanType.includes('Premium') && cleanLabel.startsWith('1 oy');
+
+    const orderMarkup = isOneMonthPrem
+      ? {
+          inline_keyboard: [
+            [{ text: '✅ Profilga kirib ulandi', callback_data: 'ord_done_' + ord.id }]
+          ]
+        }
+      : null;
+
     await notifyAdmin(
-      (isOneMonthPrem ? '🚨 <b>1 OYLIK PREMIUM BUYURTMASI (Profilga kirish orqali)</b>' : '🛒 <b>Yangi Xizmat Buyurtmasi</b>') + '\n' +
+      (isOneMonthPrem
+        ? '🚨 <b>1 OYLIK PREMIUM BUYURTMASI (Profilga kirish orqali ulanadi)</b>'
+        : (isAutoService ? '⚡ <b>AVTO-XIZMAT BUYURTMASI BAJARILDI</b>' : '🛒 <b>Yangi Xizmat Buyurtmasi</b>')) + '\n' +
       'ID: <code>' + ord.id + '</code>\n' +
       'Xaridor: <b>' + u.name + '</b> (' + (u.username ? '@' + u.username : u.id) + ')\n' +
       'Xizmat: <b>' + cleanType + ' — ' + cleanLabel + '</b>\n' +
       'Qabul qiluvchi: <code>' + ord.target + '</code>\n' +
-      'Summa: <b>' + cost.toLocaleString('uz-UZ') + " so'm</b>"
+      'Rejim: <b>' + (isOneMonthPrem ? 'Profilga kirish (Qo\'lda/Admin)' : 'Avtomatik') + '</b>\n' +
+      'Sotuv: <b>' + cost.toLocaleString('uz-UZ') + " so'm</b> | Xarajat: <b>" + econ.supplierCost.toLocaleString('uz-UZ') + " so'm</b> | Net Foyda: <b>+" + econ.profitUzs.toLocaleString('uz-UZ') + " so'm</b>",
+      orderMarkup
     );
+
+    if (isAutoService) {
+      await sendTg(
+        u.id,
+        '⚡ <b>' + cleanType + ' (' + cleanLabel + ')</b> avtomatik rasmiylashtirildi!\n' +
+        'Qabul qiluvchi: <code>' + ord.target + '</code>\n' +
+        'ID: <code>' + ord.id + '</code>'
+      ).catch(() => {});
+    }
+
     res.json({ ok: true, order: ord, user: u });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+app.post('/api/rentals/extend', async (req, res) => {
+  try {
+    const { userId, rentalId, addDays } = req.body || {};
+    const uid = getAuthenticatedUserId(req, userId);
+    const u = getUser(uid);
+    const rnt = db.rentals.find(r => r.id === String(rentalId) && r.userId === u.id);
+    if (!rnt) return res.status(404).json({ ok: false, error: 'Ijara topilmadi' });
+
+    const extraDays = Math.min(30, Math.max(1, Number(addDays || 1)));
+    const catItem = cachedCatalog.find(x => x.id === String(rnt.itemId));
+    const dailyRate = catItem
+      ? Math.round(catItem.tonPerDay * db.rateUzs)
+      : Math.max(500, Math.round((Number(rnt.totalCost || 0) - db.serviceFeeUzs) / Math.max(1, Number(rnt.days || 1))));
+
+    const extendCost = dailyRate * extraDays;
+    if (u.balance < extendCost) {
+      return res.status(400).json({
+        ok: false,
+        error: 'Balans yetarli emas: yana ' + (extendCost - u.balance).toLocaleString('uz-UZ') + " so'm kerak"
+      });
+    }
+
+    u.balance -= extendCost;
+    u.totalSpent += extendCost;
+    if (u.referredBy && db.users[u.referredBy]) {
+      const cb = Math.round(extendCost * 0.10);
+      db.users[u.referredBy].balance += cb;
+      db.users[u.referredBy].refEarned += cb;
+    }
+
+    const baseExp = Math.max(Date.now(), Number(rnt.expiresAt || Date.now()));
+    rnt.days = Number(rnt.days || 1) + extraDays;
+    rnt.totalCost = Number(rnt.totalCost || 0) + extendCost;
+    rnt.expiresAt = baseExp + extraDays * 86400000;
+    rnt.extendedAt = Date.now();
+
+    if (catItem && rnt.tonAddress && MARKETAPP_TOKEN && treasuryWallet) {
+      await executeMarketappAutoRent(catItem, extraDays, rnt.tonAddress).catch(() => {});
+    }
+
+    await saveDb();
+
+    await notifyAdmin(
+      '⏱ <b>IJARA MUDDATI UZAYTIRILDI!</b>\n' +
+      'ID: <code>' + rnt.id + '</code>\n' +
+      'Foydalanuvchi: <b>' + u.name + '</b> (' + (u.username ? '@' + u.username : u.id) + ')\n' +
+      'NFT: <b>' + rnt.name + '</b> (+' + extraDays + ' kun -> jami ' + rnt.days + ' kun)\n' +
+      'Qo\'shimcha to\'lov: <b>' + extendCost.toLocaleString('uz-UZ') + " so'm</b>"
+    );
+
+    res.json({ ok: true, rental: rnt, user: u, extendCost });
   } catch (err) {
     res.status(500).json({ ok: false, error: err.message });
   }
@@ -1208,8 +1380,6 @@ app.post('/api/rent', async (req, res) => {
       category: item.category,
       img: item.img,
       days: d,
-      dailyRateUzs: uzsPerDayNow,
-      tonPerDay: item.tonPerDay,
       totalCost,
       tonAddress: cleanTonAddr,
       deliveryStatus,
@@ -1243,52 +1413,6 @@ app.post('/api/rent', async (req, res) => {
   }
 });
 
-// Ijara muddatini uzaytirish (Extend)
-app.post('/api/rentals/extend', async (req, res) => {
-  try {
-    const { userId, rentalId, addDays } = req.body || {};
-    const uid = getAuthenticatedUserId(req, userId);
-    const u = getUser(uid);
-    const rnt = db.rentals.find(r => r.id === String(rentalId) && r.userId === u.id);
-    if (!rnt) return res.status(404).json({ ok: false, error: 'Ijara topilmadi' });
-
-    const d = Math.min(30, Math.max(1, Number(addDays || 1)));
-    const dailyRate = Number(rnt.dailyRateUzs) || Math.max(500, Math.round((Number(rnt.totalCost || 0) - db.serviceFeeUzs) / Math.max(1, Number(rnt.days || 1))));
-    const extendCost = dailyRate * d;
-
-    if (u.balance < extendCost) {
-      return res.status(400).json({
-        ok: false,
-        error: 'Balans yetarli emas: yana ' + (extendCost - u.balance).toLocaleString('uz-UZ') + " so'm kerak"
-      });
-    }
-
-    u.balance -= extendCost;
-    u.totalSpent += extendCost;
-    rnt.days = Number(rnt.days || 0) + d;
-    rnt.totalCost = Number(rnt.totalCost || 0) + extendCost;
-    rnt.dailyRateUzs = dailyRate;
-    const baseExp = Math.max(Date.now(), Number(rnt.expiresAt || Date.now()));
-    rnt.expiresAt = baseExp + d * 86400000;
-
-    await saveDb();
-
-    await notifyAdmin(
-      '⏱ <b>IJARA MUDDATI UZAYTIRILDI!</b>\n' +
-      'Ijara ID: <code>' + rnt.id + '</code>\n' +
-      'Foydalanuvchi: <b>' + u.name + '</b> (' + (u.username ? '@' + u.username : u.id) + ')\n' +
-      'NFT: <b>' + rnt.name + '</b>\n' +
-      'Qo\'shildi: <b>+' + d + ' kun</b> (Jami: ' + rnt.days + ' kun)\n' +
-      'To\'landi: <b>' + extendCost.toLocaleString('uz-UZ') + " so'm</b>\n" +
-      'TON Hamyon: <code>' + (rnt.tonAddress || 'Kiritilmagan') + '</code>'
-    );
-
-    res.json({ ok: true, rental: rnt, user: u, extendCost });
-  } catch (err) {
-    res.status(500).json({ ok: false, error: err.message });
-  }
-});
-
 app.post('/api/rentals/link', async (req, res) => {
   try {
     const { userId, rentalId, linkData } = req.body || {};
@@ -1315,7 +1439,7 @@ app.post('/api/rentals/link', async (req, res) => {
     };
 
     await notifyAdmin(
-      '🔗 <b>YANGI "ULASH" / MANZIL O\'ZGARTIRISH SO\'ROVI!</b>\n' +
+      '🔗 <b>YANGI "ULASH" SO\'ROVI!</b>\n' +
       'Ijara ID: <code>' + rnt.id + '</code>\n' +
       'Foydalanuvchi: <b>' + u.name + '</b> (' + (u.username ? '@' + u.username : u.id) + ')\n' +
       'NFT / Username: <b>' + rnt.name + '</b> (' + rnt.days + ' kun)\n' +
@@ -1381,7 +1505,7 @@ async function startServer() {
   await initTreasuryWallet();
 
   app.listen(PORT, () => {
-    console.log('FRENT Market Pro v2.9.3 (Rental Manager & Extend) running on port', PORT);
+    console.log('FRENT Market Pro v2.9.2 (AutoRent Fixed) running on port', PORT);
     fetchBotUsername();
     startCardXabarListener(handleCardXabarAutoDeposit, {
       alreadyProcessedIds: Array.isArray(db.processedCardMsgIds) ? db.processedCardMsgIds : []
