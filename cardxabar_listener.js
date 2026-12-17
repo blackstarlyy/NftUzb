@@ -136,7 +136,9 @@ async function attachHandlersAndPoll(client, cardLast4, onPaymentConfirmed) {
         checked++;
         await processIncomingMessage(msg, cardLast4, onPaymentConfirmed, 'poll');
       }
-      console.log(`[CardXabar][poll] Tarama tamamlandi. Kontrol edilen mesaj: ${checked}`);
+      if (checked > 0) {
+        console.log(`[CardXabar][poll] Tarama tamamlandi. Kontrol edilen mesaj: ${checked}`);
+      }
     } catch (err) {
       console.error('[CardXabar][poll] Hata:', err.message);
     }

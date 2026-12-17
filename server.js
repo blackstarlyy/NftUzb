@@ -912,14 +912,14 @@ function enqueueMarketappRequest(fn) {
     try {
       return await fn();
     } finally {
-      await sleep(600);
+      await sleep(120);
     }
   });
   marketappQueue = task.catch(() => {});
   return task;
 }
 
-async function requestMarketappUrl(targetUrl, options = {}, retries = 4, initialBackoff = 2500) {
+async function requestMarketappUrl(targetUrl, options = {}, retries = 2, initialBackoff = 800) {
   return enqueueMarketappRequest(async () => {
     const cleanToken = MARKETAPP_TOKEN.replace(/^Bearer\s+/i, '').trim();
     let backoff = initialBackoff;
@@ -985,95 +985,125 @@ async function executeMarketappAutoRent(item, days, recipientTonAddress) {
     return { automated: false, reason: 'missing_nft_address' };
   }
 
-  const durationSec = Number(days) * 86400;
-  const pricePerDayNano = toNano(String(item.tonPerDay)).toString();
-  const totalTonNeeded = Number((item.tonPerDay * days + 0.05).toFixed(4));
-
-  const currentTon = await getTreasuryBalanceTon();
-  if (currentTon < totalTonNeeded) {
-    return {
-      automated: false,
-      insufficientTreasury: true,
-      reason: `Kasa TON balans yetarli emas (${currentTon.toFixed(4)} TON < ${totalTonNeeded} TON, hamyon: ${treasuryAddressStr})`
-    };
+  if (isAutoRentActive) {
+    return { automated: false, reason: 'auto_rent_busy_try_again' };
   }
 
-  const basePayBody = {
-    duration: durationSec,
-    price_per_day: pricePerDayNano,
-    sale_during_rent: false,
-    ...(recipientTonAddress ? { recipient: recipientTonAddress, renter_address: recipientTonAddress, address: recipientTonAddress } : {})
-  };
+  isAutoRentActive = true;
+  try {
+    const durationSec = Number(days) * 86400;
+    const pricePerDayNano = toNano(String(item.tonPerDay)).toString();
+    const totalTonNeeded = Number((item.tonPerDay * days + 0.05).toFixed(4));
 
-  const candidateEndpoints = [
-    ...(orderId ? [
+    const currentTon = await getTreasuryBalanceTon();
+    if (currentTon < totalTonNeeded) {
+      return {
+        automated: false,
+        insufficientTreasury: true,
+        reason: `Kasa TON balans yetarli emas (${currentTon.toFixed(4)} TON < ${totalTonNeeded} TON, hamyon: ${treasuryAddressStr})`
+      };
+    }
+
+    const basePayBody = {
+      duration: durationSec,
+      price_per_day: pricePerDayNano,
+      sale_during_rent: false,
+      ...(recipientTonAddress ? { recipient: recipientTonAddress, renter_address: recipientTonAddress, address: recipientTonAddress } : {})
+    };
+
+    // Prefer NFT contract address /pay/ first since it returned HTTP 200 with valid transaction messages
+    const candidateEndpoints = [
       {
-        url: `https://api.marketapp.org/v1/rent/${encodeURIComponent(orderId)}/pay/`,
+        url: `https://api.marketapp.org/v1/rent/${encodeURIComponent(nftAddr)}/pay/`,
         body: basePayBody
       },
-      {
-        url: `https://api.marketapp.org/v1/rent/orders/${encodeURIComponent(orderId)}/pay/`,
-        body: basePayBody
-      }
-    ] : []),
-    {
-      url: `https://api.marketapp.org/v1/rent/${encodeURIComponent(nftAddr)}/pay/`,
-      body: basePayBody
-    }
-  ];
+      ...(orderId && orderId !== nftAddr ? [
+        {
+          url: `https://api.marketapp.org/v1/rent/${encodeURIComponent(orderId)}/pay/`,
+          body: basePayBody
+        },
+        {
+          url: `https://api.marketapp.org/v1/rent/orders/${encodeURIComponent(orderId)}/pay/`,
+          body: basePayBody
+        }
+      ] : [])
+    ];
 
-  let lastErr = 'no_endpoint_matched';
-  for (const ep of candidateEndpoints) {
-    try {
-      const resp = await requestMarketappUrl(ep.url, { method: 'POST', body: ep.body });
-      const rawText = await resp.text();
-      console.log('[AutoRent] Endpoint:', ep.url, 'HTTP:', resp.status, 'Resp:', rawText.slice(0, 300));
-
-      if (!resp.ok) {
-        lastErr = `HTTP ${resp.status} (${ep.url}): ${rawText.slice(0, 140)}`;
-        continue;
-      }
-
-      let data = {};
+    let lastErr = 'no_endpoint_matched';
+    for (const ep of candidateEndpoints) {
       try {
-        data = JSON.parse(rawText);
-      } catch (e) {
-        lastErr = `JSON parse xatosi (${ep.url}): ${rawText.slice(0, 120)}`;
-        continue;
+        let resp = await requestMarketappUrl(ep.url, { method: 'POST', body: ep.body });
+        if (resp.status === 429) {
+          for (let payRetry = 1; payRetry <= 2; payRetry++) {
+            const ra = Number(resp.headers.get('retry-after') || 0);
+            const waitMs = ra > 0 ? Math.min(ra * 1000, 12000) : (4000 * payRetry);
+            console.warn(`[AutoRent 429] ${ep.url} -> Ek bekleme ${payRetry}/2 (${waitMs}ms)...`);
+            await sleep(waitMs);
+            resp = await requestMarketappUrl(ep.url, { method: 'POST', body: ep.body });
+            if (resp.status !== 429) break;
+          }
+        }
+        const rawText = await resp.text();
+        console.log('[AutoRent] Endpoint:', ep.url, 'HTTP:', resp.status, 'Resp:', rawText.slice(0, 300));
+
+        if (!resp.ok) {
+          lastErr = `${ep.url} -> Request failed with status code ${resp.status}`;
+          continue;
+        }
+
+        let data = {};
+        try {
+          data = JSON.parse(rawText);
+        } catch (e) {
+          lastErr = `JSON parse xatosi (${ep.url}): ${rawText.slice(0, 120)}`;
+          continue;
+        }
+
+        const txMessages =
+          (data && data.transaction && Array.isArray(data.transaction.messages) && data.transaction.messages) ||
+          (data && Array.isArray(data.messages) && data.messages) ||
+          (data && data.tx && Array.isArray(data.tx.messages) && data.tx.messages) ||
+          [];
+
+        if (txMessages.length > 0) {
+          try {
+            const tx = await sendMarketappTransaction(txMessages);
+            const payAmountTon = fromNano(BigInt(txMessages[0].amount));
+            console.log('[AutoRent][TX SENT] From:', treasuryAddressStr, 'To:', txMessages[0].address, 'Amount:', payAmountTon, 'TON | Seqno:', tx.seqno);
+            return {
+              automated: true,
+              txSeqno: tx.seqno,
+              payTo: txMessages[0].address,
+              payAmount: payAmountTon,
+              treasuryAddress: treasuryAddressStr,
+              endpoint: ep.url
+            };
+          } catch (txErr) {
+            console.error('[AutoRent][TX ERR]', txErr.message);
+            lastErr = `TON transfer xatosi (${treasuryAddressStr}): ${txErr.message}`;
+            continue;
+          }
+        }
+
+        if (data && (data.ok === true || data.success === true || data.status === 'ok' || data.status === 'paid' || data.rent_id || data.order_id)) {
+          return {
+            automated: true,
+            txSeqno: data.seqno || data.tx_hash || null,
+            treasuryAddress: treasuryAddressStr,
+            endpoint: ep.url
+          };
+        }
+
+        lastErr = `Transaction/status topilmadi (${ep.url}): ${rawText.slice(0, 140)}`;
+      } catch (err) {
+        lastErr = `${ep.url} -> ${err.message}`;
       }
-
-      const txMessages =
-        (data && data.transaction && Array.isArray(data.transaction.messages) && data.transaction.messages) ||
-        (data && Array.isArray(data.messages) && data.messages) ||
-        (data && data.tx && Array.isArray(data.tx.messages) && data.tx.messages) ||
-        [];
-
-      if (txMessages.length > 0) {
-        const tx = await sendMarketappTransaction(txMessages);
-        return {
-          automated: true,
-          txSeqno: tx.seqno,
-          payTo: txMessages[0].address,
-          payAmount: fromNano(BigInt(txMessages[0].amount)),
-          endpoint: ep.url
-        };
-      }
-
-      if (data && (data.ok === true || data.success === true || data.status === 'ok' || data.status === 'paid' || data.rent_id || data.order_id)) {
-        return {
-          automated: true,
-          txSeqno: data.seqno || data.tx_hash || null,
-          endpoint: ep.url
-        };
-      }
-
-      lastErr = `Transaction/status topilmadi (${ep.url}): ${rawText.slice(0, 140)}`;
-    } catch (err) {
-      lastErr = `${ep.url} -> ${err.message}`;
     }
-  }
 
-  return { automated: false, reason: lastErr };
+    return { automated: false, reason: lastErr, treasuryAddress: treasuryAddressStr };
+  } finally {
+    isAutoRentActive = false;
+  }
 }
 
 async function fetchAllPagesForCategory(endpoint, category) {
@@ -1082,7 +1112,7 @@ async function fetchAllPagesForCategory(endpoint, category) {
   let cursor = '';
   let pageCount = 0;
 
-  while (pageCount < 45) {
+  while (pageCount < 15) {
     try {
       const url = new URL('https://api.marketapp.org' + endpoint);
       url.searchParams.set('limit', '100');
@@ -1121,21 +1151,27 @@ async function fetchAllPagesForCategory(endpoint, category) {
   return results;
 }
 
+let isAutoRentActive = false;
+
 async function refreshMarketappCatalog() {
-  if (isFetching || !MARKETAPP_TOKEN) return;
+  if (isFetching || isAutoRentActive || !MARKETAPP_TOKEN) return;
   isFetching = true;
   try {
-    const [gifts, usernames, numbers] = await Promise.all([
-      fetchAllPagesForCategory('/v1/rent/gifts/', 'gifts'),
-      fetchAllPagesForCategory('/v1/rent/usernames/', 'usernames'),
-      fetchAllPagesForCategory('/v1/rent/numbers/', 'numbers')
+    const bucketMap = { gifts: [], usernames: [], numbers: [] };
+    const syncMerged = () => {
+      const merged = [...bucketMap.gifts, ...bucketMap.usernames, ...bucketMap.numbers];
+      if (merged.length > 0) {
+        cachedCatalog = merged;
+        lastMarketappDebug.count = merged.length;
+        lastMarketappDebug.error = '';
+      }
+    };
+
+    await Promise.all([
+      fetchAllPagesForCategory('/v1/rent/gifts/', 'gifts').then(items => { bucketMap.gifts = items; syncMerged(); }),
+      fetchAllPagesForCategory('/v1/rent/usernames/', 'usernames').then(items => { bucketMap.usernames = items; syncMerged(); }),
+      fetchAllPagesForCategory('/v1/rent/numbers/', 'numbers').then(items => { bucketMap.numbers = items; syncMerged(); })
     ]);
-    const merged = [...gifts, ...usernames, ...numbers];
-    if (merged.length > 0) {
-      cachedCatalog = merged;
-      lastMarketappDebug.count = merged.length;
-      lastMarketappDebug.error = '';
-    }
   } catch (err) {
     lastMarketappDebug.error = err.message;
   } finally {
@@ -1656,7 +1692,7 @@ async function startServer() {
       console.error('[CardXabar] Baslatma hatasi:', err.message);
     });
     refreshMarketappCatalog();
-    setInterval(refreshMarketappCatalog, 120000);
+    setInterval(refreshMarketappCatalog, 300000);
     if (BOT_TOKEN && APP_URL) {
       setupBotWebhook();
     }
