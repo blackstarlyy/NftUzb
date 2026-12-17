@@ -1522,9 +1522,14 @@
     document.getElementById('starsSelfName').textContent = getUserName() + (userUsername ? (' (' + userUsername + ')') : '');
     document.getElementById('premSelfName').textContent = getUserName() + (userUsername ? (' (' + userUsername + ')') : '');
 
-    setTimeout(() => {
-      document.getElementById('splash').classList.add('hide');
-    }, 500);
+    function hideSplashSafely() {
+      const sp = document.getElementById('splash');
+      if (sp) sp.classList.add('hide');
+    }
+    setTimeout(hideSplashSafely, 500);
+    window.addEventListener('DOMContentLoaded', () => setTimeout(hideSplashSafely, 300));
+    window.addEventListener('load', () => setTimeout(hideSplashSafely, 200));
+    setTimeout(hideSplashSafely, 1500);
 
     let allItems = [];
     let filteredItems = [];
@@ -2400,14 +2405,21 @@
     async function loadUser() {
       try {
         const initDataStr = (tg && tg.initData) || '';
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 6000);
         const res = await fetch('/api/user/' + encodeURIComponent(userId) + '?name=' + encodeURIComponent(getUserName()) + '&username=' + encodeURIComponent(tgUser.username || '') + '&ref=' + encodeURIComponent(startParam), {
+          signal: controller.signal,
           headers: initDataStr ? { 'X-Telegram-Init-Data': initDataStr } : {}
         });
+        clearTimeout(timer);
         const data = await res.json();
         if (!data || (!data.ok && !data.user)) return;
         lastUserData = data;
         renderUserData(data);
-      } catch (e) {}
+      } catch (e) {
+      } finally {
+        hideSplashSafely();
+      }
     }
 
     let neonWaitTimer = null;
