@@ -1046,11 +1046,12 @@ async function executeMarketappAutoRent(item, days, recipientTonAddress) {
       };
     }
 
+    const normalizedRecipient = recipientTonAddress ? Address.parse(recipientTonAddress).toString({ bounceable: false }) : '';
     const basePayBody = {
       duration: durationSec,
       price_per_day: pricePerDayNano,
       sale_during_rent: false,
-      ...(recipientTonAddress ? { recipient: recipientTonAddress, renter_address: recipientTonAddress, address: recipientTonAddress } : {})
+      ...(normalizedRecipient ? { recipient: normalizedRecipient, renter_address: normalizedRecipient } : {})
     };
 
     // Prefer NFT contract address /pay/ first since it returned HTTP 200 with valid transaction messages
@@ -1112,8 +1113,45 @@ async function executeMarketappAutoRent(item, days, recipientTonAddress) {
             const tx = await sendMarketappTransaction(txMessages);
             const payAmountTon = fromNano(BigInt(txMessages[0].amount));
             console.log('[AutoRent][TX SENT] From:', treasuryAddressStr, 'To:', txMessages[0].address, 'Amount:', payAmountTon, 'TON | Seqno:', tx.seqno);
+
+            // Zincire giden işlemin akıbetini kontrol et (sözleşme bounce/1001/1003 ile reddederse yalandan Avto-yuborildi dememek için)
+            await sleep(4500);
+            let txSucceeded = true;
+            let failReason = '';
+            try {
+              const txs = await callTonRpcWithRetry(() => tonClient.getTransactions(treasuryWallet.address, { limit: 6 }), 2, 1200);
+              const matchedTx = (txs || []).find(t => {
+                const outMsgs = t.outMessages || (t.out_msgs ? Array.from(t.out_msgs.values()) : []);
+                return outMsgs.some(m => {
+                  const dst = m.info && m.info.dest ? m.info.dest.toString({ bounceable: false }) : '';
+                  const targetDst = Address.parse(txMessages[0].address).toString({ bounceable: false });
+                  return dst === targetDst;
+                });
+              });
+              if (matchedTx) {
+                const outMsgs = matchedTx.outMessages || (matchedTx.out_msgs ? Array.from(matchedTx.out_msgs.values()) : []);
+                for (const m of outMsgs) {
+                  if (m.info && m.info.type === 'internal' && m.info.bounced) {
+                    txSucceeded = false;
+                    failReason = 'contract_bounced';
+                  }
+                }
+                const inMsgs = matchedTx.inMessage ? [matchedTx.inMessage] : [];
+                for (const im of inMsgs) {
+                  if (im && im.info && im.info.type === 'internal' && im.info.bounced) {
+                    txSucceeded = false;
+                    failReason = 'contract_bounced';
+                  }
+                }
+              }
+            } catch (chkErr) {
+              console.warn('[AutoRent][TX CHECK WARN]', chkErr.message);
+            }
+
             return {
-              automated: true,
+              automated: txSucceeded,
+              bounced: !txSucceeded,
+              reason: txSucceeded ? '' : (failReason || 'contract_rejected'),
               txSeqno: tx.seqno,
               payTo: txMessages[0].address,
               payAmount: payAmountTon,
@@ -1587,6 +1625,14 @@ app.post('/api/rent', async (req, res) => {
     if (autoResult.insufficientTreasury) {
       await notifyAdmin('⚠️ <b>DIQQAT: Kasa TON hamyonda mablag\' yetarli emas!</b>\n' + autoResult.reason);
       return res.status(503).json({ ok: false, error: "Tizim kassasida TON vaqtincha yetarli emas, birozdan so'ng urinib ko'ring." });
+    }
+
+    if (autoResult.bounced) {
+      return res.status(409).json({
+        ok: false,
+        bounced: true,
+        error: "Marketapp shartnomasi bu ijarani rad etdi (mablag' kassa hamyoniga qaytdi). Boshqa NFTni sinab ko'ring."
+      });
     }
 
     u.balance -= totalCost;
