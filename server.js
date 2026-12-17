@@ -1129,7 +1129,12 @@ async function executeMarketappAutoRent(item, days, recipientTonAddress) {
                 });
               });
               if (matchedTx) {
-                const outMsgs = matchedTx.outMessages || (matchedTx.out_msgs ? Array.from(matchedTx.out_msgs.values()) : []);
+                const rawOut = matchedTx.outMessages || matchedTx.out_msgs;
+                const outMsgs = Array.isArray(rawOut)
+                  ? rawOut
+                  : (rawOut && typeof rawOut.values === 'function'
+                    ? Array.from(rawOut.values())
+                    : (rawOut && typeof rawOut === 'object' ? Object.values(rawOut) : []));
                 for (const m of outMsgs) {
                   if (m.info && m.info.type === 'internal' && m.info.bounced) {
                     txSucceeded = false;
