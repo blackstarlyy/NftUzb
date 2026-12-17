@@ -1120,21 +1120,23 @@ async function executeMarketappAutoRent(item, days, recipientTonAddress) {
             let failReason = '';
             try {
               const txs = await callTonRpcWithRetry(() => tonClient.getTransactions(treasuryWallet.address, { limit: 6 }), 2, 1200);
+              const toArraySafe = (val) => {
+                if (!val) return [];
+                if (Array.isArray(val)) return val;
+                if (typeof val.values === 'function') return Array.from(val.values());
+                if (typeof val === 'object') return Object.values(val);
+                return [];
+              };
+              const targetDst = Address.parse(txMessages[0].address).toString({ bounceable: false });
               const matchedTx = (txs || []).find(t => {
-                const outMsgs = t.outMessages || (t.out_msgs ? Array.from(t.out_msgs.values()) : []);
-                return outMsgs.some(m => {
-                  const dst = m.info && m.info.dest ? m.info.dest.toString({ bounceable: false }) : '';
-                  const targetDst = Address.parse(txMessages[0].address).toString({ bounceable: false });
+                const listOut = toArraySafe(t.outMessages || t.out_msgs);
+                return listOut.some(m => {
+                  const dst = m && m.info && m.info.dest ? m.info.dest.toString({ bounceable: false }) : '';
                   return dst === targetDst;
                 });
               });
               if (matchedTx) {
-                const rawOut = matchedTx.outMessages || matchedTx.out_msgs;
-                const outMsgs = Array.isArray(rawOut)
-                  ? rawOut
-                  : (rawOut && typeof rawOut.values === 'function'
-                    ? Array.from(rawOut.values())
-                    : (rawOut && typeof rawOut === 'object' ? Object.values(rawOut) : []));
+                const outMsgs = toArraySafe(matchedTx.outMessages || matchedTx.out_msgs);
                 for (const m of outMsgs) {
                   if (m.info && m.info.type === 'internal' && m.info.bounced) {
                     txSucceeded = false;
