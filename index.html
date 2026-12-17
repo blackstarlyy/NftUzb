@@ -479,9 +479,10 @@
       cursor: pointer;
     }
     .gift-pill-btn.active {
-      background: linear-gradient(135deg, #f59e0b, #d97706);
-      color: #090c14;
+      background: linear-gradient(135deg, #6366f1, #ec4899);
+      color: #ffffff;
       border-color: transparent;
+      box-shadow: 0 4px 14px rgba(168, 85, 247, 0.35);
     }
     .sleek-gift-grid {
       display: grid;
@@ -498,13 +499,14 @@
     }
     .sleek-gift-badge {
       display: inline-block;
-      background: linear-gradient(135deg, #f59e0b, #d97706);
-      color: #090c14;
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      color: #ffffff;
       font-size: 12px;
       font-weight: 800;
       padding: 5px 12px;
       border-radius: 10px;
       margin-top: 10px;
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.28);
     }
 
     .pkg-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0 12px; }
@@ -615,14 +617,16 @@
 
     .refund-badge {
       margin-top: 10px;
-      background: rgba(239, 68, 68, 0.1);
-      border: 1px solid rgba(239, 68, 68, 0.32);
-      color: #fca5a5;
-      border-radius: 12px;
-      padding: 9px 12px;
+      background: linear-gradient(135deg, rgba(24, 14, 44, 0.96), rgba(46, 14, 54, 0.94));
+      border: 1.5px solid rgba(244, 114, 182, 0.72);
+      color: #fdf2f8;
+      border-radius: 14px;
+      padding: 10px 13px;
       font-size: 11.5px;
       font-weight: 700;
       line-height: 1.45;
+      box-shadow: 0 0 16px rgba(236, 72, 153, 0.25), 0 0 28px rgba(168, 85, 247, 0.18), inset 0 0 10px rgba(56, 189, 248, 0.08);
+      text-shadow: 0 0 8px rgba(244, 114, 182, 0.35);
     }
 
     .input {
@@ -2186,13 +2190,22 @@
     }
 
     function pickSleekGiftToMarket(giftName) {
+      activeCategory = 'gifts';
       openPage('market');
+      document.querySelectorAll('.cat-item').forEach(el => el.classList.remove('active'));
+      const giftCatEl = document.getElementById('cat-gifts');
+      if (giftCatEl) giftCatEl.classList.add('active');
       const sInp = document.getElementById('searchInput');
       if (sInp) {
         sInp.value = giftName;
-        resetAndRender();
       }
-      showToast(giftName + ' — ' + t().ban3Sub);
+      resetAndRender();
+      const matched = filteredItems.find(x => x.name.toLowerCase().includes(String(giftName || '').toLowerCase())) || filteredItems[0];
+      if (matched) {
+        openNftModal(matched.id);
+      } else {
+        showToast(currentLang === 'ru' ? `Подарок «${giftName}» скоро появится в каталоге` : `"${giftName}" gifti bozorda qidirildi`);
+      }
     }
 
     function openPage(page) {
