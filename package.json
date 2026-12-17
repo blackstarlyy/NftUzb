@@ -1,6 +1,6 @@
 {
   "name": "frent-market-uz",
-  "version": "2.9.2",
+  "version": "2.7.0",
   "description": "FRENT Market Pro Telegram Mini App",
   "main": "server.js",
   "scripts": {

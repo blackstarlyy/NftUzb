@@ -27,14 +27,20 @@ const UPSTASH_TOKEN = (process.env.UPSTASH_REDIS_REST_TOKEN || '').trim();
 const DB_FILE = path.join(__dirname, 'db.json');
 const REDIS_DB_KEY = 'frent_market_db_v1';
 
+// Explicit root route: serve index.html or fallback to index_7.html
 app.get('/', (req, res) => {
   const indexPath = path.join(__dirname, 'index.html');
+  const index7Path = path.join(__dirname, 'index_7.html');
   if (fs.existsSync(indexPath)) {
     return res.sendFile(indexPath);
+  }
+  if (fs.existsSync(index7Path)) {
+    return res.sendFile(index7Path);
   }
   return res.status(404).send('index.html topilmadi');
 });
 
+// Optional admin endpoint guard (enforced if ADMIN_API_KEY is set in env)
 function requireAdminKey(req, res, next) {
   if (!ADMIN_API_KEY) return next();
   const provided = String(req.headers['x-admin-key'] || req.query.key || '').trim();
@@ -44,6 +50,7 @@ function requireAdminKey(req, res, next) {
   return next();
 }
 
+// Telegram WebApp initData HMAC verification helper
 function verifyTelegramInitData(initDataStr) {
   if (!initDataStr || !BOT_TOKEN) return null;
   try {
@@ -106,47 +113,8 @@ let db = {
   rateUzs: 55000,
   serviceFeeUzs: 2200,
   cardNumber: '5614 6820 0349 5852',
-  cardHolder: 'Tölqin Sindarov'
+  cardHolder: 'Sindarov Tölqin'
 };
-
-function computeRentalRemaining(rental, nowMs = Date.now()) {
-  const expMs = Number(rental.expiresAt || ((rental.createdAt || nowMs) + Number(rental.days || 1) * 86400000));
-  const diff = Math.max(0, expMs - nowMs);
-  const totalHours = Math.floor(diff / (1000 * 60 * 60));
-  const days = Math.floor(totalHours / 24);
-  const hours = totalHours % 24;
-  const remainingText =
-    diff === 0
-      ? 'Muddati tugagan'
-      : days > 0
-      ? `${days} kun ${hours} soat qoldi`
-      : `${Math.max(1, hours)} soat qoldi`;
-
-  return {
-    expiresAt: expMs,
-    remainingDays: days,
-    remainingHours: hours,
-    remainingText,
-    isExpired: diff === 0
-  };
-}
-
-function enrichRental(rental, nowMs = Date.now()) {
-  const rem = computeRentalRemaining(rental, nowMs);
-  const effectiveDeliveryStatus = rem.isExpired ? 'expired' : (rental.deliveryStatus || 'connected');
-  return {
-    ...rental,
-    img: rental.img || '',
-    tonAddress: rental.tonAddress || rental.linkPayload || '',
-    deliveryStatus: effectiveDeliveryStatus,
-    expiresAt: rem.expiresAt,
-    remainingDays: rem.remainingDays,
-    remainingHours: rem.remainingHours,
-    remainingText: rem.remainingText,
-    isExpired: rem.isExpired,
-    addressHistory: Array.isArray(rental.addressHistory) ? rental.addressHistory : []
-  };
-}
 
 function cleanupOldRecords() {
   const sevenDaysAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
@@ -161,6 +129,7 @@ function cleanupOldRecords() {
   }
 }
 
+// --- TON WALLET AUTOMATION ENGINE (BIP-39 + TON STANDARD, V5R1 + V4R2) ---
 const tonClient = new TonClient({
   endpoint: 'https://toncenter.com/api/v2/jsonRPC',
   apiKey: TONCENTER_API_KEY || undefined
@@ -184,6 +153,8 @@ async function initTreasuryWallet() {
     }
 
     const candidates = [];
+
+    // 1. Gram Wallet / BIP-39 (m/44'/607'/0')
     try {
       const mnemonicStr = words.join(' ');
       if (bip39.validateMnemonic(mnemonicStr)) {
@@ -205,6 +176,7 @@ async function initTreasuryWallet() {
       console.error('BIP-39 derive hatasi:', e.message);
     }
 
+    // 2. Standard TON mnemonic
     try {
       const stdKeyPair = await mnemonicToPrivateKey(words);
       candidates.push({
@@ -324,6 +296,7 @@ function reconcileApprovedTopupsAndBalances() {
   if (!Array.isArray(db.orders)) db.orders = [];
   if (!Array.isArray(db.rentals)) db.rentals = [];
 
+  // Ensure every approved topup is reflected cleanly without losing existing balances
   for (const t of db.topups) {
     if (t && t.status === 'approved' && t.userId) {
       const uid = String(t.userId);
@@ -355,7 +328,7 @@ function reconcileApprovedTopupsAndBalances() {
 
 async function loadDbFromRedis() {
   if (!UPSTASH_URL || !UPSTASH_TOKEN) {
-    console.warn('DIQQAT: Upstash Redis sozlanmagan!');
+    console.warn('DIQQAT: Upstash Redis sozlanmagan! Render qayta ishga tushganda malumotlar ochishi mumkin.');
     isDbReady = true;
     return false;
   }
@@ -365,9 +338,12 @@ async function loadDbFromRedis() {
       const resp = await fetch(UPSTASH_URL + '/get/' + encodeURIComponent(REDIS_DB_KEY), {
         headers: { Authorization: 'Bearer ' + UPSTASH_TOKEN }
       });
-      if (!resp.ok) continue;
+      if (!resp.ok) {
+        console.warn(`[Redis] Okuma HTTP ${resp.status} (deneme ${attempt}/3)`);
+        continue;
+      }
       const data = await resp.json();
-      if (data && data.result !== undefined && data.result !== null && String(data.result).trim() !== '') {
+      if (data && data.result !== undefined && data.result !== null) {
         const parsed = parseRedisValue(data.result);
         if (parsed && typeof parsed === 'object') {
           const mergedUsers = { ...(db.users || {}) };
@@ -380,9 +356,7 @@ async function loadDbFromRedis() {
                 balance: Math.max(Number(lu.balance || 0), Number(ru.balance || 0)),
                 totalSpent: Math.max(Number(lu.totalSpent || 0), Number(ru.totalSpent || 0)),
                 rentCount: Math.max(Number(lu.rentCount || 0), Number(ru.rentCount || 0)),
-                refCount: Math.max(Number(lu.refCount || 0), Number(ru.refCount || 0)),
-                refEarned: Math.max(Number(lu.refEarned || 0), Number(ru.refEarned || 0)),
-                referredBy: ru.referredBy || lu.referredBy || ''
+                refEarned: Math.max(Number(lu.refEarned || 0), Number(ru.refEarned || 0))
               };
             }
           }
@@ -401,13 +375,16 @@ async function loadDbFromRedis() {
       }
       isDbReady = true;
       redisLoadedSuccessfully = true;
+      console.log(`[Redis] Veritabani basariyla yuklendi (deneme ${attempt}/3). Kullanici sayisi: ${Object.keys(db.users).length}`);
       return true;
     } catch (err) {
+      console.error(`[Redis] Okuma hatasi (deneme ${attempt}/3):`, err.message);
       await new Promise(r => setTimeout(r, 600));
     }
   }
 
   isDbReady = true;
+  console.warn('[Redis] 3 denemede de okunamadi, mevcut/disk DB korunuyor.');
   return false;
 }
 
@@ -425,17 +402,7 @@ function saveDbToRedis() {
           },
           body: payload
         });
-        if (resp.ok) {
-          await fetch(UPSTASH_URL + '/set/' + encodeURIComponent(REDIS_DB_KEY + '_bak'), {
-            method: 'POST',
-            headers: {
-              Authorization: 'Bearer ' + UPSTASH_TOKEN,
-              'Content-Type': 'application/json'
-            },
-            body: payload
-          }).catch(() => {});
-          break;
-        }
+        if (resp.ok) break;
       } catch (err) {
         if (attempt === 2) console.error('Redis yozish xatosi:', err.message);
       }
@@ -618,13 +585,34 @@ app.post('/bot/webhook', async (req, res) => {
     if (update.callback_query) {
       const cq = update.callback_query;
       const dataStr = String(cq.data || '');
+      if (dataStr.startsWith('topup_ok_')) {
+        const topId = dataStr.replace('topup_ok_', '');
+        const top = db.topups.find(t => t.id === topId);
+        if (top && top.status === 'pending') {
+          top.status = 'approved';
+          top.approvedAt = Date.now();
+          top.approvedBy = 'admin_manual';
+          const u = getUser(top.userId);
+          const creditAmount = Number(top.exactAmountUzs || top.amountUzs);
+          u.balance += creditAmount;
+          top.creditedToBalance = true;
+          await saveDb();
+          await sendTg(u.id, '✅ <b>Balansingiz to\'ldirildi!</b>\nSumma: <b>+' + creditAmount.toLocaleString('uz-UZ') + " so'm</b>\nYangi balans: <b>" + u.balance.toLocaleString('uz-UZ') + " so'm</b>");
+        }
+        await fetch('https://api.telegram.org/bot' + BOT_TOKEN + '/answerCallbackQuery', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ callback_query_id: cq.id, text: '✅ Balans tasdiqlandi!' })
+        }).catch(() => {});
+        return res.json({ ok: true });
+      }
       if (dataStr.startsWith('rnt_done_')) {
         const rntId = dataStr.replace('rnt_done_', '');
         const rnt = db.rentals.find(r => r.id === rntId);
         if (rnt) {
           rnt.deliveryStatus = 'connected';
           await saveDb();
-          await sendTg(rnt.userId, '✅ <b>' + rnt.name + "</b> muvaffaqiyatli profilingizga ulandi! (\"Ijaralarim\" bo'limini tekshiring)");
+          await sendTg(rnt.userId, '✅ <b>' + rnt.name + '</b> muvaffaqiyatli profilingizga ulandi! ("Ijaralarim" bo\'limini tekshiring)');
         }
         await fetch('https://api.telegram.org/bot' + BOT_TOKEN + '/answerCallbackQuery', {
           method: 'POST',
@@ -670,7 +658,7 @@ app.post('/bot/webhook', async (req, res) => {
           '🎁 <b>Gift Arenda</b> (1–30 kunlik ijara)\n' +
           '🔹 <b>@Username va +888 raqamlar</b> bir bosishda\n' +
           '⭐ <b>Telegram Stars & Premium</b> arzon narxlarda\n' +
-          '⚡ <b>Balans:</b> Tezkor avtomatik tasdiq (to\'lovlar qaytarilmaydi)\n' +
+          '💳 <b>To\'lov:</b> Uzcard / Humo orqali so\'mda (to\'lovlar qaytarilmaydi)\n' +
           '🤝 <b>Referal:</b> Har bir do\'stingizdan <b>10% keshbek</b>\n\n' +
           '👇 <i>Bozorni ochish uchun pastdagi tugmani bosing:</i>';
 
@@ -1024,10 +1012,7 @@ app.get('/api/user/:id', async (req, res) => {
       earnedFromUser: Math.round((x.totalSpent || 0) * 0.10),
       joinedAt: x.joinedAt || Date.now()
     }));
-  const nowMs = Date.now();
-  const myRentals = db.rentals
-    .filter(r => r.userId === u.id)
-    .map(r => enrichRental(r, nowMs));
+  const myRentals = db.rentals.filter(r => r.userId === u.id);
   const myOrders = db.orders.filter(o => o.userId === u.id);
 
   res.json({
@@ -1046,56 +1031,34 @@ app.get('/api/user/:id', async (req, res) => {
   });
 });
 
-app.post('/api/topup/instant', async (req, res) => {
-  try {
-    const { userId, amountUzs } = req.body || {};
-    const uid = getAuthenticatedUserId(req, userId);
-    const amount = Math.round(Number(amountUzs || 0));
-    if (!uid || amount < 5000 || amount > 5000000) {
-      return res.status(400).json({ ok: false, error: "Summa 5 000 so'm va 5 000 000 so'm orasida bo'lishi kerak" });
-    }
-    const u = getUser(uid);
-    u.balance = Number(u.balance || 0) + amount;
-    const txId = 'TOP_INST_' + Date.now();
-    db.topups.unshift({
-      id: txId,
-      userId: u.id,
-      amountUzs: amount,
-      exactAmountUzs: amount,
-      status: 'approved',
-      approvedBy: 'instant_auto',
-      creditedToBalance: true,
-      createdAt: Date.now(),
-      approvedAt: Date.now()
-    });
-    await saveDb();
-    res.json({ ok: true, id: txId, balance: u.balance, amountUzs: amount });
-  } catch (err) {
-    res.status(500).json({ ok: false, error: err.message });
-  }
-});
+function allocateUniqueTopupAmount(baseAmount) {
+  return Number(baseAmount);
+}
 
 app.post('/api/topup/request', async (req, res) => {
   try {
     const { userId, amountUzs } = req.body || {};
     const uid = getAuthenticatedUserId(req, userId);
     const baseAmount = Math.round(Number(amountUzs || 0));
-    if (!uid || baseAmount < 5000) {
-      return res.status(400).json({ ok: false, error: "Minimal summa 5 000 so'm" });
+    if (!uid || baseAmount < 10000) {
+      return res.status(400).json({ ok: false, error: "Minimal summa 10 000 so'm" });
     }
     const u = getUser(uid);
+    const exactAmount = allocateUniqueTopupAmount(baseAmount);
     const orderId = 'TOP_' + Date.now();
     db.topups.unshift({
       id: orderId,
       userId: u.id,
-      amountUzs: baseAmount,
-      exactAmountUzs: baseAmount,
+      amountUzs: exactAmount,
+      exactAmountUzs: exactAmount,
       baseAmountUzs: baseAmount,
       status: 'pending',
       createdAt: Date.now()
     });
     await saveDb();
-    res.json({ ok: true, orderId, amountUzs: baseAmount, exactAmountUzs: baseAmount });
+    // Manuel admin onay bildirimi kaldirildi — CardXabar otomatik onaylayacak
+    console.log(`[TopUp] Bekleyen talep olusturuldu: ${orderId} | ${exactAmount} UZS | User: ${u.id}`);
+    res.json({ ok: true, orderId, amountUzs: exactAmount, exactAmountUzs: exactAmount });
   } catch (err) {
     res.status(500).json({ ok: false, error: err.message });
   }
@@ -1197,43 +1160,48 @@ app.post('/api/rent', async (req, res) => {
     }
 
     const rentalId = 'RNT_' + Date.now();
-    const deliveryStatus = (autoResult.automated || cleanTonAddr) ? 'connected' : 'pending_link';
+    const deliveryStatus = autoResult.automated ? 'connected' : 'pending_link';
     const rental = {
       id: rentalId,
       userId: u.id,
       itemId: item.id,
       name: item.name,
       category: item.category,
-      img: item.img || item.fallbackImg || '',
+      img: item.img,
       days: d,
       totalCost,
       tonAddress: cleanTonAddr,
       deliveryStatus,
       txSeqno: autoResult.txSeqno || null,
       expiresAt: Date.now() + d * 86400000,
-      createdAt: Date.now(),
-      addressHistory: cleanTonAddr ? [{ oldAddress: null, newAddress: cleanTonAddr, changedAt: Date.now() }] : []
+      createdAt: Date.now()
     };
     db.rentals.unshift(rental);
     await saveDb();
 
+    const adminMarkup = {
+      inline_keyboard: [
+        [{ text: '✅ Ulandi (Tasdiqlash)', callback_data: 'rnt_done_' + rentalId }]
+      ]
+    };
+
     await notifyAdmin(
-      (autoResult.automated ? '⚡ <b>AVTOMATIK NFT IJARA BAJARILDI!</b>' : '🎁 <b>Yangi NFT Ijara</b>') + '\n' +
+      (autoResult.automated ? '⚡ <b>AVTOMATIK NFT IJARA BAJARILDI!</b>' : '🎁 <b>Yangi NFT Ijara (Ulash kutilmoqda)</b>') + '\n' +
       'ID: <code>' + rentalId + '</code>\n' +
       'Foydalanuvchi: <b>' + u.name + '</b> (' + (u.username ? '@' + u.username : u.id) + ')\n' +
       'NFT: <b>' + item.name + '</b> (' + d + ' kun)\n' +
-      'TON Hamyon: <code>' + (cleanTonAddr || 'Kiritilmagan') + '</code>\n' +
-      'Holat: <b>' + (deliveryStatus === 'connected' ? '✅ Ulangan' : '⏳ Ulash kutilmoqda') + '</b>\n' +
-      'Jami: <b>' + totalCost.toLocaleString('uz-UZ') + " so'm</b>"
+      'TON Hamyon: <code>' + (cleanTonAddr || 'Kiritilmagan (Ulash tugmasi orqali)') + '</code>\n' +
+      'Holat: <b>' + (autoResult.automated ? '✅ Avto-yuborildi' : '⏳ Ulash kutilmoqda') + '</b>\n' +
+      'Jami: <b>' + totalCost.toLocaleString('uz-UZ') + " so'm</b>",
+      autoResult.automated ? null : adminMarkup
     );
 
-    res.json({ ok: true, rental: enrichRental(rental), user: u, automated: autoResult.automated });
+    res.json({ ok: true, rental, user: u, automated: autoResult.automated });
   } catch (err) {
     res.status(500).json({ ok: false, error: err.message });
   }
 });
 
-// Instant auto-Ulash (no manual admin approval required)
 app.post('/api/rentals/link', async (req, res) => {
   try {
     const { userId, rentalId, linkData } = req.body || {};
@@ -1245,77 +1213,30 @@ app.post('/api/rentals/link', async (req, res) => {
     const cleanLink = String(linkData || '').trim();
     if (!cleanLink) return res.status(400).json({ ok: false, error: "TON manzil yoki Ulash havolasini kiriting" });
 
-    const prevAddr = rnt.tonAddress || rnt.linkPayload || null;
     rnt.linkPayload = cleanLink;
+    rnt.deliveryStatus = 'linking_requested';
     if (!cleanLink.startsWith('tc://') && !cleanLink.startsWith('http')) {
       u.tonAddress = cleanLink;
       rnt.tonAddress = cleanLink;
-    } else if (!rnt.tonAddress) {
-      rnt.tonAddress = cleanLink;
     }
-
-    const rem = computeRentalRemaining(rnt);
-    rnt.deliveryStatus = rem.isExpired ? 'expired' : 'connected';
-    rnt.addressHistory = Array.isArray(rnt.addressHistory) ? rnt.addressHistory : [];
-    rnt.addressHistory.unshift({ oldAddress: prevAddr, newAddress: cleanLink, changedAt: Date.now() });
-
     await saveDb();
 
-    await sendTg(
-      u.id,
-      '✅ <b>' + rnt.name + '</b> avtomatik ulandi!\n' +
-      '• Muddat: <b>' + rnt.days + ' kun</b> (' + rem.remainingText + ')\n' +
-      '• Manzil: <code>' + cleanLink + '</code>'
-    );
+    const adminMarkup = {
+      inline_keyboard: [
+        [{ text: '✅ Ulandi (Tasdiqlash)', callback_data: 'rnt_done_' + rnt.id }]
+      ]
+    };
 
     await notifyAdmin(
-      '⚡ <b>AVTO-ULASH BAJARILDI!</b>\n' +
+      '🔗 <b>YANGI "ULASH" SO\'ROVI!</b>\n' +
       'Ijara ID: <code>' + rnt.id + '</code>\n' +
       'Foydalanuvchi: <b>' + u.name + '</b> (' + (u.username ? '@' + u.username : u.id) + ')\n' +
       'NFT / Username: <b>' + rnt.name + '</b> (' + rnt.days + ' kun)\n' +
-      'Manzil: <code>' + cleanLink + '</code>'
+      'Yuborilgan manzil / Link:\n<code>' + cleanLink + '</code>',
+      adminMarkup
     );
 
-    res.json({ ok: true, rental: enrichRental(rnt) });
-  } catch (err) {
-    res.status(500).json({ ok: false, error: err.message });
-  }
-});
-
-// Update / change target address on an existing rental
-app.patch('/api/rentals/:rentalId/address', async (req, res) => {
-  try {
-    const { userId, newAddress } = req.body || {};
-    const uid = getAuthenticatedUserId(req, userId);
-    const u = getUser(uid);
-    const rnt = db.rentals.find(r => r.id === String(req.params.rentalId) && r.userId === u.id);
-    if (!rnt) return res.status(404).json({ ok: false, error: 'Ijara topilmadi' });
-
-    const cleanAddr = String(newAddress || '').trim();
-    if (!cleanAddr) return res.status(400).json({ ok: false, error: 'Yangi manzilni kiriting' });
-
-    const prevAddr = rnt.tonAddress || rnt.linkPayload || null;
-    rnt.tonAddress = cleanAddr;
-    rnt.linkPayload = cleanAddr;
-    if (!cleanAddr.startsWith('tc://') && !cleanAddr.startsWith('http')) {
-      u.tonAddress = cleanAddr;
-    }
-
-    const rem = computeRentalRemaining(rnt);
-    rnt.deliveryStatus = rem.isExpired ? 'expired' : 'connected';
-    rnt.addressHistory = Array.isArray(rnt.addressHistory) ? rnt.addressHistory : [];
-    rnt.addressHistory.unshift({ oldAddress: prevAddr, newAddress: cleanAddr, changedAt: Date.now() });
-
-    await saveDb();
-
-    await sendTg(
-      u.id,
-      '🔄 <b>Ulash manzili yangilandi</b> (' + rnt.name + ')\n' +
-      'Yangi manzil: <code>' + cleanAddr + '</code>\n' +
-      'Qolgan vaqt: <b>' + rem.remainingText + '</b>'
-    );
-
-    res.json({ ok: true, rental: enrichRental(rnt) });
+    res.json({ ok: true, rental: rnt });
   } catch (err) {
     res.status(500).json({ ok: false, error: err.message });
   }
@@ -1341,6 +1262,12 @@ async function handleCardXabarAutoDeposit(amount, meta, msgId = null) {
       }
       await saveDb();
     }
+    console.log(`[CardXabar] ${amount} UZS odeme geldi ama eslesen bekleyen talep bulunamadi.`);
+    await notifyAdmin(
+      '⚠️ <b>CardXabar: Mos so\'rov topilmadi</b>\n' +
+      'Kelgan summa: <b>+' + Number(amount).toLocaleString('uz-UZ') + " so'm</b>\n" +
+      '<i>Foydalanuvchi saytda so\'rov yubormagan bo\'lishi mumkin.</i>'
+    );
     return;
   }
 
@@ -1365,6 +1292,14 @@ async function handleCardXabarAutoDeposit(amount, meta, msgId = null) {
     'Summa: <b>+' + Number(amount).toLocaleString('uz-UZ') + " so'm</b>\n" +
     'Joriy balans: <b>' + u.balance.toLocaleString('uz-UZ') + " so'm</b>"
   );
+
+  await notifyAdmin(
+    '⚡ <b>CARDXABAR AVTO-TASDIQLASH BAJARILDI!</b>\n' +
+    'ID: <code>' + matched.id + '</code>\n' +
+    'Foydalanuvchi: <b>' + u.name + '</b> (' + (u.username ? '@' + u.username : u.id) + ')\n' +
+    'Summa: <b>+' + Number(amount).toLocaleString('uz-UZ') + " so'm</b>\n" +
+    'Yangi balans: <b>' + u.balance.toLocaleString('uz-UZ') + " so'm</b>"
+  );
 }
 
 async function startServer() {
@@ -1373,18 +1308,16 @@ async function startServer() {
   await initTreasuryWallet();
 
   app.listen(PORT, () => {
-    console.log('FRENT Market Pro v2.9.2 running on port', PORT);
+    console.log('FRENT Market Pro v2.9 (Complete) running on port', PORT);
     fetchBotUsername();
     startCardXabarListener(handleCardXabarAutoDeposit, {
       alreadyProcessedIds: Array.isArray(db.processedCardMsgIds) ? db.processedCardMsgIds : []
     }).catch((err) => {
-      console.error('[CardXabar] Baslatma hatasi:', err.message);
+      console.error('[CardXabar] Dinleyici baslatma hatasi:', err.message);
     });
-    refreshMarketappCatalog();
-    setInterval(refreshMarketappCatalog, 120000);
-    if (BOT_TOKEN && APP_URL) {
-      setupBotWebhook();
-    }
+    setTimeout(() => {
+      refreshMarketappCatalog();
+    }, 1200);
   });
 }
 
