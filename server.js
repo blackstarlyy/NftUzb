@@ -972,19 +972,8 @@ app.post('/api/topup/request', async (req, res) => {
       createdAt: Date.now()
     });
     await saveDb();
-    const topupMarkup = {
-      inline_keyboard: [
-        [{ text: '✅ Tasdiqlash (+' + exactAmount.toLocaleString('uz-UZ') + " so'm)", callback_data: 'topup_ok_' + orderId }]
-      ]
-    };
-    await notifyAdmin(
-      '💳 <b>Yangi Balans To\'ldirish So\'rovi</b>\n' +
-      'ID: <code>' + orderId + '</code>\n' +
-      'Foydalanuvchi: <b>' + u.name + '</b> (' + (u.username ? '@' + u.username : u.id) + ')\n' +
-      'To\'lanadigan aniq summa: <b>' + exactAmount.toLocaleString('uz-UZ') + " so'm</b>\n" +
-      '🤖 <i>CardXabar avtomatik tasdiqlash kutilmoqda...</i>',
-      topupMarkup
-    );
+    // Manuel admin onay bildirimi kaldirildi — CardXabar otomatik onaylayacak
+    console.log(`[TopUp] Bekleyen talep olusturuldu: ${orderId} | ${exactAmount} UZS | User: ${u.id}`);
     res.json({ ok: true, orderId, amountUzs: exactAmount, exactAmountUzs: exactAmount });
   } catch (err) {
     res.status(500).json({ ok: false, error: err.message });
