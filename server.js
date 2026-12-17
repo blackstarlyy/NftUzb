@@ -619,8 +619,8 @@ app.post('/bot/webhook', async (req, res) => {
           '🎁 <b>Gift Arenda</b> (1–30 kunlik ijara)\n' +
           '🔹 <b>@Username va +888 raqamlar</b> bir bosishda\n' +
           '⭐ <b>Telegram Stars & Premium</b> arzon narxlarda\n' +
-          '⚡ <b>Balans:</b> Tezkor avtomatik tasdiq (to'lovlar qaytarilmaydi)\n' +
-          '🤝 <b>Referal:</b> Har bir do'stingizdan <b>10% keshbek</b>\n\n' +
+          '⚡ <b>Balans:</b> Tezkor avtomatik tasdiq (to\'lovlar qaytarilmaydi)\n' +
+          '🤝 <b>Referal:</b> Har bir do\'stingizdan <b>10% keshbek</b>\n\n' +
           '👇 <i>Bozorni ochish uchun pastdagi tugmani bosing:</i>';
 
         const animRes = await sendTgAnimation(chatId, WELCOME_GIF_URL, welcomeText, markup);
@@ -1065,7 +1065,7 @@ app.post('/api/service-order', async (req, res) => {
     }
 
     if (cost <= 0) {
-      return res.status(400).json({ ok: false, error: 'Noto'g'ri paket tanlandi' });
+      return res.status(400).json({ ok: false, error: 'Noto\'g\'ri paket tanlandi' });
     }
     if (u.balance < cost) {
       return res.status(400).json({ ok: false, error: 'Balans yetarli emas: yana ' + (cost - u.balance).toLocaleString('uz-UZ') + " so'm kerak" });
@@ -1129,7 +1129,7 @@ app.post('/api/rent', async (req, res) => {
     const autoResult = await executeMarketappAutoRent(item, d, cleanTonAddr);
 
     if (autoResult.insufficientTreasury) {
-      await notifyAdmin('⚠️ <b>DIQQAT: Kasa TON hamyonda mablag' yetarli emas!</b>\n' + autoResult.reason);
+      await notifyAdmin('⚠️ <b>DIQQAT: Kasa TON hamyonda mablag\' yetarli emas!</b>\n' + autoResult.reason);
       return res.status(503).json({ ok: false, error: "Tizim kassasida TON vaqtincha yetarli emas, birozdan so'ng urinib ko'ring." });
     }
 
@@ -1212,7 +1212,7 @@ app.post('/api/rentals/link', async (req, res) => {
     };
 
     await notifyAdmin(
-      '🔗 <b>YANGI "ULASH" SO'ROVI!</b>\n' +
+      '🔗 <b>YANGI "ULASH" SO\'ROVI!</b>\n' +
       'Ijara ID: <code>' + rnt.id + '</code>\n' +
       'Foydalanuvchi: <b>' + u.name + '</b> (' + (u.username ? '@' + u.username : u.id) + ')\n' +
       'NFT / Username: <b>' + rnt.name + '</b> (' + rnt.days + ' kun)\n' +
@@ -1266,7 +1266,7 @@ async function handleCardXabarAutoDeposit(amount, meta, msgId = null) {
 
   await sendTg(
     u.id,
-    '✅ <b>To'lov avtomatik tasdiqlandi!</b>\n' +
+    '✅ <b>To\'lov avtomatik tasdiqlandi!</b>\n' +
     'Summa: <b>+' + Number(amount).toLocaleString('uz-UZ') + " so'm</b>\n" +
     'Joriy balans: <b>' + u.balance.toLocaleString('uz-UZ') + " so'm</b>"
   );
