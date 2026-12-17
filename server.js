@@ -1027,7 +1027,7 @@ async function executeMarketappAutoRent(item, days, recipientTonAddress) {
   try {
     const durationSec = Number(days) * 86400;
     const pricePerDayNano = toNano(String(item.tonPerDay)).toString();
-    const totalTonNeeded = Number((item.tonPerDay * days + 0.05).toFixed(4));
+    const totalTonNeeded = Number((item.tonPerDay * days + 0.02).toFixed(4));
 
     let balanceCheckedOk = false;
     let currentTon = 0;
