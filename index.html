@@ -7,57 +7,42 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js"></script>
   <style>
-    :root {
-      --bg-pure: #050507;
-      --surface-1: #0e0e13;
-      --surface-2: #14141c;
-      --stroke-subtle: rgba(255, 255, 255, 0.08);
-      --stroke-gold: rgba(245, 158, 11, 0.55);
-      --stroke-purple: rgba(168, 85, 247, 0.65);
-      --amber: #f59e0b;
-      --amber-bright: #fbbf24;
-      --purple: #9333ea;
-      --text-primary: #ffffff;
-      --text-secondary: #9ca3af;
-    }
-
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     html, body {
       width: 100%;
       max-width: 100%;
       overflow-x: hidden;
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
-      background: var(--bg-pure);
-      color: var(--text-primary);
-      padding-bottom: 96px;
-      line-height: 1.4;
+      background: #090c14;
+      color: #f8fafc;
+      padding-bottom: 94px;
     }
 
     #splash {
       position: fixed; inset: 0; z-index: 999;
-      background: #050507;
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px;
+      background: #05070c;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px;
       transition: opacity 0.35s ease;
     }
     #splash.hide { opacity: 0; pointer-events: none; }
     .splash-logo {
-      width: 108px; height: 108px; border-radius: 28px;
-      background: linear-gradient(145deg, #fbbf24, #9333ea);
+      width: 116px; height: 116px; border-radius: 30px;
+      background: linear-gradient(145deg, #38bdf8, #2563eb, #7c3aed);
       display: flex; align-items: center; justify-content: center;
-      box-shadow: 0 20px 50px rgba(147, 51, 234, 0.35);
+      box-shadow: 0 20px 50px rgba(56, 189, 248, 0.32);
       animation: splashPulse 1.4s ease-in-out infinite;
     }
     @keyframes splashPulse {
       0%, 100% { transform: scale(1) rotate(0deg); }
-      50% { transform: scale(1.06) rotate(3deg); }
+      50% { transform: scale(1.06) rotate(4deg); }
     }
     .spinner-dots {
-      width: 32px; height: 32px; position: relative;
+      width: 34px; height: 34px; position: relative;
       animation: spin 1s linear infinite;
     }
     .spinner-dots span {
-      position: absolute; width: 6px; height: 6px; border-radius: 50%; background: #fbbf24;
-      top: 0; left: 13px; transform-origin: 3px 16px;
+      position: absolute; width: 6px; height: 6px; border-radius: 50%; background: #fff;
+      top: 0; left: 14px; transform-origin: 3px 17px;
     }
     .spinner-dots span:nth-child(1) { transform: rotate(0deg); opacity: 1; }
     .spinner-dots span:nth-child(2) { transform: rotate(45deg); opacity: 0.85; }
@@ -70,96 +55,84 @@
     @keyframes spin { to { transform: rotate(360deg); } }
 
     .topbar {
-      padding: 11px 14px;
+      padding: 12px 14px;
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
       position: sticky; top: 0; z-index: 30;
-      background: rgba(5, 5, 7, 0.9);
+      background: rgba(9, 12, 20, 0.88);
       backdrop-filter: blur(14px);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
     }
     .user-pill { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
     .avatar {
       width: 38px; height: 38px; border-radius: 999px;
-      background: linear-gradient(135deg, #f59e0b, #9333ea);
+      background: linear-gradient(135deg, #6366f1, #ec4899);
       display: flex; align-items: center; justify-content: center;
       font-weight: 800; font-size: 15px; color: #fff; overflow: hidden; flex-shrink: 0;
     }
     .avatar img { width: 100%; height: 100%; object-fit: cover; }
     .user-meta { min-width: 0; }
-    .user-meta small { display: block; font-size: 10px; font-weight: 700; color: #9ca3af; letter-spacing: 0.6px; }
-    .user-meta strong { display: block; font-size: 14.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .user-meta small { display: block; font-size: 10px; font-weight: 700; color: #94a3b8; letter-spacing: 0.6px; }
+    .user-meta strong { display: block; font-size: 15px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    .top-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .top-right {
+      display: flex; align-items: center; gap: 6px; flex-shrink: 0;
+    }
     .lang-pill {
       display: flex; align-items: center;
-      background: #101016; border: 1px solid var(--stroke-subtle);
+      background: #141824; border: 1px solid #23293a;
       border-radius: 999px; padding: 3px; gap: 2px;
     }
     .lang-btn {
       border: none; background: transparent;
-      width: 27px; height: 27px; border-radius: 999px;
-      font-size: 14px; line-height: 1;
+      width: 28px; height: 28px; border-radius: 999px;
+      font-size: 15px; line-height: 1;
       display: flex; align-items: center; justify-content: center;
       cursor: pointer; opacity: 0.55; transition: all 0.2s;
     }
-    .lang-btn.active { background: #1e1e2c; opacity: 1; }
+    .lang-btn.active {
+      background: #23293a;
+      opacity: 1;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.35);
+    }
 
     .bal-pill {
       display: flex; align-items: center; gap: 8px;
-      background: #101016; border: 1px solid var(--stroke-gold);
+      background: #141824; border: 1px solid #23293a;
       border-radius: 999px; padding: 5px 6px 5px 12px; cursor: pointer;
     }
-    .bal-pill b { font-size: 13.5px; font-weight: 800; color: #fff; }
+    .bal-pill b { font-size: 14px; font-weight: 800; color: #fff; }
     .bal-plus {
-      width: 26px; height: 26px; border-radius: 999px;
-      background: linear-gradient(180deg, #fbbf24, #d97706);
+      width: 28px; height: 28px; border-radius: 999px;
+      background: linear-gradient(135deg, #6366f1, #4f46e5);
       display: flex; align-items: center; justify-content: center;
-      color: #111318; font-size: 17px; font-weight: 900;
+      color: #fff; font-size: 18px; font-weight: 700;
     }
 
-    .banner-wrap { padding: 8px 14px 6px; }
+    .banner-wrap { padding: 4px 14px 8px; }
     .banner-track {
       display: flex; overflow-x: auto; scroll-snap-type: x mandatory;
-      scrollbar-width: none; border-radius: 22px; gap: 10px;
+      scrollbar-width: none; border-radius: 20px; gap: 10px;
     }
     .banner-track::-webkit-scrollbar { display: none; }
     .banner-slide {
       flex: 0 0 100%; scroll-snap-align: start;
-      border-radius: 22px; padding: 18px;
+      border-radius: 20px; padding: 18px;
       display: flex; align-items: center; justify-content: space-between;
-      min-height: 102px; position: relative; overflow: hidden; cursor: pointer;
-      border: 1px solid rgba(192, 132, 252, 0.3);
+      min-height: 98px; position: relative; overflow: hidden; cursor: pointer;
     }
-    .b-purple {
-      background:
-        radial-gradient(circle at 86% 42%, rgba(236, 72, 153, 0.34), transparent 45%),
-        linear-gradient(135deg, #2b1448 0%, #3d185c 52%, #24103a 100%);
-    }
-    .b-blue {
-      background:
-        radial-gradient(circle at 86% 42%, rgba(251, 191, 36, 0.25), transparent 45%),
-        linear-gradient(135deg, #1b1538 0%, #2d1b54 55%, #121324 100%);
-    }
-    .b-indigo {
-      background:
-        radial-gradient(circle at 86% 42%, rgba(168, 85, 247, 0.32), transparent 45%),
-        linear-gradient(135deg, #24113d 0%, #381858 55%, #150e24 100%);
-    }
-    .b-amber {
-      background:
-        radial-gradient(circle at 86% 42%, rgba(251, 191, 36, 0.3), transparent 45%),
-        linear-gradient(135deg, #2d174d 0%, #3b1c63 55%, #191129 100%);
-    }
-    .banner-text h3 { font-size: 19px; font-weight: 900; margin-bottom: 4px; }
-    .banner-text p { font-size: 12.5px; color: rgba(255,255,255,0.84); }
+    .b-purple { background: linear-gradient(135deg, #1e1b4b, #4c1d95, #6d28d9); }
+    .b-blue { background: linear-gradient(135deg, #0c4a6e, #0369a1, #2563eb); }
+    .b-indigo { background: linear-gradient(135deg, #172554, #1e40af, #4338ca); }
+    .b-amber { background: linear-gradient(135deg, #1e1b4b, #312e81, #4f4655); }
+    .banner-text h3 { font-size: 20px; font-weight: 900; margin-bottom: 4px; }
+    .banner-text p { font-size: 12.5px; color: rgba(255,255,255,0.82); }
     .banner-icon {
-      width: 52px; height: 52px; border-radius: 15px;
-      background: rgba(255,255,255,0.12); backdrop-filter: blur(8px);
+      width: 56px; height: 56px; border-radius: 16px;
+      background: rgba(255,255,255,0.14); backdrop-filter: blur(8px);
       display: flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
     .dots-row { display: flex; justify-content: center; gap: 5px; margin-top: 8px; }
-    .dot { width: 6px; height: 6px; border-radius: 999px; background: #242430; transition: all 0.2s; }
-    .dot.active { width: 16px; background: #fbbf24; }
+    .dot { width: 6px; height: 6px; border-radius: 999px; background: #262d3f; transition: all 0.2s; }
+    .dot.active { width: 16px; background: #fff; }
 
     .cat-grid {
       display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -167,31 +140,32 @@
     }
     .cat-item { display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; }
     .cat-box {
-      width: 100%; height: 58px; border-radius: 16px;
-      background: #101016; border: 1.5px solid var(--stroke-subtle);
+      width: 100%; height: 60px; border-radius: 16px;
+      background: #141824; border: 1.5px solid #202636;
       display: flex; align-items: center; justify-content: center;
-      color: #9ca3af; transition: all 0.2s;
+      color: #cbd5e1; transition: all 0.2s;
     }
     .cat-item.active .cat-box {
-      border-color: var(--amber);
-      background: radial-gradient(circle at 50% 20%, rgba(245,158,11,0.18), #14141c);
-      color: #fbbf24;
+      border-color: #6366f1;
+      background: linear-gradient(145deg, #1b2136, #161b2c);
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(99, 102, 241, 0.22);
     }
-    .cat-item span { font-size: 11.5px; font-weight: 700; color: #9ca3af; }
+    .cat-item span { font-size: 11.5px; font-weight: 600; color: #94a3b8; }
     .cat-item.active span { color: #fff; }
 
     .search-row { padding: 0 14px 10px; display: flex; gap: 8px; }
     .search-box {
       flex: 1; display: flex; align-items: center; gap: 8px;
-      background: #101016; border: 1px solid var(--stroke-subtle); border-radius: 13px; padding: 0 12px;
+      background: #141824; border: 1px solid #202636; border-radius: 14px; padding: 0 12px;
     }
     .search-box input {
       width: 100%; background: none; border: none; color: #fff;
-      padding: 10px 0; font-size: 13.5px; outline: none;
+      padding: 11px 0; font-size: 13.5px; outline: none;
     }
     .icon-btn {
-      width: 40px; height: 40px; border-radius: 13px;
-      background: #101016; border: 1px solid var(--stroke-subtle); color: #e5e7eb;
+      width: 42px; height: 42px; border-radius: 14px;
+      background: #141824; border: 1px solid #202636; color: #e2e8f0;
       display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
     }
 
@@ -200,8 +174,8 @@
       display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
     }
     .sel-wrap select {
-      width: 100%; background: #101016; border: 1px solid var(--stroke-subtle); color: #e5e7eb;
-      border-radius: 12px; padding: 9px 12px; font-size: 12.5px; font-weight: 600; outline: none;
+      width: 100%; background: #141824; border: 1px solid #202636; color: #e2e8f0;
+      border-radius: 13px; padding: 10px 12px; font-size: 12.5px; font-weight: 600; outline: none;
     }
 
     .nft-grid {
@@ -210,54 +184,54 @@
     }
     .nft-card {
       min-width: 0;
-      background: #101016; border: 1px solid var(--stroke-subtle); border-radius: 18px;
+      background: #141824; border: 1px solid #202636; border-radius: 20px;
       padding: 8px; display: flex; flex-direction: column; cursor: pointer;
-      transition: transform 0.15s, border-color 0.15s;
+      transition: transform 0.15s;
     }
-    .nft-card:hover { border-color: rgba(245, 158, 11, 0.35); }
     .nft-card:active { transform: scale(0.98); }
     .nft-media {
-      width: 100%; aspect-ratio: 1 / 1; border-radius: 14px;
+      width: 100%; aspect-ratio: 1 / 1; border-radius: 15px;
       position: relative; overflow: hidden;
-      background: #0a0a0f; display: flex; align-items: center; justify-content: center;
+      background: #0d111a; display: flex; align-items: center; justify-content: center;
       margin-bottom: 8px;
     }
     .nft-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .badge-check {
       position: absolute; top: 8px; left: 8px;
-      width: 21px; height: 21px; border-radius: 999px;
-      background: #10b981; color: #fff; font-size: 11px; font-weight: 900;
+      width: 22px; height: 22px; border-radius: 999px;
+      background: #10b981; color: #fff; font-size: 12px; font-weight: 900;
       display: flex; align-items: center; justify-content: center;
     }
     .badge-type {
       position: absolute; top: 8px; right: 8px;
-      width: 23px; height: 23px; border-radius: 999px;
-      background: rgba(10, 10, 16, 0.78); backdrop-filter: blur(6px);
-      color: #c084fc; font-size: 12px; font-weight: 800;
+      width: 24px; height: 24px; border-radius: 999px;
+      background: rgba(15, 23, 42, 0.72); backdrop-filter: blur(6px);
+      color: #a855f7; font-size: 12px; font-weight: 800;
       display: flex; align-items: center; justify-content: center;
     }
     .badge-new {
       position: absolute; bottom: 8px; left: 8px;
-      background: linear-gradient(180deg, #fbbf24, #d97706);
-      color: #111318; font-size: 10px; font-weight: 800;
-      padding: 3px 8px; border-radius: 999px;
+      background: linear-gradient(135deg, #f97316, #ea580c);
+      color: #fff; font-size: 10.5px; font-weight: 800;
+      padding: 3px 9px; border-radius: 999px;
     }
 
     .ton-card-art {
       width: 100%; height: 100%;
       display: flex; align-items: center; justify-content: center; padding: 10px;
-      background: radial-gradient(circle at 25% 20%, #4c1d95 0%, #24103a 60%, #09090e 100%);
+      background: radial-gradient(circle at 20% 20%, #4c1d95 0%, #1e1b4b 55%, #0f172a 100%);
       position: relative;
     }
     .ton-card-art.num {
-      background: radial-gradient(circle at 25% 20%, #3b1c63 0%, #1c102e 60%, #09090e 100%);
+      background: radial-gradient(circle at 20% 20%, #065f46 0%, #064e3b 55%, #090d16 100%);
     }
     .ton-chip {
-      background: rgba(255,255,255,0.1); border: 1px solid rgba(251, 191, 36, 0.35);
+      background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.2);
       border-radius: 10px; padding: 6px 10px;
-      font-size: 12.5px; font-weight: 900; color: #fbbf24;
+      font-size: 13px; font-weight: 900; color: #fbbf24;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
     }
+    .ton-card-art.num .ton-chip { color: #fde047; font-size: 12px; }
 
     .nft-title {
       font-size: 13.5px; font-weight: 800; color: #fff;
@@ -265,7 +239,7 @@
       padding: 0 2px;
     }
     .nft-sub {
-      font-size: 11px; color: #9ca3af;
+      font-size: 11px; color: #64748b;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
       padding: 2px 2px 8px;
     }
@@ -273,87 +247,88 @@
       display: flex; align-items: center; justify-content: space-between; gap: 6px;
     }
     .price-pill {
-      background: linear-gradient(180deg, #fbbf24, #d97706);
-      color: #111318; font-size: 11.5px; font-weight: 800;
-      padding: 5px 10px; border-radius: 999px; white-space: nowrap;
+      background: #0284c7; color: #fff; font-size: 11.5px; font-weight: 800;
+      padding: 5px 11px; border-radius: 999px; white-space: nowrap;
     }
     .clock-pill {
       width: 28px; height: 28px; border-radius: 999px;
-      background: #161620; color: #9ca3af;
+      background: #1b2131; color: #94a3b8;
       display: flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
 
-    .page-sec { display: none; padding: 12px 14px 24px; max-width: 520px; margin: 0 auto; }
+    .page-sec { display: none; padding: 10px 14px 20px; }
     .page-sec.active { display: block; }
-    .sec-title { font-size: 22px; font-weight: 900; margin-bottom: 3px; letter-spacing: -0.02em; }
-    .sec-sub { font-size: 12.5px; color: #9ca3af; margin-bottom: 14px; }
+    .sec-title { font-size: 24px; font-weight: 900; margin-bottom: 4px; }
+    .sec-sub { font-size: 13px; color: #94a3b8; margin-bottom: 14px; }
     .panel {
-      background: #101016; border: 1px solid var(--stroke-subtle); border-radius: 18px;
-      padding: 15px; margin-bottom: 12px;
+      background: #141824; border: 1px solid #202636; border-radius: 20px;
+      padding: 16px; margin-bottom: 12px;
     }
 
     .podium-toggle {
       display: grid; grid-template-columns: 1fr 1fr;
-      background: #101016; border: 1px solid var(--stroke-subtle); border-radius: 13px; padding: 4px; margin-bottom: 14px;
+      background: #141824; border: 1px solid #202636; border-radius: 14px; padding: 4px; margin-bottom: 14px;
     }
     .podium-toggle button {
-      background: none; border: none; color: #9ca3af; font-weight: 800; font-size: 13px;
-      padding: 8px; border-radius: 10px; cursor: pointer;
+      background: none; border: none; color: #94a3b8; font-weight: 800; font-size: 13px;
+      padding: 9px; border-radius: 10px; cursor: pointer;
     }
-    .podium-toggle button.active { background: linear-gradient(180deg, #fbbf24, #d97706); color: #111318; }
+    .podium-toggle button.active { background: #f59e0b; color: #090c14; }
     .podium-grid {
       display: grid; grid-template-columns: 1fr 1.12fr 1fr; gap: 8px; align-items: end; margin-bottom: 14px;
     }
     .podium-card {
-      background: #101016; border: 1px solid var(--stroke-subtle); border-radius: 18px;
+      background: #141824; border: 1px solid #202636; border-radius: 18px;
       padding: 12px 8px; text-align: center;
     }
     .podium-card.first {
-      background: linear-gradient(180deg, rgba(245,158,11,0.16), #101016);
-      border-color: var(--stroke-gold);
+      background: linear-gradient(180deg, rgba(245,158,11,0.18), #141824);
+      border-color: rgba(245,158,11,0.55);
       padding-top: 16px;
     }
     .pod-ava {
-      width: 46px; height: 46px; border-radius: 999px; margin: 0 auto 8px;
-      background: #181824; border: 2px solid #9333ea;
+      width: 48px; height: 48px; border-radius: 999px; margin: 0 auto 8px;
+      background: #1e2436; border: 2px solid #38bdf8;
       display: flex; align-items: center; justify-content: center;
-      font-weight: 900; font-size: 17px; position: relative;
+      font-weight: 900; font-size: 18px; position: relative;
     }
-    .podium-card.first .pod-ava { width: 56px; height: 56px; border-color: #f59e0b; }
+    .podium-card.first .pod-ava { width: 58px; height: 58px; border-color: #f59e0b; }
     .pod-rank {
       position: absolute; bottom: -4px; right: -4px;
       width: 20px; height: 20px; border-radius: 999px;
-      background: #f59e0b; color: #111318; font-size: 11px; font-weight: 900;
+      background: #f59e0b; color: #000; font-size: 11px; font-weight: 900;
       display: flex; align-items: center; justify-content: center;
     }
     .top-row {
-      background: #101016; border: 1px solid var(--stroke-subtle); border-radius: 16px;
+      background: #141824; border: 1px solid #202636; border-radius: 16px;
       padding: 12px 14px; display: flex; align-items: center; justify-content: space-between;
       margin-bottom: 8px;
     }
 
-    /* Sleek Xizmatlar Hub & Subviews */
+
+    /* FRENT Signature Hub & Subviews */
     .svc-hub-bal {
-      background: #101016;
-      border: 1px solid var(--stroke-subtle);
-      border-radius: 18px;
-      padding: 14px 16px;
+      background: linear-gradient(145deg, #161b2e 0%, #0e1220 100%);
+      border: 1px solid rgba(56, 189, 248, 0.26);
+      border-radius: 20px;
+      padding: 15px 17px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
       margin-bottom: 14px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.38);
     }
-    .svc-hub-bal small { display: block; font-size: 12px; color: #9ca3af; }
-    .svc-hub-bal b { display: block; font-size: 20px; font-weight: 900; color: #fff; margin-top: 2px; }
+    .svc-hub-bal small { display: block; font-size: 11.5px; color: #94a3b8; }
+    .svc-hub-bal b { display: block; font-size: 21px; font-weight: 900; color: #fff; margin-top: 2px; }
     .svc-gold-btn {
-      background: linear-gradient(180deg, #fbbf24, #d97706);
-      color: #111318;
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      color: #090c14;
       border: none;
-      border-radius: 12px;
+      border-radius: 13px;
       padding: 10px 16px;
-      font-size: 13px;
-      font-weight: 800;
+      font-size: 12.5px;
+      font-weight: 900;
       cursor: pointer;
       white-space: nowrap;
     }
@@ -361,25 +336,25 @@
       position: relative;
       overflow: hidden;
       border-radius: 24px;
-      padding: 18px;
+      padding: 19px;
       margin-bottom: 14px;
       cursor: pointer;
       background:
-        radial-gradient(circle at 86% 42%, rgba(236, 72, 153, 0.36), transparent 44%),
-        radial-gradient(circle at 72% 24%, rgba(251, 191, 36, 0.22), transparent 36%),
-        linear-gradient(135deg, #2b1448 0%, #3d185c 48%, #24103a 100%);
-      border: 1px solid rgba(192, 132, 252, 0.34);
+        radial-gradient(circle at 88% 24%, rgba(236, 72, 153, 0.28), transparent 44%),
+        radial-gradient(circle at 75% 75%, rgba(56, 189, 248, 0.22), transparent 46%),
+        linear-gradient(135deg, #1d1638 0%, #2b1a54 55%, #12172a 100%);
+      border: 1px solid rgba(168, 85, 247, 0.36);
     }
     .svc-gifts-banner h3 {
-      font-size: 23px;
+      font-size: 22px;
       font-weight: 900;
-      line-height: 1.08;
+      line-height: 1.1;
       max-width: 195px;
       margin-bottom: 6px;
     }
     .svc-gifts-banner p {
       font-size: 12.5px;
-      color: rgba(255,255,255,0.85);
+      color: rgba(255,255,255,0.84);
       max-width: 215px;
       line-height: 1.38;
     }
@@ -387,8 +362,8 @@
       position: absolute;
       right: 14px;
       top: 16px;
-      width: 124px;
-      height: 112px;
+      width: 120px;
+      height: 108px;
       pointer-events: none;
       display: flex;
       align-items: center;
@@ -402,8 +377,8 @@
       margin-top: 14px;
     }
     .svc-glass-pill {
-      background: rgba(15, 10, 26, 0.56);
-      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(10, 14, 24, 0.58);
+      border: 1px solid rgba(255,255,255,0.18);
       color: #fff;
       border-radius: 12px;
       padding: 8px 13px;
@@ -420,35 +395,31 @@
     .svc-card-gold {
       border-radius: 22px;
       padding: 15px 14px;
-      min-height: 158px;
+      min-height: 152px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       cursor: pointer;
-      background:
-        radial-gradient(circle at 25% 18%, rgba(245, 158, 11, 0.22), transparent 55%),
-        #0f0f14;
-      border: 1.5px solid var(--stroke-gold);
+      background: radial-gradient(circle at 25% 18%, rgba(245, 158, 11, 0.2), transparent 55%), #141824;
+      border: 1.5px solid rgba(245, 158, 11, 0.52);
     }
     .svc-card-purple {
       border-radius: 22px;
       padding: 15px 14px;
-      min-height: 158px;
+      min-height: 152px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       cursor: pointer;
-      background:
-        radial-gradient(circle at 75% 18%, rgba(147, 51, 234, 0.24), transparent 55%),
-        #0f0f14;
-      border: 1.5px solid var(--stroke-purple);
+      background: radial-gradient(circle at 75% 18%, rgba(147, 51, 234, 0.22), transparent 55%), #141824;
+      border: 1.5px solid rgba(168, 85, 247, 0.55);
     }
     .svc-icon-box {
       width: 42px;
       height: 42px;
       border-radius: 13px;
       background: rgba(255,255,255,0.06);
-      border: 1px solid rgba(255,255,255,0.09);
+      border: 1px solid rgba(255,255,255,0.1);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -464,8 +435,8 @@
       width: 36px;
       height: 36px;
       border-radius: 11px;
-      background: #121218;
-      border: 1px solid var(--stroke-subtle);
+      background: #141824;
+      border: 1px solid #23293a;
       color: #fff;
       font-size: 17px;
       cursor: pointer;
@@ -476,7 +447,7 @@
     }
     .step-num-gold {
       width: 23px; height: 23px; border-radius: 999px;
-      background: #f59e0b; color: #111318;
+      background: #f59e0b; color: #090c14;
       font-size: 12px; font-weight: 900;
       display: inline-flex; align-items: center; justify-content: center;
       flex-shrink: 0;
@@ -495,9 +466,9 @@
       flex-wrap: wrap;
     }
     .gift-pill-btn {
-      background: #14141c;
-      border: 1px solid var(--stroke-subtle);
-      color: #d1d5db;
+      background: #141824;
+      border: 1px solid #23293a;
+      color: #cbd5e1;
       border-radius: 999px;
       padding: 6px 13px;
       font-size: 12px;
@@ -505,8 +476,8 @@
       cursor: pointer;
     }
     .gift-pill-btn.active {
-      background: linear-gradient(180deg, #fbbf24, #d97706);
-      color: #111318;
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #090c14;
       border-color: transparent;
     }
     .sleek-gift-grid {
@@ -515,8 +486,8 @@
       gap: 10px;
     }
     .sleek-gift-card {
-      background: #111118;
-      border: 1px solid var(--stroke-subtle);
+      background: #141824;
+      border: 1px solid #202636;
       border-radius: 18px;
       padding: 14px 10px;
       text-align: center;
@@ -524,8 +495,8 @@
     }
     .sleek-gift-badge {
       display: inline-block;
-      background: linear-gradient(180deg, #fbbf24, #d97706);
-      color: #111318;
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #090c14;
       font-size: 12px;
       font-weight: 800;
       padding: 5px 12px;
@@ -533,15 +504,23 @@
       margin-top: 10px;
     }
 
+    .svc-hero {
+      background: linear-gradient(135deg, #2e1065, #4c1d95, #1e1b4b);
+      border-radius: 20px; padding: 18px; margin-bottom: 12px; position: relative; overflow: hidden;
+    }
+    .svc-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    .svc-tile {
+      background: #141824; border: 1px solid #202636; border-radius: 18px; padding: 14px; cursor: pointer;
+    }
     .pkg-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0 12px; }
     .pkg-card {
-      background: #14141c; border: 1.5px solid var(--stroke-subtle); border-radius: 14px;
+      background: #0d111a; border: 1.5px solid #202636; border-radius: 14px;
       padding: 10px 6px; text-align: center; cursor: pointer; color: #fff;
     }
     .pkg-card.active { border-color: #f59e0b; background: rgba(245, 158, 11, 0.14); }
     .self-chip {
       display: none; align-items: center; gap: 10px;
-      background: rgba(147, 51, 234, 0.14); border: 1px solid rgba(192, 132, 252, 0.4);
+      background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.35);
       border-radius: 14px; padding: 8px 12px; margin-bottom: 10px;
     }
     .self-chip.show { display: flex; }
@@ -586,82 +565,81 @@
     }
 
     .input {
-      width: 100%; background: #14141c; border: 1px solid var(--stroke-subtle); color: #fff;
-      border-radius: 13px; padding: 11px 14px; font-size: 14px; outline: none; margin-bottom: 10px;
+      width: 100%; background: #0d111a; border: 1px solid #23293a; color: #fff;
+      border-radius: 13px; padding: 12px 14px; font-size: 14px; outline: none; margin-bottom: 10px;
     }
     .primary-btn {
-      width: 100%; background: linear-gradient(180deg, #fbbf24, #d97706);
-      color: #111318; border: none; border-radius: 14px; padding: 13px;
-      font-size: 14px; font-weight: 900; cursor: pointer;
+      width: 100%; background: linear-gradient(135deg, #0284c7, #2563eb);
+      color: #fff; border: none; border-radius: 14px; padding: 14px;
+      font-size: 14.5px; font-weight: 800; cursor: pointer;
     }
 
     .card-box {
-      background: linear-gradient(135deg, #2b1448 0%, #171426 60%, #101016 100%);
-      border: 1px solid var(--stroke-purple); border-radius: 16px; padding: 14px; margin-bottom: 12px;
+      background: linear-gradient(135deg, #0c233c, #141c2f);
+      border: 1px solid #1d4ed8; border-radius: 16px; padding: 14px; margin-bottom: 12px;
     }
     .card-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .card-num { font-size: 15px; font-weight: 900; letter-spacing: 0.4px; white-space: nowrap; color: #fff; }
     .copy-mini {
-      background: linear-gradient(180deg, #fbbf24, #d97706); color: #111318; border: none; border-radius: 9px;
-      padding: 6px 11px; font-size: 12px; font-weight: 800; cursor: pointer; flex-shrink: 0;
+      background: #0284c7; color: #fff; border: none; border-radius: 9px;
+      padding: 6px 11px; font-size: 12px; font-weight: 700; cursor: pointer; flex-shrink: 0;
     }
 
     .bottom-dock {
       position: fixed; bottom: 12px; left: 12px; right: 12px; z-index: 40;
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      max-width: 520px; margin: 0 auto;
       pointer-events: none;
     }
     .dock-circle, .dock-pill {
       pointer-events: auto;
-      background: rgba(16, 16, 22, 0.92);
+      background: rgba(20, 24, 36, 0.92);
       backdrop-filter: blur(18px);
       border: 1px solid rgba(255,255,255,0.1);
-      box-shadow: 0 12px 30px rgba(0,0,0,0.65);
+      box-shadow: 0 12px 30px rgba(0,0,0,0.55);
     }
     .dock-circle {
-      width: 50px; height: 50px; border-radius: 999px;
+      width: 52px; height: 52px; border-radius: 999px;
       display: flex; align-items: center; justify-content: center;
-      color: #9ca3af; cursor: pointer; flex-shrink: 0;
+      color: #cbd5e1; cursor: pointer; flex-shrink: 0;
     }
-    .dock-circle.active { color: #fbbf24; border-color: var(--stroke-gold); }
+    .dock-circle.active { color: #f59e0b; border-color: rgba(245,158,11,0.5); }
     .dock-pill {
-      flex: 1; height: 52px; border-radius: 999px;
+      flex: 1; height: 54px; border-radius: 999px;
       display: grid; grid-template-columns: repeat(3, 1fr); padding: 4px;
     }
     .dock-tab {
-      background: none; border: none; color: #9ca3af;
+      background: none; border: none; color: #94a3b8;
       border-radius: 999px; font-size: 10.5px; font-weight: 700;
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
       cursor: pointer;
     }
-    .dock-tab.active { background: rgba(245, 158, 11, 0.16); color: #fbbf24; }
+    .dock-tab.active { background: rgba(245, 158, 11, 0.16); color: #f59e0b; }
 
     .modal-bg {
       position: fixed; inset: 0; z-index: 80;
-      background: rgba(0, 0, 0, 0.8); backdrop-filter: blur(8px);
+      background: rgba(0, 0, 0, 0.78); backdrop-filter: blur(8px);
       display: none; align-items: flex-end; justify-content: center;
     }
     .modal-bg.open { display: flex; }
     .modal-sheet {
       width: 100%; max-width: 500px; max-height: 92vh; overflow-y: auto;
-      background: var(--bg-pure); border-radius: 26px 26px 0 0;
+      background: #090c14; border-radius: 26px 26px 0 0;
       border-top: 1px solid rgba(255,255,255,0.12);
     }
     .hero-stage {
-      width: 100%; height: 300px; position: relative;
+      width: 100%; height: 315px; position: relative;
       display: flex; align-items: center; justify-content: center;
       overflow: hidden;
     }
     .hero-stage::after {
-      content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 64px;
-      background: linear-gradient(to bottom, transparent, #050507);
+      content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 68px;
+      background: linear-gradient(to bottom, transparent, #090c14);
       pointer-events: none; z-index: 3;
     }
     .modal-close {
       position: absolute; top: 14px; right: 14px; z-index: 10;
       width: 34px; height: 34px; border-radius: 999px;
-      background: rgba(15, 23, 42, 0.72); backdrop-filter: blur(8px);
+      background: rgba(15, 23, 42, 0.65); backdrop-filter: blur(8px);
       border: 1px solid rgba(255,255,255,0.18); color: #fff;
       font-size: 16px; cursor: pointer;
     }
@@ -669,9 +647,11 @@
       width: 100%; height: 100%; z-index: 2;
       display: flex; align-items: center; justify-content: center;
     }
-    #modalLottie svg { width: 100% !important; height: 100% !important; }
+    #modalLottie svg {
+      width: 100% !important; height: 100% !important;
+    }
     .hero-float {
-      width: 210px; height: 210px; object-fit: contain; z-index: 2;
+      width: 215px; height: 215px; object-fit: contain; z-index: 2;
       animation: nftFloat 2.8s ease-in-out infinite;
     }
     @keyframes nftFloat {
@@ -679,22 +659,22 @@
       50% { transform: translateY(-7px) scale(1.04); }
     }
     .modal-body { padding: 4px 16px 28px; }
-    .m-title { font-size: 24px; font-weight: 900; margin-bottom: 3px; }
-    .m-sub { font-size: 13px; color: #9ca3af; margin-bottom: 12px; }
+    .m-title { font-size: 25px; font-weight: 900; margin-bottom: 3px; }
+    .m-sub { font-size: 13px; color: #94a3b8; margin-bottom: 12px; }
     .m-price-row { display: flex; align-items: baseline; gap: 6px; margin-bottom: 4px; }
-    .m-price-row strong { font-size: 28px; font-weight: 900; color: #fbbf24; }
-    .m-price-row span { font-size: 14px; color: #9ca3af; font-weight: 600; }
-    .m-range { font-size: 12.5px; color: #9ca3af; margin-bottom: 14px; }
+    .m-price-row strong { font-size: 30px; font-weight: 900; }
+    .m-price-row span { font-size: 15px; color: #94a3b8; font-weight: 600; }
+    .m-range { font-size: 12.5px; color: #94a3b8; margin-bottom: 14px; }
 
     .attr-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
     .attr-card {
-      background: #101016; border: 1px solid var(--stroke-subtle); border-radius: 14px; padding: 10px;
+      background: #141824; border: 1px solid #202636; border-radius: 14px; padding: 10px;
     }
-    .attr-card small { display: block; font-size: 10px; font-weight: 700; color: #6b7280; margin-bottom: 4px; }
+    .attr-card small { display: block; font-size: 10px; font-weight: 700; color: #64748b; margin-bottom: 4px; }
     .attr-card b { display: block; font-size: 12px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     .calc-box {
-      background: #101016; border: 1px solid var(--stroke-subtle); border-radius: 16px;
+      background: #141824; border: 1px solid #202636; border-radius: 16px;
       padding: 12px 14px; margin-bottom: 12px;
     }
     .calc-row {
@@ -702,26 +682,25 @@
       padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,0.05);
     }
     .calc-row:last-child { border-bottom: none; }
-    .calc-row span { color: #9ca3af; }
+    .calc-row span { color: #94a3b8; }
     .note-box {
-      background: #101016; border: 1px solid var(--stroke-subtle); border-radius: 16px;
-      padding: 12px 14px; font-size: 12px; color: #9ca3af; line-height: 1.5; margin-bottom: 14px;
+      background: #141824; border: 1px solid #202636; border-radius: 16px;
+      padding: 12px 14px; font-size: 12px; color: #94a3b8; line-height: 1.5; margin-bottom: 14px;
     }
     .note-box b { display: block; color: #fff; font-size: 13px; margin-bottom: 4px; }
-    .link-row { display: flex; justify-content: center; gap: 18px; margin-top: 12px; font-size: 12.5px; font-weight: 700; color: #fbbf24; }
+    .link-row { display: flex; justify-content: center; gap: 18px; margin-top: 12px; font-size: 12.5px; font-weight: 700; color: #38bdf8; }
     .link-row span { cursor: pointer; }
 
     .toast {
       position: fixed; top: 64px; left: 16px; right: 16px; z-index: 120;
-      max-width: 480px; margin: 0 auto;
-      background: #14141e; border: 1px solid var(--stroke-gold); color: #fff;
+      background: #1e293b; border: 1px solid #38bdf8; color: #fff;
       padding: 12px 14px; border-radius: 14px; font-size: 13px; font-weight: 600;
       text-align: center; display: none;
     }
 
     .link-btn-mini {
-      background: linear-gradient(180deg, #fbbf24, #d97706);
-      color: #111318; border: none; border-radius: 10px;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #fff; border: none; border-radius: 10px;
       padding: 7px 12px; font-size: 12px; font-weight: 800; cursor: pointer;
     }
     .status-pill-wait {
@@ -737,7 +716,7 @@
 <body>
   <div id="splash">
     <div class="splash-logo">
-      <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#111318" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M6 3h12l4 6-10 13L2 9Z"/><path d="M11 3 8 9l4 13 4-13-3-6"/><path d="M2 9h20"/>
       </svg>
     </div>
@@ -768,7 +747,7 @@
     </div>
   </div>
 
-  <!-- 1. BOZOR PAGE (NFT, USERNAME, +888, GIFT KATALOĞU) -->
+  <!-- 1. BOZOR PAGE -->
   <div id="pageMarket">
     <div class="banner-wrap">
       <div class="banner-track" id="bannerTrack" onscroll="onBannerScroll()">
@@ -778,7 +757,7 @@
             <p id="ban1Sub">Noyob nomni hoziroq oling</p>
           </div>
           <div class="banner-icon">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8"/></svg>
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8"/></svg>
           </div>
         </div>
         <div class="banner-slide b-blue" onclick="selectCategory('numbers')">
@@ -787,7 +766,7 @@
             <p id="ban2Sub">+888 raqamlar bir bosishda</p>
           </div>
           <div class="banner-icon">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
           </div>
         </div>
         <div class="banner-slide b-indigo" onclick="selectCategory('gifts')">
@@ -796,7 +775,7 @@
             <p id="ban3Sub">Username va raqamlarni vaqtincha oling</p>
           </div>
           <div class="banner-icon">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M6 3h12l4 6-10 13L2 9Z"/><path d="M2 9h20"/></svg>
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M6 3h12l4 6-10 13L2 9Z"/><path d="M2 9h20"/></svg>
           </div>
         </div>
         <div class="banner-slide b-amber" onclick="openPage('services')">
@@ -805,7 +784,7 @@
             <p id="ban4Sub">Tez va qulay xarid</p>
           </div>
           <div class="banner-icon">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="#fbbf24" stroke="#fbbf24" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="#facc15" stroke="#facc15" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
           </div>
         </div>
       </div>
@@ -817,25 +796,25 @@
     <div class="cat-grid">
       <div class="cat-item active" id="cat-all" onclick="selectCategory('all')">
         <div class="cat-box">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></svg>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></svg>
         </div>
         <span id="catAllLabel">Hammasi</span>
       </div>
       <div class="cat-item" id="cat-usernames" onclick="selectCategory('usernames')">
         <div class="cat-box">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8"/></svg>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8"/></svg>
         </div>
         <span id="catUserLabel">Username</span>
       </div>
       <div class="cat-item" id="cat-numbers" onclick="selectCategory('numbers')">
         <div class="cat-box">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/></svg>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/></svg>
         </div>
         <span id="catNumLabel">Raqam</span>
       </div>
       <div class="cat-item" id="cat-gifts" onclick="selectCategory('gifts')">
         <div class="cat-box">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12l4 6-10 13L2 9Z"/><path d="M2 9h20"/></svg>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12l4 6-10 13L2 9Z"/><path d="M2 9h20"/></svg>
         </div>
         <span id="catGiftLabel">Gift</span>
       </div>
@@ -843,7 +822,7 @@
 
     <div class="search-row">
       <div class="search-box">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
         <input id="searchInput" placeholder="Qidirish..." oninput="resetAndRender()" />
       </div>
       <button class="icon-btn" id="sortBtn" onclick="toggleSort()" title="Saralash">
@@ -865,7 +844,7 @@
     </div>
 
     <div class="nft-grid" id="nftGrid"></div>
-    <div id="scrollSentinel" style="text-align:center;padding:18px;color:#9ca3af;font-size:12.5px;"></div>
+    <div id="scrollSentinel" style="text-align:center;padding:18px;color:#64748b;font-size:12.5px;"></div>
   </div>
 
   <!-- 2. IJARALAR PAGE -->
@@ -887,7 +866,7 @@
     <div id="topList"></div>
   </div>
 
-  <!-- 4. XIZMATLAR (SLEEK HUB + STARS + PREMIUM + GIFTLAR) PAGE -->
+  <!-- 4. XIZMATLAR (HUB + STARS + PREMIUM + GIFTLAR) PAGE -->
   <div id="pageServices" class="page-sec">
     <div id="svcHubView">
       <div class="sec-title" id="svcTitle">Xizmatlar</div>
@@ -903,8 +882,8 @@
 
       <div class="svc-gifts-banner" onclick="switchSvcSub('gifts')">
         <div class="svc-gifts-art">
-          <span style="font-size:56px;transform:rotate(8deg);filter:drop-shadow(0 8px 16px rgba(236,72,153,0.45));">💝</span>
-          <span style="font-size:40px;position:absolute;left:4px;bottom:6px;filter:drop-shadow(0 6px 12px rgba(0,0,0,0.45));">🧸</span>
+          <span style="font-size:52px;transform:rotate(8deg);filter:drop-shadow(0 8px 16px rgba(236,72,153,0.45));">💝</span>
+          <span style="font-size:38px;position:absolute;left:4px;bottom:6px;filter:drop-shadow(0 6px 12px rgba(0,0,0,0.45));">🧸</span>
         </div>
         <h3 id="svcHeroTitle">Telegram giftlar</h3>
         <p id="svcHeroSub">Katalogdan tanlang va bir bosishda yuboring. To'lov balansdan.</p>
@@ -913,7 +892,7 @@
             <button class="svc-glass-pill" id="svcHeroBtn" onclick="switchSvcSub('gifts')">Katalog</button>
             <button class="svc-glass-pill" id="svcFriendGiftBtn" onclick="switchSvcSub('gifts')">Do'stga sovg'a</button>
           </div>
-          <span style="width:34px;height:34px;border-radius:999px;background:rgba(15,10,26,0.56);border:1px solid rgba(255,255,255,0.16);display:inline-flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer;" onclick="switchSvcSub('gifts')">›</span>
+          <span style="width:34px;height:34px;border-radius:999px;background:rgba(10,14,24,0.58);border:1px solid rgba(255,255,255,0.18);display:inline-flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer;" onclick="switchSvcSub('gifts')">›</span>
         </div>
       </div>
 
@@ -923,19 +902,19 @@
           <div>
             <b style="font-size:15px;font-weight:800;display:block;margin-bottom:4px;">Telegram Stars</b>
             <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:6px;">
-              <small id="tileStarsSub" style="font-size:11.5px;color:#9ca3af;line-height:1.3;">O'zingizga yoki do'stingizga</small>
-              <span style="width:28px;height:28px;border-radius:999px;background:rgba(255,255,255,0.07);display:inline-flex;align-items:center;justify-content:center;color:#e5e7eb;flex-shrink:0;">›</span>
+              <small id="tileStarsSub" style="font-size:11.5px;color:#94a3b8;line-height:1.3;">O'zingizga yoki do'stingizga</small>
+              <span style="width:28px;height:28px;border-radius:999px;background:rgba(255,255,255,0.07);display:inline-flex;align-items:center;justify-content:center;color:#e2e8f0;flex-shrink:0;">›</span>
             </div>
           </div>
         </div>
 
         <div class="svc-card-purple" onclick="switchSvcSub('premium')">
-          <div class="svc-icon-box" style="color:#c084fc;">☆</div>
+          <div class="svc-icon-box" style="color:#c084fc;font-size:20px;">💎</div>
           <div>
             <b style="font-size:15px;font-weight:800;display:block;margin-bottom:4px;">Telegram Premium</b>
             <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:6px;">
-              <small id="tilePremSub" style="font-size:11.5px;color:#9ca3af;line-height:1.3;">Bir necha daqiqada ulanadi</small>
-              <span style="width:28px;height:28px;border-radius:999px;background:rgba(255,255,255,0.07);display:inline-flex;align-items:center;justify-content:center;color:#e5e7eb;flex-shrink:0;">›</span>
+              <small id="tilePremSub" style="font-size:11.5px;color:#94a3b8;line-height:1.3;">Bir necha daqiqada ulanadi</small>
+              <span style="width:28px;height:28px;border-radius:999px;background:rgba(255,255,255,0.07);display:inline-flex;align-items:center;justify-content:center;color:#e2e8f0;flex-shrink:0;">›</span>
             </div>
           </div>
         </div>
@@ -945,7 +924,19 @@
     <div id="svcStarsView" style="display:none;">
       <div class="svc-sub-header">
         <button class="svc-back-btn" onclick="switchSvcSub('hub')">‹</button>
-        <div class="sec-title" style="margin-bottom:0;font-size:20px;">Telegram Stars</div>
+        <div>
+          <div class="sec-title" style="margin-bottom:0;font-size:20px;">Telegram Stars</div>
+          <div class="sec-sub" style="margin-bottom:0;font-size:11.5px;">1 Stars = 250 so'm • Balansdan tezkor yuborish</div>
+        </div>
+      </div>
+
+      <div class="panel" style="background:linear-gradient(135deg, rgba(245,158,11,0.14), rgba(147,51,234,0.12) 60%, #141824);border-color:rgba(251,191,36,0.28);display:flex;align-items:center;justify-content:space-between;gap:12px;">
+        <div>
+          <b style="font-size:15px;font-weight:900;display:block;margin-bottom:3px;">Tezkor Stars Yuborish</b>
+          <small style="font-size:12px;color:#cbd5e1;display:block;line-height:1.35;">O'zingizga yoki @username ga yuboring. Hisobdan so'mda yechiladi.</small>
+          <div style="margin-top:8px;font-size:12px;color:#fbbf24;font-weight:800;" id="starsBalInfo">Balans: 0 so'm</div>
+        </div>
+        <div style="font-size:42px;line-height:1;">🌟</div>
       </div>
 
       <div class="panel" id="starsBox">
@@ -953,18 +944,18 @@
           <span class="step-num-gold">1</span>
           <h3 id="starsBoxTitle" style="font-size:16px;font-weight:900;">Kimga (1 Stars = 250 so'm)</h3>
         </div>
-        <p id="starsBoxSub" style="font-size:12px;color:#9ca3af;margin-bottom:10px;">Kimga yuboramiz:</p>
+        <p id="starsBoxSub" style="font-size:12px;color:#94a3b8;margin-bottom:10px;">Kimga yuboramiz:</p>
         <div class="self-chip" id="starsSelfChip">
           <div class="avatar" id="starsSelfAva" style="width:32px;height:32px;font-size:13px;">F</div>
           <div style="flex:1;min-width:0;">
             <b id="starsSelfName" style="font-size:13px;display:block;">Foydalanuvchi</b>
             <small id="starsSelfHint" style="font-size:11px;color:#fbbf24;">O'zingizning hisobingizga yuboriladi</small>
           </div>
-          <button id="starsChangeBtn" class="copy-mini" style="background:#262636;color:#fff;" onclick="clearSelf('stars')">O'zgartirish</button>
+          <button id="starsChangeBtn" class="copy-mini" style="background:#334155;" onclick="clearSelf('stars')">O'zgartirish</button>
         </div>
         <div style="display:flex;gap:8px;margin-bottom:8px;">
           <input id="starsTarget" class="input" style="margin-bottom:0;" placeholder="@username" oninput="hideSelfChip('stars')" />
-          <button id="starsSelfBtn" class="copy-mini" style="background:#1c1c28;color:#fbbf24;border:1px solid var(--stroke-gold);padding:0 14px;" onclick="fillSelf('stars')">O'zimga</button>
+          <button id="starsSelfBtn" class="copy-mini" style="background:#1e293b;padding:0 14px;" onclick="fillSelf('stars')">O'zimga</button>
         </div>
 
         <div style="display:flex;align-items:center;gap:8px;margin:14px 0 6px;">
@@ -972,16 +963,24 @@
           <b id="starsStep2Title" style="font-size:15px;font-weight:800;">Necha Stars</b>
         </div>
         <div class="pkg-grid" id="starsPkgGrid">
-          <button class="pkg-card active" onclick="pickStars(50, this)"><b>⭐ 50</b><small data-uz="12 500 so'm" data-ru="12 500 сум" style="display:block;color:#9ca3af;font-size:10px;">12 500 so'm</small></button>
-          <button class="pkg-card" onclick="pickStars(100, this)"><b>⭐ 100</b><small data-uz="25 000 so'm" data-ru="25 000 сум" style="display:block;color:#9ca3af;font-size:10px;">25 000 so'm</small></button>
-          <button class="pkg-card" onclick="pickStars(500, this)"><b>⭐ 500</b><small data-uz="125 000 so'm" data-ru="125 000 сум" style="display:block;color:#9ca3af;font-size:10px;">125 000 so'm</small></button>
-          <button class="pkg-card" onclick="pickStars(1000, this)"><b>⭐ 1 000</b><small data-uz="250 000 so'm" data-ru="250 000 сум" style="display:block;color:#9ca3af;font-size:10px;">250 000 so'm</small></button>
-          <button class="pkg-card" onclick="pickStars(2500, this)"><b>⭐ 2 500</b><small data-uz="625 000 so'm" data-ru="625 000 сум" style="display:block;color:#9ca3af;font-size:10px;">625 000 so'm</small></button>
-          <button class="pkg-card" onclick="pickStars(5000, this)"><b>⭐ 5 000</b><small data-uz="1 250 000 so'm" data-ru="1 250 000 сум" style="display:block;color:#9ca3af;font-size:10px;">1 250 000 so'm</small></button>
+          <button class="pkg-card active" onclick="pickStars(50, this)"><b>⭐ 50</b><small data-uz="12 500 so'm" data-ru="12 500 сум" style="display:block;color:#94a3b8;font-size:10px;">12 500 so'm</small></button>
+          <button class="pkg-card" onclick="pickStars(100, this)"><b>⭐ 100</b><small data-uz="25 000 so'm" data-ru="25 000 сум" style="display:block;color:#94a3b8;font-size:10px;">25 000 so'm</small></button>
+          <button class="pkg-card" onclick="pickStars(500, this)"><b>⭐ 500</b><small data-uz="125 000 so'm" data-ru="125 000 сум" style="display:block;color:#94a3b8;font-size:10px;">125 000 so'm</small></button>
+          <button class="pkg-card" onclick="pickStars(1000, this)"><b>⭐ 1 000</b><small data-uz="250 000 so'm" data-ru="250 000 сум" style="display:block;color:#94a3b8;font-size:10px;">250 000 so'm</small></button>
+          <button class="pkg-card" onclick="pickStars(2500, this)"><b>⭐ 2 500</b><small data-uz="625 000 so'm" data-ru="625 000 сум" style="display:block;color:#94a3b8;font-size:10px;">625 000 so'm</small></button>
+          <button class="pkg-card" onclick="pickStars(5000, this)"><b>⭐ 5 000</b><small data-uz="1 250 000 so'm" data-ru="1 250 000 сум" style="display:block;color:#94a3b8;font-size:10px;">1 250 000 so'm</small></button>
         </div>
         <button id="starsBuyBtn" class="primary-btn" onclick="orderStars()">Stars yuborish (12 500 so'm)</button>
         <div class="red-alert" id="starsAlert" onclick="goTopupWithAlert(selectedStars * 250)"></div>
         <div class="refund-badge" id="starsRefund">⚠️ Diqqat: amalga oshirilgan to'lovlar va buyurtmalar qaytarilmaydi (no refund).</div>
+      </div>
+
+      <div class="panel" id="starsOrdersPanel">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+          <b style="font-size:14px;font-weight:800;">So'nggi Stars buyurtmalari</b>
+          <span style="font-size:11px;color:#94a3b8;" id="starsOrdersCount">0 ta</span>
+        </div>
+        <div id="starsOrdersList" style="font-size:12.5px;color:#94a3b8;text-align:center;padding:12px 6px;">Hali Stars buyurtmasi yo'q</div>
       </div>
     </div>
 
@@ -990,8 +989,16 @@
         <button class="svc-back-btn" onclick="switchSvcSub('hub')">‹</button>
         <div>
           <div class="sec-title" style="margin-bottom:0;font-size:20px;">Telegram Premium</div>
-          <div class="sec-sub" style="margin-bottom:0;font-size:12px;">Tarifni tanlang — Premium avtomatik beriladi.</div>
+          <div class="sec-sub" style="margin-bottom:0;font-size:12px;">Muddatni va qabul qiluvchini belgilang</div>
         </div>
+      </div>
+
+      <div class="panel" style="background:linear-gradient(135deg, rgba(147,51,234,0.22), rgba(59,130,246,0.14) 65%, #141824);border-color:rgba(192,132,252,0.35);display:flex;align-items:center;justify-content:space-between;gap:12px;">
+        <div>
+          <b style="font-size:15px;font-weight:900;display:block;margin-bottom:3px;">Premium Obuna Ulanishi</b>
+          <small style="font-size:12px;color:#e2e8f0;display:block;line-height:1.35;">3, 6 va 12 oylik tariflar tezkor, 1 oylik tarif maxsus tartibda rasmiylashtiriladi.</small>
+        </div>
+        <div style="font-size:40px;line-height:1;">💠</div>
       </div>
 
       <div class="panel" id="premBox">
@@ -999,12 +1006,12 @@
           <span class="step-num-purple">1</span>
           <h3 style="font-size:16px;font-weight:900;">Muddatni tanlang</h3>
         </div>
-        <p id="premBoxSub" style="font-size:12px;color:#9ca3af;margin-bottom:10px;">Muddatni va qabul qiluvchini tanlang:</p>
+        <p id="premBoxSub" style="font-size:12px;color:#94a3b8;margin-bottom:10px;">Muddatni va qabul qiluvchini tanlang:</p>
         <div class="pkg-grid" style="grid-template-columns: repeat(4, 1fr);" id="premPkgGrid">
-          <button class="pkg-card active" onclick="pickPrem('1m', 49000, this)"><b data-uz="1 oy" data-ru="1 мес">1 oy</b><small style="display:block;color:#9ca3af;font-size:10px;">49 000</small></button>
-          <button class="pkg-card" onclick="pickPrem('3m', 165000, this)"><b data-uz="3 oy" data-ru="3 мес">3 oy</b><small style="display:block;color:#9ca3af;font-size:10px;">165 000</small></button>
-          <button class="pkg-card" onclick="pickPrem('6m', 219000, this)"><b data-uz="6 oy" data-ru="6 мес">6 oy</b><small style="display:block;color:#9ca3af;font-size:10px;">219 000</small></button>
-          <button class="pkg-card" onclick="pickPrem('12m', 389000, this)"><b data-uz="12 oy" data-ru="12 мес">12 oy</b><small style="display:block;color:#9ca3af;font-size:10px;">389 000</small></button>
+          <button class="pkg-card active" onclick="pickPrem('1m', 49000, this)"><b data-uz="1 oy" data-ru="1 мес">1 oy</b><small style="display:block;color:#94a3b8;font-size:10px;">49 000</small></button>
+          <button class="pkg-card" onclick="pickPrem('3m', 165000, this)"><b data-uz="3 oy" data-ru="3 мес">3 oy</b><small style="display:block;color:#94a3b8;font-size:10px;">165 000</small></button>
+          <button class="pkg-card" onclick="pickPrem('6m', 219000, this)"><b data-uz="6 oy" data-ru="6 мес">6 oy</b><small style="display:block;color:#94a3b8;font-size:10px;">219 000</small></button>
+          <button class="pkg-card" onclick="pickPrem('12m', 389000, this)"><b data-uz="12 oy" data-ru="12 мес">12 oy</b><small style="display:block;color:#94a3b8;font-size:10px;">389 000</small></button>
         </div>
         <div class="prem-note-1m" id="premOneMonthNote">
           ℹ️ <b>1 oylik Premium:</b> Hadya (gift) shaklida yuborilmaydi — akkauntga profilga kirish orqali ulanadi. (3, 6 va 12 oy hadya/to'g'ridan-to'g'ri ulanadi.)
@@ -1020,15 +1027,23 @@
             <b id="premSelfName" style="font-size:13px;display:block;">Foydalanuvchi</b>
             <small id="premSelfHint" style="font-size:11px;color:#c084fc;">O'zingizning hisobingizga ulanadi</small>
           </div>
-          <button id="premChangeBtn" class="copy-mini" style="background:#262636;color:#fff;" onclick="clearSelf('prem')">O'zgartirish</button>
+          <button id="premChangeBtn" class="copy-mini" style="background:#334155;" onclick="clearSelf('prem')">O'zgartirish</button>
         </div>
         <div style="display:flex;gap:8px;margin-bottom:8px;">
           <input id="premTarget" class="input" style="margin-bottom:0;" placeholder="@username" oninput="hideSelfChip('prem')" />
-          <button id="premSelfBtn" class="copy-mini" style="background:#1c1c28;color:#e9d5ff;border:1px solid var(--stroke-purple);padding:0 14px;" onclick="fillSelf('prem')">O'zimga</button>
+          <button id="premSelfBtn" class="copy-mini" style="background:#1e293b;padding:0 14px;" onclick="fillSelf('prem')">O'zimga</button>
         </div>
         <button class="primary-btn" style="margin-top:10px;" id="premBuyBtn" onclick="orderPrem()">Premium sotib olish (49 000 so'm)</button>
         <div class="red-alert" id="premAlert" onclick="goTopupWithAlert(selectedPremCost)"></div>
         <div class="refund-badge" id="premRefund">⚠️ Diqqat: to'lov qilingandan so'ng mablag' qaytarilmaydi (no refund).</div>
+      </div>
+
+      <div class="panel" id="premOrdersPanel">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+          <b style="font-size:14px;font-weight:800;">Premium buyurtmalarim</b>
+          <span style="font-size:11px;color:#94a3b8;" id="premOrdersCount">0 ta</span>
+        </div>
+        <div id="premOrdersList" style="font-size:12.5px;color:#94a3b8;text-align:center;padding:12px 6px;">Hali Premium buyurtmasi yo'q</div>
       </div>
     </div>
 
@@ -1036,6 +1051,11 @@
       <div class="svc-sub-header">
         <button class="svc-back-btn" onclick="switchSvcSub('hub')">‹</button>
         <div class="sec-title" style="margin-bottom:0;font-size:20px;">Telegram giftlar</div>
+      </div>
+
+      <div class="panel" style="background:linear-gradient(135deg, rgba(236,72,153,0.16), rgba(245,158,11,0.12) 65%, #141824);border-color:rgba(236,72,153,0.3);margin-bottom:10px;">
+        <b style="font-size:14.5px;font-weight:900;display:block;margin-bottom:2px;">Tezkor Sovg'a Katalogi</b>
+        <small style="font-size:12px;color:#cbd5e1;">Sovg'ani tanlang va katalogda batafsil ko'rib chiqing. To'lov balansdan.</small>
       </div>
 
       <input id="sleekGiftSearch" class="input" placeholder="Gift qidirish..." oninput="renderSleekGifts()" />
@@ -1054,20 +1074,20 @@
     <div class="sec-sub" id="balSub">Avval kartaga to'lov qiling, so'ngra summani tanlab so'rov yuboring</div>
     <div class="panel">
       <div class="card-box">
-        <small id="cardLabel" style="display:block;font-size:11px;color:#d8b4fe;margin-bottom:5px;">TO'LOV UCHUN KARTA (UZCARD / HUMO)</small>
+        <small id="cardLabel" style="display:block;font-size:11px;color:#94a3b8;margin-bottom:5px;">TO'LOV UCHUN KARTA (UZCARD / HUMO)</small>
         <div class="card-row">
           <span class="card-num" id="cardNumText">5614 6820 0349 5852</span>
           <button id="copyCardBtn" class="copy-mini" onclick="copyCard()">Nusxalash</button>
         </div>
-        <div style="margin-top:6px;font-size:13px;font-weight:700;color:#e5e7eb;" id="cardHolderText">Sindarov Tölqin</div>
+        <div style="margin-top:6px;font-size:13px;font-weight:700;color:#e2e8f0;" id="cardHolderText">Sindarov Tölqin</div>
       </div>
       <div class="pkg-grid" id="topupPkgGrid">
-        <button class="pkg-card" onclick="pickTopup(10000, this)"><b>10 000</b><small data-uz="so'm" data-ru="сум" style="display:block;color:#9ca3af;font-size:10px;">so'm</small></button>
-        <button class="pkg-card" onclick="pickTopup(25000, this)"><b>25 000</b><small data-uz="so'm" data-ru="сум" style="display:block;color:#9ca3af;font-size:10px;">so'm</small></button>
-        <button class="pkg-card" onclick="pickTopup(50000, this)"><b>50 000</b><small data-uz="so'm" data-ru="сум" style="display:block;color:#9ca3af;font-size:10px;">so'm</small></button>
-        <button class="pkg-card" onclick="pickTopup(100000, this)"><b>100 000</b><small data-uz="so'm" data-ru="сум" style="display:block;color:#9ca3af;font-size:10px;">so'm</small></button>
-        <button class="pkg-card" onclick="pickTopup(250000, this)"><b>250 000</b><small data-uz="so'm" data-ru="сум" style="display:block;color:#9ca3af;font-size:10px;">so'm</small></button>
-        <button class="pkg-card" onclick="pickTopup(500000, this)"><b>500 000</b><small data-uz="so'm" data-ru="сум" style="display:block;color:#9ca3af;font-size:10px;">so'm</small></button>
+        <button class="pkg-card" onclick="pickTopup(10000, this)"><b>10 000</b><small data-uz="so'm" data-ru="сум" style="display:block;color:#94a3b8;font-size:10px;">so'm</small></button>
+        <button class="pkg-card" onclick="pickTopup(25000, this)"><b>25 000</b><small data-uz="so'm" data-ru="сум" style="display:block;color:#94a3b8;font-size:10px;">so'm</small></button>
+        <button class="pkg-card" onclick="pickTopup(50000, this)"><b>50 000</b><small data-uz="so'm" data-ru="сум" style="display:block;color:#94a3b8;font-size:10px;">so'm</small></button>
+        <button class="pkg-card" onclick="pickTopup(100000, this)"><b>100 000</b><small data-uz="so'm" data-ru="сум" style="display:block;color:#94a3b8;font-size:10px;">so'm</small></button>
+        <button class="pkg-card" onclick="pickTopup(250000, this)"><b>250 000</b><small data-uz="so'm" data-ru="сум" style="display:block;color:#94a3b8;font-size:10px;">so'm</small></button>
+        <button class="pkg-card" onclick="pickTopup(500000, this)"><b>500 000</b><small data-uz="so'm" data-ru="сум" style="display:block;color:#94a3b8;font-size:10px;">so'm</small></button>
       </div>
       <input id="topupAmount" type="number" min="10000" class="input" placeholder="Summa (min 10 000 so'm)" />
       <button id="topupSubmitBtn" class="primary-btn" onclick="requestTopup()">To'lov qildim • So'rov yuborish</button>
@@ -1081,48 +1101,48 @@
     <div class="sec-sub" id="friendsSub">Taklif qilgan do'stingizning har bir xarajatidan 10% keshbek oling</div>
     <div class="panel">
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
-        <div style="background:#14141c;border-radius:14px;padding:12px;text-align:center;">
-          <small id="refCountLabel" style="color:#9ca3af;font-size:11px;display:block;">Taklif qilinganlar</small>
-          <b id="refCountVal" style="font-size:20px;color:#fbbf24;">0</b>
+        <div style="background:#0d111a;border-radius:14px;padding:12px;text-align:center;">
+          <small id="refCountLabel" style="color:#94a3b8;font-size:11px;display:block;">Taklif qilinganlar</small>
+          <b id="refCountVal" style="font-size:20px;color:#38bdf8;">0</b>
         </div>
-        <div style="background:#14141c;border-radius:14px;padding:12px;text-align:center;">
-          <small id="refEarnedLabel" style="color:#9ca3af;font-size:11px;display:block;">Ishlangan keshbek</small>
+        <div style="background:#0d111a;border-radius:14px;padding:12px;text-align:center;">
+          <small id="refEarnedLabel" style="color:#94a3b8;font-size:11px;display:block;">Ishlangan keshbek</small>
           <b id="refEarnedVal" style="font-size:20px;color:#34d399;">0 so'm</b>
         </div>
       </div>
       <input id="refLinkInput" class="input" readonly />
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
         <button id="copyRefBtn" class="primary-btn" onclick="copyRef()">Nusxalash</button>
-        <button id="shareRefBtn" class="primary-btn" style="background:linear-gradient(135deg,#9333ea,#6d28d9);color:#fff;" onclick="shareRef()">Ulashish</button>
+        <button id="shareRefBtn" class="primary-btn" style="background:linear-gradient(135deg,#10b981,#059669);" onclick="shareRef()">Ulashish</button>
       </div>
     </div>
     <div class="panel">
       <h3 id="refListTitle" style="font-size:15px;font-weight:800;margin-bottom:10px;">Taklif qilingan do'stlar</h3>
-      <div id="refList"><p style="font-size:13px;color:#9ca3af;">Hali do'stlar taklif qilinmagan</p></div>
+      <div id="refList"><p style="font-size:13px;color:#64748b;">Hali do'stlar taklif qilinmagan</p></div>
     </div>
   </div>
 
   <!-- FLOATING GLASS DOCK -->
   <div class="bottom-dock">
     <div class="dock-circle" id="dockServices" onclick="openPage('services')">
-      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
     </div>
     <div class="dock-pill">
       <button class="dock-tab active" id="dockMarket" onclick="openPage('market')">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
         <span id="dockMarketLabel">Bozor</span>
       </button>
       <button class="dock-tab" id="dockRentals" onclick="openPage('rentals')">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
         <span id="dockRentalsLabel">Ijaralar</span>
       </button>
       <button class="dock-tab" id="dockTop" onclick="openPage('top')">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
         <span id="dockTopLabel">Top</span>
       </button>
     </div>
     <div class="dock-circle" id="dockFriends" onclick="openPage('friends')">
-      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
     </div>
   </div>
 
@@ -1153,10 +1173,10 @@
           <div class="attr-card"><small id="attrSymLbl">BELGI</small><b id="mSymbol">Telegram</b></div>
         </div>
 
-        <label style="display:block;font-size:12.5px;color:#9ca3af;margin-bottom:6px;" id="mDaysLabel">Necha kunga? (1–30)</label>
+        <label style="display:block;font-size:12.5px;color:#94a3b8;margin-bottom:6px;" id="mDaysLabel">Necha kunga? (1–30)</label>
         <input id="mDaysInput" type="number" min="1" max="30" value="1" class="input" oninput="recalcModal()" />
 
-        <label style="display:block;font-size:12.5px;color:#9ca3af;margin-bottom:6px;" id="mTonLabel">TON hamyon manzili (ixtiyoriy — avto-yuborish uchun)</label>
+        <label style="display:block;font-size:12.5px;color:#94a3b8;margin-bottom:6px;" id="mTonLabel">TON hamyon manzili (ixtiyoriy — avto-yuborish uchun)</label>
         <input id="mTonInput" type="text" placeholder="UQ... yoki EQ... (bo'sh qoldirsangiz keyin Ulash orqali ulaysiz)" class="input" />
 
         <div class="calc-box">
@@ -1186,6 +1206,7 @@
     </div>
   </div>
 
+
   <!-- ULASH (CONNECT TO PROFILE / WALLET) MODAL -->
   <div class="modal-bg" id="linkModal" onclick="if(event.target===this) closeLinkModal()">
     <div class="modal-sheet" style="padding:20px 16px 28px;">
@@ -1193,11 +1214,11 @@
         <h3 id="linkModalTitle" style="font-size:19px;font-weight:900;">🔗 Profilingizga ulash</h3>
         <button class="modal-close" style="position:static;" onclick="closeLinkModal()">✕</button>
       </div>
-      <p id="linkModalDesc" style="font-size:12.5px;color:#9ca3af;line-height:1.5;margin-bottom:12px;">
+      <p id="linkModalDesc" style="font-size:12.5px;color:#94a3b8;line-height:1.5;margin-bottom:12px;">
         TON hamyon manzilingizni (Tonkeeper / @wallet) yoki Fragment / TonConnect ulash havolasini (tc://...) kiriting:
       </p>
-      <div style="background:#101016;border:1px solid var(--stroke-subtle);border-radius:14px;padding:10px 12px;margin-bottom:12px;">
-        <small style="color:#6b7280;display:block;font-size:10.5px;">TANLANGAN IJARA</small>
+      <div style="background:#141824;border:1px solid #202636;border-radius:14px;padding:10px 12px;margin-bottom:12px;">
+        <small style="color:#64748b;display:block;font-size:10.5px;">TANLANGAN IJARA</small>
         <b id="linkItemName" style="font-size:14px;color:#fff;">@username</b>
       </div>
       <input id="linkPayloadInput" class="input" placeholder="UQ... / tc://... / @username" />
@@ -1255,6 +1276,7 @@
         connectBtn: "🔗 Ulash",
         connectedBadge: "✅ Ulangan",
         pendingLinkBadge: "⏳ Ulash kutilmoqda",
+        activeBadge: "Faol",
         daysUnit: "kun",
         topTitle: "Top reyting",
         topSub: "Eng ko'p sarflaganlar: gift va NFT ijara bo'yicha",
@@ -1265,12 +1287,11 @@
         svcTitle: "Xizmatlar",
         svcSub: "Telegram xizmatlari bir joyda",
         svcHeroTitle: "Telegram giftlar",
-        svcHeroSub: "Katalogdan tanlang va bir bosishda yuboring. To'lov balansdan.",
-        svcHeroBtn: "Katalog",
-        svcFriendGiftBtn: "Do'stga sovg'a",
+        svcHeroSub: "Katalogdan tanlang va bir bosishda ijaraga oling.",
+        svcHeroBtn: "Katalogga o'tish →",
         tileStarsSub: "O'zingizga yoki do'stingizga",
         tilePremSub: "Bir necha daqiqada ulanadi",
-        starsBoxTitle: "Kimga (1 Stars = 250 so'm)",
+        starsBoxTitle: "⭐ Telegram Stars (1 Stars = 250 so'm)",
         starsBoxSub: "Kimga yuboramiz:",
         starsSelfHint: "O'zingizning hisobingizga yuboriladi",
         premSelfHint: "O'zingizning hisobingizga ulanadi",
@@ -1300,6 +1321,7 @@
         topupSubmitBtn: "To'lov qildim • So'rov yuborish",
         balRefund: "⛔ Muhim qoida: kartaga o'tkazilgan mablag'lar qaytarilmaydi (pul qaytarish yo'q). Faqat aniq qaror bilan to'lov qiling.",
         cardCopiedToast: "Karta raqami nusxalandi!",
+        topupSentToast: (id) => `✅ So'rov yuborildi! ID: ${id} (Pul qaytarilmaydi)`,
         friendsTitle: "Do'stlar & Keshbek",
         friendsSub: "Taklif qilgan do'stingizning har bir xarajatidan 10% keshbek oling",
         refCountLabel: "Taklif qilinganlar",
@@ -1368,6 +1390,7 @@
         connectBtn: "🔗 Подключить",
         connectedBadge: "✅ Подключено",
         pendingLinkBadge: "⏳ Ожидает подключения",
+        activeBadge: "Активно",
         daysUnit: "дн.",
         topTitle: "Топ рейтинг",
         topSub: "Лидеры по расходам на подарки и аренду NFT",
@@ -1378,12 +1401,11 @@
         svcTitle: "Сервисы",
         svcSub: "Сервисы Telegram в одном месте",
         svcHeroTitle: "Telegram подарки",
-        svcHeroSub: "Выберите из каталога и отправьте в один клик. Оплата с баланса.",
-        svcHeroBtn: "Каталог",
-        svcFriendGiftBtn: "Подарок другу",
+        svcHeroSub: "Выберите из каталога и арендуйте в один клик.",
+        svcHeroBtn: "Перейти в каталог →",
         tileStarsSub: "Себе или другу",
         tilePremSub: "Подключение за пару минут",
-        starsBoxTitle: "Кому (1 Stars = 250 сум)",
+        starsBoxTitle: "⭐ Telegram Stars (1 Stars = 250 сум)",
         starsBoxSub: "Кому отправляем:",
         starsSelfHint: "Будет отправлено на ваш аккаунт",
         premSelfHint: "Будет подключено на ваш аккаунт",
@@ -1413,6 +1435,7 @@
         topupSubmitBtn: "Я оплатил • Отправить заявку",
         balRefund: "⛔ Важное правило: переведённые на карту средства возврату не подлежат. Оплачивайте только при точном решении.",
         cardCopiedToast: "Номер карты скопирован!",
+        topupSentToast: (id) => `✅ Заявка отправлена! ID: ${id} (Возврат не предусмотрен)`,
         friendsTitle: "Друзья и Кешбэк",
         friendsSub: "Получайте 10% кешбэка с каждой траты приглашённого друга",
         refCountLabel: "Приглашено друзей",
@@ -1448,8 +1471,13 @@
       }
     };
 
-    function t() { return I18N[currentLang] || I18N.uz; }
-    function getUserName() { return rawFirstName || t().defaultUser; }
+    function t() {
+      return I18N[currentLang] || I18N.uz;
+    }
+
+    function getUserName() {
+      return rawFirstName || t().defaultUser;
+    }
 
     document.getElementById('userName').textContent = getUserName();
     if (tgUser.photo_url) {
@@ -1465,7 +1493,9 @@
     document.getElementById('starsSelfName').textContent = getUserName() + (userUsername ? (' (' + userUsername + ')') : '');
     document.getElementById('premSelfName').textContent = getUserName() + (userUsername ? (' (' + userUsername + ')') : '');
 
-    setTimeout(() => { document.getElementById('splash').classList.add('hide'); }, 900);
+    setTimeout(() => {
+      document.getElementById('splash').classList.add('hide');
+    }, 950);
 
     let allItems = [];
     let filteredItems = [];
@@ -1484,30 +1514,20 @@
     let selfMode = { stars: false, prem: false };
     let lastUserData = null;
     let currentTopMult = 1;
-    let sleekGiftFilter = 'all';
-
-    const SLEEK_GIFTS = [
-      { name: 'Heart', price: 3800, stars: 15, art: '💝' },
-      { name: 'Bear', price: 3800, stars: 15, art: '🧸' },
-      { name: 'Gift Box', price: 6300, stars: 25, art: '🎁' },
-      { name: 'Rose', price: 6300, stars: 25, art: '🌹' },
-      { name: 'Rocket', price: 12500, stars: 50, art: '🚀' },
-      { name: 'Champagne', price: 12500, stars: 50, art: '🍾' },
-      { name: 'Trophy', price: 25000, stars: 100, art: '🏆' },
-      { name: 'Ring', price: 25000, stars: 100, art: '💍' },
-      { name: 'Diamond', price: 25000, stars: 100, art: '💎' }
-    ];
 
     function showToast(msg) {
       const el = document.getElementById('toast');
       el.textContent = msg;
       el.style.display = 'block';
-      clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => { el.style.display = 'none'; }, 2800);
+      setTimeout(() => { el.style.display = 'none'; }, 2800);
     }
 
-    function fmtNum(n) { return Number(n || 0).toLocaleString('uz-UZ'); }
-    function fmtUzs(n) { return fmtNum(n) + " " + t().currency; }
+    function fmtNum(n) {
+      return Number(n || 0).toLocaleString('uz-UZ');
+    }
+    function fmtUzs(n) {
+      return fmtNum(n) + " " + t().currency;
+    }
 
     function setLang(lang) {
       currentLang = lang === 'ru' ? 'ru' : 'uz';
@@ -1558,10 +1578,8 @@
       document.getElementById('svcHeroTitle').textContent = tr.svcHeroTitle;
       document.getElementById('svcHeroSub').textContent = tr.svcHeroSub;
       document.getElementById('svcHeroBtn').textContent = tr.svcHeroBtn;
-      document.getElementById('svcFriendGiftBtn').textContent = tr.svcFriendGiftBtn;
       document.getElementById('tileStarsSub').textContent = tr.tileStarsSub;
       document.getElementById('tilePremSub').textContent = tr.tilePremSub;
-      document.getElementById('svcHubBalance').textContent = fmtUzs(userBalance);
 
       document.getElementById('starsBoxTitle').textContent = tr.starsBoxTitle;
       document.getElementById('starsBoxSub').textContent = tr.starsBoxSub;
@@ -1586,7 +1604,11 @@
       document.getElementById('premRefund').textContent = tr.premRefund;
 
       const noteEl = document.getElementById('premOneMonthNote');
-      noteEl.innerHTML = selectedPremKey === '1m' ? tr.prem1mNote : tr.premOtherNote(tr.premLabels[selectedPremKey]);
+      if (selectedPremKey === '1m') {
+        noteEl.innerHTML = tr.prem1mNote;
+      } else {
+        noteEl.innerHTML = tr.premOtherNote(tr.premLabels[selectedPremKey]);
+      }
 
       document.getElementById('balTitle').textContent = tr.balTitle;
       document.getElementById('balSub').textContent = tr.balSub;
@@ -1636,6 +1658,7 @@
 
     function refreshAlerts() {
       const tr = t();
+      syncServiceBalances();
       const starsCost = selectedStars * 250;
       const sAlert = document.getElementById('starsAlert');
       if (userBalance < starsCost) {
@@ -1676,14 +1699,22 @@
     function getBackdropGradient(backdrop) {
       const b = String(backdrop || '').toLowerCase();
       if (b.includes('chocolate') || b.includes('brown') || b.includes('mocha') || b.includes('coffee'))
-        return 'radial-gradient(circle at 50% 42%, #8d5524 0%, #4a2c11 58%, #050507 100%)';
+        return 'radial-gradient(circle at 50% 42%, #8d5524 0%, #4a2c11 58%, #090c14 100%)';
       if (b.includes('sienna') || b.includes('orange') || b.includes('amber') || b.includes('caramel') || b.includes('gold'))
-        return 'radial-gradient(circle at 50% 42%, #c2410c 0%, #6c2709 58%, #050507 100%)';
+        return 'radial-gradient(circle at 50% 42%, #c2410c 0%, #6c2709 58%, #090c14 100%)';
       if (b.includes('mint') || b.includes('green') || b.includes('emerald') || b.includes('jade') || b.includes('olive'))
-        return 'radial-gradient(circle at 50% 42%, #15803d 0%, #064e3b 58%, #050507 100%)';
+        return 'radial-gradient(circle at 50% 42%, #15803d 0%, #064e3b 58%, #090c14 100%)';
+      if (b.includes('grey') || b.includes('gray') || b.includes('silver') || b.includes('platinum') || b.includes('steel') || b.includes('ash') || b.includes('slate'))
+        return 'radial-gradient(circle at 50% 42%, #64748b 0%, #334155 58%, #090c14 100%)';
+      if (b.includes('midnight') || b.includes('navy') || b.includes('indigo'))
+        return 'radial-gradient(circle at 50% 42%, #1d4ed8 0%, #172554 58%, #090c14 100%)';
       if (b.includes('sapphire') || b.includes('blue') || b.includes('cobalt') || b.includes('azure') || b.includes('cyan') || b.includes('sky'))
-        return 'radial-gradient(circle at 50% 42%, #4c1d95 0%, #24103a 58%, #050507 100%)';
-      return 'radial-gradient(circle at 50% 42%, #3d185c 0%, #1d102e 58%, #050507 100%)';
+        return 'radial-gradient(circle at 50% 42%, #0284c7 0%, #1e3a8a 58%, #090c14 100%)';
+      if (b.includes('crimson') || b.includes('red') || b.includes('ruby') || b.includes('rose') || b.includes('coral'))
+        return 'radial-gradient(circle at 50% 42%, #be123c 0%, #701a2c 58%, #090c14 100%)';
+      if (b.includes('black') || b.includes('onyx') || b.includes('obsidian'))
+        return 'radial-gradient(circle at 50% 42%, #334155 0%, #0f172a 58%, #090c14 100%)';
+      return 'radial-gradient(circle at 50% 42%, #475569 0%, #1e293b 58%, #090c14 100%)';
     }
 
     let bannerIdx = 0;
@@ -1699,22 +1730,62 @@
       track.scrollTo({ left: bannerIdx * (track.clientWidth + 10), behavior: 'smooth' });
     }, 4200);
 
-    function openPage(page) {
-      document.getElementById('pageMarket').style.display = page === 'market' ? 'block' : 'none';
-      ['pageRentals', 'pageTop', 'pageServices', 'pageBalance', 'pageFriends'].forEach(id => {
-        document.getElementById(id).classList.remove('active');
-      });
-      if (page === 'rentals') document.getElementById('pageRentals').classList.add('active');
-      if (page === 'top') { document.getElementById('pageTop').classList.add('active'); loadLeaderboard(currentTopMult); }
-      if (page === 'services') { document.getElementById('pageServices').classList.add('active'); switchSvcSub('hub'); refreshAlerts(); }
-      if (page === 'balance') document.getElementById('pageBalance').classList.add('active');
-      if (page === 'friends') document.getElementById('pageFriends').classList.add('active');
 
-      document.getElementById('dockMarket').classList.toggle('active', page === 'market');
-      document.getElementById('dockRentals').classList.toggle('active', page === 'rentals');
-      document.getElementById('dockTop').classList.toggle('active', page === 'top');
-      document.getElementById('dockServices').classList.toggle('active', page === 'services');
-      document.getElementById('dockFriends').classList.toggle('active', page === 'friends');
+    let sleekGiftFilter = 'all';
+    const SLEEK_GIFTS = [
+      { name: 'Heart', price: 3800, stars: 15, art: '💝' },
+      { name: 'Bear', price: 3800, stars: 15, art: '🧸' },
+      { name: 'Gift Box', price: 6300, stars: 25, art: '🎁' },
+      { name: 'Rose', price: 6300, stars: 25, art: '🌹' },
+      { name: 'Rocket', price: 12500, stars: 50, art: '🚀' },
+      { name: 'Champagne', price: 12500, stars: 50, art: '🍾' },
+      { name: 'Trophy', price: 25000, stars: 100, art: '🏆' },
+      { name: 'Ring', price: 25000, stars: 100, art: '💍' },
+      { name: 'Diamond', price: 25000, stars: 100, art: '💎' }
+    ];
+
+    const localServiceOrders = { stars: [], prem: [] };
+    function recordLocalServiceOrder(kind, label, costText) {
+      if (!localServiceOrders[kind]) return;
+      localServiceOrders[kind].unshift({
+        label,
+        costText,
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      });
+      renderServiceOrders(kind);
+    }
+    function renderServiceOrders(kind) {
+      const isStars = kind === 'stars';
+      const listEl = document.getElementById(isStars ? 'starsOrdersList' : 'premOrdersList');
+      const countEl = document.getElementById(isStars ? 'starsOrdersCount' : 'premOrdersCount');
+      const arr = localServiceOrders[kind] || [];
+      if (countEl) countEl.textContent = arr.length + (currentLang === 'ru' ? ' шт.' : ' ta');
+      if (!listEl) return;
+      if (arr.length === 0) {
+        listEl.style.textAlign = 'center';
+        listEl.innerHTML = isStars
+          ? (currentLang === 'ru' ? 'Заказов Stars пока нет' : "Hali Stars buyurtmasi yo'q")
+          : (currentLang === 'ru' ? 'Заказов Premium пока нет' : "Hali Premium buyurtmasi yo'q");
+        return;
+      }
+      listEl.style.textAlign = 'left';
+      listEl.innerHTML = arr.map(item => `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #202636;gap:8px;">
+          <div>
+            <b style="font-size:12.5px;color:#fff;display:block;">${item.label}</b>
+            <small style="font-size:11px;color:#94a3b8;">${item.time}</small>
+          </div>
+          <span class="status-pill-wait">${item.costText}</span>
+        </div>
+      `).join('');
+    }
+
+    function syncServiceBalances() {
+      const balStr = fmtUzs(userBalance);
+      const hubBal = document.getElementById('svcHubBalance');
+      if (hubBal) hubBal.textContent = balStr;
+      const starsBal = document.getElementById('starsBalInfo');
+      if (starsBal) starsBal.textContent = (currentLang === 'ru' ? 'Баланс: ' : 'Balans: ') + balStr;
     }
 
     function switchSvcSub(sub) {
@@ -1722,7 +1793,7 @@
       document.getElementById('svcStarsView').style.display = sub === 'stars' ? 'block' : 'none';
       document.getElementById('svcPremView').style.display = sub === 'premium' ? 'block' : 'none';
       document.getElementById('svcGiftsView').style.display = sub === 'gifts' ? 'block' : 'none';
-      document.getElementById('svcHubBalance').textContent = fmtUzs(userBalance);
+      syncServiceBalances();
       if (sub === 'gifts') renderSleekGifts();
       refreshAlerts();
     }
@@ -1746,7 +1817,7 @@
       });
       grid.innerHTML = list.map(g => `
         <div class="sleek-gift-card" onclick="pickSleekGiftToMarket('${g.name}')">
-          <div style="font-size:48px;line-height:1.1;">${g.art}</div>
+          <div style="font-size:46px;line-height:1.1;">${g.art}</div>
           <div class="sleek-gift-badge">${fmtUzs(g.price)}</div>
           <div style="font-size:11px;color:#f59e0b;font-weight:700;margin-top:6px;">★ ${g.stars} Stars</div>
         </div>
@@ -1761,6 +1832,24 @@
         resetAndRender();
       }
       showToast(giftName + ' — ' + t().ban3Sub);
+    }
+
+    function openPage(page) {
+      document.getElementById('pageMarket').style.display = page === 'market' ? 'block' : 'none';
+      ['pageRentals', 'pageTop', 'pageServices', 'pageBalance', 'pageFriends'].forEach(id => {
+        document.getElementById(id).classList.remove('active');
+      });
+      if (page === 'rentals') document.getElementById('pageRentals').classList.add('active');
+      if (page === 'top') { document.getElementById('pageTop').classList.add('active'); loadLeaderboard(currentTopMult); }
+      if (page === 'services') { document.getElementById('pageServices').classList.add('active'); switchSvcSub('hub'); refreshAlerts(); }
+      if (page === 'balance') document.getElementById('pageBalance').classList.add('active');
+      if (page === 'friends') document.getElementById('pageFriends').classList.add('active');
+
+      document.getElementById('dockMarket').classList.toggle('active', page === 'market');
+      document.getElementById('dockRentals').classList.toggle('active', page === 'rentals');
+      document.getElementById('dockTop').classList.toggle('active', page === 'top');
+      document.getElementById('dockServices').classList.toggle('active', page === 'services');
+      document.getElementById('dockFriends').classList.toggle('active', page === 'friends');
     }
 
     function selectCategory(cat) {
@@ -1889,7 +1978,10 @@
       if (!item) return;
       activeItem = item;
 
-      if (activeLottie) { activeLottie.destroy(); activeLottie = null; }
+      if (activeLottie) {
+        activeLottie.destroy();
+        activeLottie = null;
+      }
       const lottieBox = document.getElementById('modalLottie');
       const imgEl = document.getElementById('modalImg');
       const tonEl = document.getElementById('modalTonArt');
@@ -1949,7 +2041,10 @@
 
     function closeModal() {
       document.getElementById('nftModal').classList.remove('open');
-      if (activeLottie) { activeLottie.destroy(); activeLottie = null; }
+      if (activeLottie) {
+        activeLottie.destroy();
+        activeLottie = null;
+      }
     }
 
     function recalcModal() {
@@ -2018,7 +2113,6 @@
         if (!data.ok) return showToast(data.error || tr.serverErrToast);
         userBalance = data.user.balance;
         document.getElementById('userBalance').textContent = fmtNum(userBalance);
-        document.getElementById('svcHubBalance').textContent = fmtUzs(userBalance);
         closeModal();
         showToast(tr.rentSuccessToast(activeItem.name, d));
         await loadUser();
@@ -2088,8 +2182,8 @@
       if (!data.ok) return showToast(data.error);
       userBalance = data.user.balance;
       document.getElementById('userBalance').textContent = fmtNum(userBalance);
-      document.getElementById('svcHubBalance').textContent = fmtUzs(userBalance);
       refreshAlerts();
+      recordLocalServiceOrder('stars', `${selectedStars} Stars → ${target}`, fmtUzs(costUzs));
       showToast(tr.starsSuccessToast(selectedStars));
     }
 
@@ -2100,7 +2194,12 @@
       document.querySelectorAll('#premBox .pkg-card').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       document.getElementById('premBuyBtn').textContent = tr.premBuyBtn(fmtUzs(cost));
-      document.getElementById('premOneMonthNote').innerHTML = key === '1m' ? tr.prem1mNoteSelected : tr.premOtherNote(tr.premLabels[key]);
+      const noteEl = document.getElementById('premOneMonthNote');
+      if (key === '1m') {
+        noteEl.innerHTML = tr.prem1mNoteSelected;
+      } else {
+        noteEl.innerHTML = tr.premOtherNote(tr.premLabels[key]);
+      }
       refreshAlerts();
     }
     async function orderPrem() {
@@ -2121,9 +2220,12 @@
       if (!data.ok) return showToast(data.error);
       userBalance = data.user.balance;
       document.getElementById('userBalance').textContent = fmtNum(userBalance);
-      document.getElementById('svcHubBalance').textContent = fmtUzs(userBalance);
       refreshAlerts();
-      showToast(selectedPremKey === '1m' ? tr.prem1mSuccessToast : tr.premSuccessToast(tr.premLabels[selectedPremKey]));
+      recordLocalServiceOrder('prem', `${tr.premLabels[selectedPremKey]} → ${target}`, fmtUzs(selectedPremCost));
+      showToast(selectedPremKey === '1m'
+        ? tr.prem1mSuccessToast
+        : tr.premSuccessToast(tr.premLabels[selectedPremKey])
+      );
     }
 
     function pickTopup(val, btn) {
@@ -2167,7 +2269,7 @@
         const list = (data.top || []).map(u => ({ ...u, totalSpent: Math.round(u.totalSpent * mult) }));
         if (list.length === 0) {
           document.getElementById('podiumGrid').innerHTML = '';
-          document.getElementById('topList').innerHTML = `<div class="panel" style="text-align:center;color:#9ca3af;padding:34px 16px;">${tr.emptyTop}</div>`;
+          document.getElementById('topList').innerHTML = `<div class="panel" style="text-align:center;color:#94a3b8;padding:34px 16px;">${tr.emptyTop}</div>`;
           return;
         }
         const p1 = list[0];
@@ -2178,32 +2280,32 @@
           ${p2 ? `<div class="podium-card">
             <div class="pod-ava">${p2.name.charAt(0)}<span class="pod-rank" style="background:#cbd5e1;">2</span></div>
             <b style="font-size:12px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${p2.name}</b>
-            <span style="font-size:12px;font-weight:800;color:#c084fc;">${fmtNum(p2.totalSpent)}</span>
-            <small style="display:block;font-size:10px;color:#9ca3af;">${tr.purchasesCount(p2.rentCount)}</small>
+            <span style="font-size:12px;font-weight:800;color:#38bdf8;">${fmtNum(p2.totalSpent)}</span>
+            <small style="display:block;font-size:10px;color:#64748b;">${tr.purchasesCount(p2.rentCount)}</small>
           </div>` : '<div></div>'}
           <div class="podium-card first">
             <div style="font-size:16px;margin-bottom:2px;">👑</div>
             <div class="pod-ava">${p1.name.charAt(0)}<span class="pod-rank">1</span></div>
             <b style="font-size:13px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${p1.name}</b>
             <span style="font-size:13.5px;font-weight:900;color:#fbbf24;">${fmtNum(p1.totalSpent)}</span>
-            <small style="display:block;font-size:10px;color:#9ca3af;">${tr.purchasesCount(p1.rentCount)}</small>
+            <small style="display:block;font-size:10px;color:#94a3b8;">${tr.purchasesCount(p1.rentCount)}</small>
           </div>
           ${p3 ? `<div class="podium-card">
             <div class="pod-ava">${p3.name.charAt(0)}<span class="pod-rank" style="background:#d97706;color:#fff;">3</span></div>
             <b style="font-size:12px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${p3.name}</b>
-            <span style="font-size:12px;font-weight:800;color:#c084fc;">${fmtNum(p3.totalSpent)}</span>
-            <small style="display:block;font-size:10px;color:#9ca3af;">${tr.purchasesCount(p3.rentCount)}</small>
+            <span style="font-size:12px;font-weight:800;color:#38bdf8;">${fmtNum(p3.totalSpent)}</span>
+            <small style="display:block;font-size:10px;color:#64748b;">${tr.purchasesCount(p3.rentCount)}</small>
           </div>` : '<div></div>'}
         `;
 
         document.getElementById('topList').innerHTML = list.slice(3).map((u, idx) => `
           <div class="top-row">
             <div style="display:flex;align-items:center;gap:10px;">
-              <span style="width:20px;font-size:12px;font-weight:800;color:#9ca3af;">${idx + 4}</span>
-              <div style="width:34px;height:34px;border-radius:999px;background:#181824;display:flex;align-items:center;justify-content:center;font-weight:800;">${u.name.charAt(0)}</div>
+              <span style="width:20px;font-size:12px;font-weight:800;color:#64748b;">${idx + 4}</span>
+              <div style="width:34px;height:34px;border-radius:999px;background:#1e2436;display:flex;align-items:center;justify-content:center;font-weight:800;">${u.name.charAt(0)}</div>
               <div>
                 <b style="font-size:13px;display:block;">${u.name}</b>
-                <small style="font-size:11px;color:#9ca3af;">${tr.purchasesCount(u.rentCount)}</small>
+                <small style="font-size:11px;color:#64748b;">${tr.purchasesCount(u.rentCount)}</small>
               </div>
             </div>
             <b style="font-size:13px;color:#fbbf24;">${fmtUzs(u.totalSpent)}</b>
@@ -2228,7 +2330,6 @@
       serviceFeeUzs = data.serviceFeeUzs || 2200;
       botUsername = data.botUsername || '';
       document.getElementById('userBalance').textContent = fmtNum(userBalance);
-      document.getElementById('svcHubBalance').textContent = fmtUzs(userBalance);
       document.getElementById('cardNumText').textContent = data.cardNumber || '5614 6820 0349 5852';
       document.getElementById('cardHolderText').textContent = data.cardHolder || 'Sindarov Tölqin';
       refreshAlerts();
@@ -2242,12 +2343,12 @@
 
       const refs = data.referrals || [];
       document.getElementById('refList').innerHTML = refs.length === 0
-        ? `<p style="font-size:13px;color:#9ca3af;">${tr.noRefs}</p>`
+        ? `<p style="font-size:13px;color:#64748b;">${tr.noRefs}</p>`
         : refs.map(r => `
-          <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--stroke-subtle);">
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #202636;">
             <div>
               <b style="font-size:13px;display:block;">${r.name}</b>
-              <small style="font-size:11px;color:#9ca3af;">${tr.spentLabel} ${fmtUzs(r.totalSpent)}</small>
+              <small style="font-size:11px;color:#64748b;">${tr.spentLabel} ${fmtUzs(r.totalSpent)}</small>
             </div>
             <b style="font-size:13px;color:#34d399;">+${fmtUzs(r.earnedFromUser)}</b>
           </div>
@@ -2255,7 +2356,7 @@
 
       const rList = data.rentals || [];
       document.getElementById('rentalsList').innerHTML = rList.length === 0
-        ? `<div class="panel" style="text-align:center;color:#9ca3af;padding:32px 16px;">${tr.noRentals}</div>`
+        ? `<div class="panel" style="text-align:center;color:#64748b;padding:32px 16px;">${tr.noRentals}</div>`
         : rList.map(r => {
           const isConnected = r.deliveryStatus === 'connected';
           const badgeHtml = isConnected
@@ -2266,14 +2367,14 @@
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
               <div>
                 <b style="font-size:14px;display:block;">${r.name}</b>
-                <small style="font-size:12px;color:#9ca3af;">${r.days} ${tr.daysUnit} • ${fmtUzs(r.totalCost)}</small>
+                <small style="font-size:12px;color:#94a3b8;">${r.days} ${tr.daysUnit} • ${fmtUzs(r.totalCost)}</small>
               </div>
               ${badgeHtml}
             </div>
             ${!isConnected ? `
-              <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--stroke-subtle);display:flex;justify-content:space-between;align-items:center;gap:8px;">
-                <small style="font-size:11px;color:#9ca3af;">${r.tonAddress ? ('TON: ' + r.tonAddress.slice(0, 8) + '...') : 'Profilga / hamyonga ulash'}</small>
-                <button class="link-btn-mini" onclick="openLinkModal('${r.id}', '${r.name.replace(/'/g, "\'")}')">${tr.connectBtn}</button>
+              <div style="margin-top:10px;padding-top:10px;border-top:1px solid #202636;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                <small style="font-size:11px;color:#94a3b8;">${r.tonAddress ? ('TON: ' + r.tonAddress.slice(0, 8) + '...') : 'Profilga / hamyonga ulash'}</small>
+                <button class="link-btn-mini" onclick="openLinkModal('${r.id}', '${r.name.replace(/'/g, "\\'")}')">${tr.connectBtn}</button>
               </div>
             ` : ''}
           </div>
@@ -2307,6 +2408,7 @@
       }
     }
 
+
     let linkingRentalId = '';
     function openLinkModal(rId, rName) {
       linkingRentalId = rId;
@@ -2329,7 +2431,7 @@
         const data = await res.json();
         if (!data.ok) return showToast(data.error || t().serverErrToast);
         closeLinkModal();
-        showToast(currentLang === 'ru' ? '✅ Запрос на подключение отправлен!' : '✅ Ulash so'rovi yuborildi!');
+        showToast(currentLang === 'ru' ? '✅ Запрос на подключение отправлен!' : '✅ Ulash so\'rovi yuborildi!');
         loadUser();
       } catch (e) {
         showToast(t().serverErrToast);
