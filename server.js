@@ -615,7 +615,7 @@ app.post('/bot/webhook', async (req, res) => {
 
         const welcomeText =
           '👋 <b>Salom, ' + fullName + '!</b>\n\n' +
-          '💎 <b>FRENT Market</b> — O'zbekistondagi #1 Telegram NFT ijara bozori!\n\n' +
+          '💎 <b>FRENT Market</b> — O\'zbekistondagi #1 Telegram NFT ijara bozori!\n\n' +
           '🎁 <b>Gift Arenda</b> (1–30 kunlik ijara)\n' +
           '🔹 <b>@Username va +888 raqamlar</b> bir bosishda\n' +
           '⭐ <b>Telegram Stars & Premium</b> arzon narxlarda\n' +
