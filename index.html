@@ -1261,7 +1261,7 @@ html, body {
   }
 
   /* Donma azaltma: agir surekli animasyonlari kapat */
-  .neon-wait-card, .red-alert, .splash-logo { animation: none !important; }
+  .neon-wait-card, .red-alert { animation: none !important; }
   .topbar, .dock-circle, .dock-pill { backdrop-filter: blur(8px) !important; -webkit-backdrop-filter: blur(8px) !important; }
 
   .topbar {
@@ -1364,6 +1364,38 @@ html, body {
   }
 </style>
 
+
+<style id="frent-splash-brand">
+  #splash {
+    gap: 20px !important;
+  }
+  .splash-brand {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  .splash-brand-title {
+    font-family: 'Orbitron', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 24px;
+    font-weight: 900;
+    letter-spacing: 2.5px;
+    background: linear-gradient(90deg, #e0f2fe 0%, #38bdf8 40%, #818cf8 75%, #c084fc 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 14px rgba(56, 189, 248, 0.5));
+    line-height: 1.1;
+  }
+  .splash-brand-sub {
+    font-family: 'Orbitron', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 1.8px;
+    color: rgba(186, 230, 253, 0.72);
+    text-shadow: 0 0 10px rgba(56, 189, 248, 0.3);
+  }
+</style>
 </head>
 <body>
   <div id="splash">
@@ -1371,6 +1403,10 @@ html, body {
       <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M6 3h12l4 6-10 13L2 9Z"/><path d="M11 3 8 9l4 13 4-13-3-6"/><path d="M2 9h20"/>
       </svg>
+    </div>
+    <div class="splash-brand">
+      <div class="splash-brand-title">FRENT MARKET</div>
+      <div class="splash-brand-sub">GIFT ARENDA • @USERNAME • +888</div>
     </div>
     <div class="spinner-dots">
       <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
@@ -3745,9 +3781,6 @@ html, body {
         try { window.Telegram.WebApp.openTelegramLink(url); return; } catch (e) {}
       }
       window.open(url, '_blank', 'noopener,noreferrer');
-    } else {
-        window.open(url, '_blank');
-      }
     }
 
   </script>
