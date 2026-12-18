@@ -1572,6 +1572,98 @@ html, body {
     color: #7dd3fc !important;
   }
 </style>
+
+<style id="frent-display-guide-modal">
+  .guide-modal-sheet {
+    background: linear-gradient(180deg, #071122 0%, #03060c 100%) !important;
+    border-top: 1px solid rgba(56, 189, 248, 0.4) !important;
+    box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.7) !important;
+    padding: 20px 16px 28px !important;
+  }
+  .guide-steps-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 14px 0 18px;
+  }
+  .guide-step-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    background: rgba(11, 25, 46, 0.85);
+    border: 1px solid rgba(56, 189, 248, 0.28);
+    border-radius: 16px;
+    padding: 12px 14px;
+  }
+  .guide-step-num {
+    width: 28px;
+    height: 28px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #38bdf8, #2563eb);
+    color: #03101d;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 13px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.4);
+  }
+  .guide-step-body b {
+    display: block;
+    font-size: 13.5px;
+    font-weight: 800;
+    color: #f0f9ff;
+    margin-bottom: 3px;
+  }
+  .guide-step-body small {
+    display: block;
+    font-size: 12px;
+    color: #94a3b8;
+    line-height: 1.45;
+  }
+  .guide-path-pill {
+    display: inline-block;
+    margin-top: 6px;
+    padding: 4px 9px;
+    border-radius: 8px;
+    background: rgba(56, 189, 248, 0.1);
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    color: #7dd3fc;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .guide-arrow-down {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 20px;
+    color: #38bdf8;
+    font-size: 16px;
+    font-weight: 900;
+    text-shadow: 0 0 8px rgba(56, 189, 248, 0.8);
+  }
+  .guide-video-btn {
+    width: 100%;
+    padding: 13px;
+    border-radius: 14px;
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    background: rgba(56, 189, 248, 0.14);
+    color: #e0f2fe;
+    font-size: 13.5px;
+    font-weight: 800;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .guide-video-btn:active {
+    transform: scale(0.98);
+  }
+</style>
+
 </head>
 <body>
   <div id="splash">
@@ -2183,6 +2275,23 @@ html, body {
       <div id="rdLinkTitle" style="font-size:13px;font-weight:800;margin:4px 0 6px;">🔗 Hamyon / Ulash linkini almashtirish</div>
       <input id="rdLinkInput" class="input" placeholder="UQ... (Tonkeeper / Gram Wallet) yoki tc://..." />
       <button type="button" id="rdSaveLinkBtn" class="primary-btn" style="background:linear-gradient(135deg,#10b981,#059669);" onclick="submitRentalLinkFromDetail()">Manzil / Linkni saqlash</button>
+    </div>
+  </div>
+
+  
+  <div class="modal-bg" id="displayGuideModal" onclick="if(event.target===this) closeDisplayGuide()">
+    <div class="modal-sheet guide-modal-sheet">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <div>
+          <h3 id="dgTitle" style="font-size:19px;font-weight:900;color:#f0f9ff;">Qanday ulanadi?</h3>
+          <p id="dgSub" style="font-size:12px;color:#7dd3fc;margin-top:2px;">NFT va @username ni profilga qo'yish bo'yicha qadamlar</p>
+        </div>
+        <button class="modal-close" style="position:static;" onclick="closeDisplayGuide()">✕</button>
+      </div>
+      <div id="dgSteps" class="guide-steps-wrap"></div>
+      <button type="button" class="guide-video-btn" id="dgVideoBtn" onclick="openDisplayGuideVideo()">
+        <span>▶</span> <span id="dgVideoBtnText">Video qo'llanmani ochish (Telegram)</span>
+      </button>
     </div>
   </div>
 
@@ -3949,16 +4058,109 @@ html, body {
       openPage(initialTab);
     }
   
-    function openDisplayGuide() {
-      const postUrl = 'https://t.me/frentmarket/6';
-      const nativeUrl = 'tg://resolve?domain=frentmarket&post=6';
-      const tgApp = window.Telegram && window.Telegram.WebApp;
+    
+    function renderDisplayGuide() {
+      const isRu = currentLang === 'ru';
+      const titleEl = document.getElementById('dgTitle');
+      const subEl = document.getElementById('dgSub');
+      const videoBtnText = document.getElementById('dgVideoBtnText');
+      const stepsEl = document.getElementById('dgSteps');
+      if (!stepsEl) return;
 
+      if (titleEl) titleEl.textContent = isRu ? 'Как подключить?' : 'Qanday ulanadi?';
+      if (subEl) subEl.textContent = isRu
+        ? 'Пошаговая инструкция: как поставить NFT и @username'
+        : "NFT va @username ni profilga qo'yish bo'yicha qadamlar";
+      if (videoBtnText) videoBtnText.textContent = isRu
+        ? 'Открыть видео-инструкцию (Telegram)'
+        : "Video qo'llanmani ochish (Telegram)";
+
+      const steps = isRu ? [
+        {
+          n: '1',
+          t: 'Укажите TON-кошелёк',
+          d: 'Откройте карточку аренды в разделе «Мои аренды» и вставьте адрес Tonkeeper / Gram Wallet (UQ...).',
+          p: 'Мои аренды → Карточка → Сохранить адрес'
+        },
+        {
+          n: '2',
+          t: 'Подтвердите получение',
+          d: 'После обработки администратор отправит ссылку или переведёт арендованный актив на ваш кошелёк.',
+          p: 'Статус: Ожидает → Подключено'
+        },
+        {
+          n: '3',
+          t: 'Откройте профиль Telegram',
+          d: 'Зайдите в Telegram и перейдите в настройки вашего аккаунта для отображения NFT или @username.',
+          p: 'Настройки → Мой профиль → Изменить'
+        },
+        {
+          n: '4',
+          t: 'Включите отображение',
+          d: 'Выберите арендованный подарок (Gift) или @username в списке коллекционных предметов и сохраните.',
+          p: 'Подарки / Имя пользователя → Сохранить ✓'
+        }
+      ] : [
+        {
+          n: '1',
+          t: 'TON hamyon manzilini kiriting',
+          d: '«Ijaralarim» bo‘limidan ijarangizni bosing va Tonkeeper / Gram Wallet (UQ...) manzilingizni saqlang.',
+          p: 'Ijaralarim → Karta → Manzilni saqlash'
+        },
+        {
+          n: '2',
+          t: 'Ulanishni tasdiqlang',
+          d: 'So‘rov yuborilgach, admin ijaraga olingan aktivni hamyoningizga biriktiradi yoki link yuboradi.',
+          p: 'Holat: Kutilmoqda → Ulangan'
+        },
+        {
+          n: '3',
+          t: 'Telegram profil sozlamalariga kiring',
+          d: 'Telegram ilovasini oching va profilingizni tahrirlash bo‘limiga o‘ting.',
+          p: 'Sozlamalar → Mening profilim → Tahrirlash'
+        },
+        {
+          n: '4',
+          t: 'NFT yoki @username ni yoqing',
+          d: 'Kolleksion sovg‘alar (Gift) yoki @username bo‘limidan ijaraga olingan aktivni tanlab, saqlang.',
+          p: 'Sovg‘alar / Username → Saqlash ✓'
+        }
+      ];
+
+      stepsEl.innerHTML = steps.map((s, idx) => `
+        <div class="guide-step-card">
+          <div class="guide-step-num">${s.n}</div>
+          <div class="guide-step-body">
+            <b>${s.t}</b>
+            <small>${s.d}</small>
+            <span class="guide-path-pill">${s.p}</span>
+          </div>
+        </div>
+        ${idx < steps.length - 1 ? '<div class="guide-arrow-down">↓</div>' : ''}
+      `).join('');
+    }
+
+    function openDisplayGuide() {
+      renderDisplayGuide();
+      const m = document.getElementById('displayGuideModal');
+      if (m) m.classList.add('open');
+    }
+
+    function closeDisplayGuide() {
+      const m = document.getElementById('displayGuideModal');
+      if (m) m.classList.remove('open');
+    }
+
+    function openDisplayGuideVideo() {
+      const postUrl = 'https://t.me/frentmarket/6';
+      const tgApp = window.Telegram && window.Telegram.WebApp;
       if (tgApp && typeof tgApp.openTelegramLink === 'function') {
-        try {
-          window.location.href = nativeUrl;
-          return;
-        } catch (e) {}
+        tgApp.openTelegramLink(postUrl);
+        return;
+      }
+      window.open(postUrl, '_blank');
+    }
+ catch (e) {}
         tgApp.openTelegramLink(postUrl);
         return;
       }
