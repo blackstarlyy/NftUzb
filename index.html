@@ -4259,5 +4259,27 @@ function escapeHtml(v) {
       }
     }
   </script>
+
+    <script>
+      (function() {
+        function hideSplashSafe() {
+          var s = document.getElementById('splash');
+          if (s) {
+            s.classList.add('hide');
+            s.style.opacity = '0';
+            s.style.pointerEvents = 'none';
+            setTimeout(function(){ if (s && s.parentNode) s.style.display = 'none'; }, 300);
+          }
+        }
+        window.__splashFallbackTimer = setTimeout(hideSplashSafe, 2500);
+        window.addEventListener('DOMContentLoaded', function() {
+          setTimeout(hideSplashSafe, 1200);
+        });
+        window.addEventListener('error', function() {
+          hideSplashSafe();
+        });
+      })();
+    </script>
+    
 </body>
 </html>
