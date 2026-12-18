@@ -637,6 +637,11 @@
       width: 100%; background: linear-gradient(135deg, #0284c7, #2563eb);
       color: #fff; border: none; border-radius: 14px; padding: 14px;
       font-size: 14.5px; font-weight: 800; cursor: pointer;
+      transition: opacity 0.2s, transform 0.15s;
+    }
+    .primary-btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
     }
 
     .card-box {
@@ -830,6 +835,20 @@
     }
 
     /* High-Craft Zero-Emoji Rental Card + Digital Split Countdown */
+    @keyframes frentSpin {
+      to { transform: rotate(360deg); }
+    }
+    .btn-spinner {
+      display: inline-block;
+      width: 15px;
+      height: 15px;
+      border: 2.2px solid rgba(255, 255, 255, 0.3);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: frentSpin 0.7s linear infinite;
+      vertical-align: middle;
+      margin-right: 8px;
+    }
     .rental-card-sleek {
       background: linear-gradient(165deg, rgba(24, 28, 42, 0.96) 0%, rgba(13, 16, 25, 0.98) 100%);
       border: 1px solid rgba(255, 255, 255, 0.075);
@@ -852,6 +871,47 @@
       justify-content: space-between;
       gap: 10px;
       margin-bottom: 12px;
+    }
+    .rc-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+    .rc-thumb {
+      width: 64px;
+      height: 64px;
+      border-radius: 16px;
+      overflow: hidden;
+      flex-shrink: 0;
+      background: #0d111a;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .rc-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .rc-thumb-ton {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 900;
+      color: #fbbf24;
+      background: radial-gradient(circle at 20% 20%, #4c1d95 0%, #1e1b4b 55%, #0f172a 100%);
+    }
+    .rc-thumb-ton.num {
+      color: #fde047;
+      background: radial-gradient(circle at 20% 20%, #065f46 0%, #064e3b 55%, #090d16 100%);
     }
     .rc-title {
       font-size: 16px;
@@ -1028,7 +1088,433 @@
       box-shadow: 0 0 8px rgba(56, 189, 248, 0.9);
     }
 
+  
+    .display-guide-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 12px 0 16px;
+      padding: 13px 16px;
+      border-radius: 14px;
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.22), rgba(15, 23, 42, 0.78));
+      color: #f8fafc;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .display-guide-btn:active {
+      transform: scale(0.98);
+      border-color: rgba(96, 165, 250, 0.7);
+    }
+    .display-guide-btn .guide-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .display-guide-btn .guide-arrow {
+      color: #60a5fa;
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+  
+
+
+
+/* === FRENT MARKET v6 NEON CARBON (CLEAN, ZERO OVERFLOW) === */
+:root {
+  --v6-bg: #050811;
+  --v6-surface: #0c1322;
+  --v6-surface-2: #121c30;
+  --v6-border: rgba(56, 189, 248, 0.22);
+  --v6-cyan: #00e5ff;
+  --v6-blue: #3b82f6;
+  --v6-violet: #7c3aed;
+}
+
+html, body {
+  background:
+    radial-gradient(circle at 14% 0%, rgba(0, 229, 255, 0.12), transparent 44%),
+    radial-gradient(circle at 88% 10%, rgba(124, 58, 237, 0.14), transparent 46%),
+    var(--v6-bg) !important;
+  color: #f8fafc !important;
+  overflow-x: hidden !important;
+}
+
+.topbar {
+  background: rgba(5, 8, 17, 0.88) !important;
+  backdrop-filter: blur(16px) !important;
+  border-bottom: 1px solid rgba(56, 189, 248, 0.14) !important;
+}
+
+.bal-pill, .lang-pill {
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+}
+
+.filter-row select,
+#minPriceInput,
+#maxPriceInput {
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+
+.nft-card,
+.rental-card-sleek,
+.panel {
+  border-color: var(--v6-border) !important;
+}
+
+.dock-circle,
+.dock-pill {
+  background: rgba(8, 13, 25, 0.94) !important;
+  border: 1px solid rgba(56, 189, 248, 0.24) !important;
+}
+
+.dock-tab.active,
+.dock-circle.active {
+  color: var(--v6-cyan) !important;
+  background: rgba(0, 229, 255, 0.14) !important;
+}
+
+.splash-logo {
+  position: relative !important;
+  box-shadow: 0 0 36px rgba(0, 229, 255, 0.38), 0 0 64px rgba(124, 58, 237, 0.24) !important;
+}
+
   </style>
+
+<style id="frent-ui-polish-v7">
+  /* 1. Topbar tek satir hizalama */
+  .user-meta strong, .user-meta small { white-space: nowrap !important; }
+  .user-pill { gap: 8px !important; }
+
+  /* 2. Bozor NFT kartlari daha dengeli ve kompakt */
+  .nft-grid { gap: 8px !important; padding: 0 12px !important; }
+  .nft-card { padding: 6px !important; border-radius: 16px !important; }
+  .nft-media { border-radius: 12px !important; margin-bottom: 6px !important; }
+  .badge-new { font-size: 9.5px !important; padding: 2px 7px !important; bottom: 6px !important; left: 6px !important; }
+  .nft-title { font-size: 12.5px !important; }
+  .nft-sub { font-size: 10.5px !important; padding-bottom: 6px !important; }
+  .price-pill { font-size: 10.5px !important; padding: 4px 9px !important; }
+
+  /* 3. Ijaralarim sayaclari TEK SATIR yatay kapsul */
+  .rc-meta-row { flex-wrap: nowrap !important; gap: 6px !important; align-items: center !important; }
+  .rc-clock-box, .rc-timer-grid {
+    display: inline-flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    gap: 3px !important;
+    padding: 4px 7px !important;
+    width: auto !important;
+    max-width: fit-content !important;
+    flex-shrink: 0 !important;
+  }
+  .rc-tbox {
+    display: inline-flex !important;
+    flex-direction: row !important;
+    align-items: baseline !important;
+    gap: 1px !important;
+    padding: 0 2px !important;
+  }
+  .rc-tnum { font-size: 11px !important; font-weight: 800 !important; line-height: 1 !important; }
+  .rc-tlbl { font-size: 9px !important; opacity: 0.8 !important; line-height: 1 !important; }
+
+  /* 4. Filtre select metin kirpma */
+  .sel-wrap select { text-overflow: ellipsis !important; padding-right: 20px !important; }
+</style>
+
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style id="frent-carbon-v8">
+  :root {
+    --c-bg: #03060c;
+    --c-grid: rgba(56, 189, 248, 0.065);
+    --c-surface: rgba(8, 17, 31, 0.9);
+    --c-surface-2: rgba(13, 27, 48, 0.94);
+    --c-line: rgba(56, 189, 248, 0.28);
+    --c-cyan: #38bdf8;
+    --c-ice: #bae6fd;
+    --c-blue: #2563eb;
+    --c-glow: 0 0 14px rgba(56, 189, 248, 0.45), 0 0 28px rgba(37, 99, 235, 0.22);
+  }
+
+  html, body {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
+    background-color: var(--c-bg) !important;
+    background-image:
+      radial-gradient(circle at 50% 0%, rgba(37, 99, 235, 0.24), transparent 52%),
+      linear-gradient(to right, var(--c-grid) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--c-grid) 1px, transparent 1px) !important;
+    background-size: 100% 100%, 28px 28px, 28px 28px !important;
+    color: #f0f9ff !important;
+    overflow-x: hidden !important;
+  }
+
+  /* Donma azaltma: agir surekli animasyonlari kapat */
+  .neon-wait-card, .red-alert { animation: none !important; }
+  .topbar, .dock-circle, .dock-pill { backdrop-filter: blur(8px) !important; -webkit-backdrop-filter: blur(8px) !important; }
+
+  .topbar {
+    background: rgba(4, 9, 18, 0.92) !important;
+    border-bottom: 1px solid rgba(56, 189, 248, 0.2) !important;
+  }
+  .bal-pill, .lang-pill {
+    background: rgba(9, 19, 36, 0.95) !important;
+    border-color: rgba(56, 189, 248, 0.3) !important;
+  }
+  .bal-plus, .primary-btn, .price-pill {
+    background: linear-gradient(135deg, #38bdf8, #2563eb) !important;
+    color: #03101d !important;
+    font-weight: 800 !important;
+  }
+
+  /* Bozor 3 sutun kompakt grid */
+  .nft-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 7px !important;
+    padding: 0 10px !important;
+  }
+  .nft-card {
+    background: var(--c-surface) !important;
+    border: 1px solid rgba(56, 189, 248, 0.2) !important;
+    border-radius: 14px !important;
+    padding: 5px !important;
+    box-shadow: none !important;
+  }
+  .nft-media { border-radius: 10px !important; margin-bottom: 5px !important; }
+  .nft-title { font-size: 11px !important; }
+  .nft-sub { font-size: 9.5px !important; padding-bottom: 4px !important; }
+  .price-pill { font-size: 9.5px !important; padding: 3px 6px !important; }
+  .clock-pill { width: 22px !important; height: 22px !important; }
+  .badge-new { font-size: 8.5px !important; padding: 2px 5px !important; }
+
+  /* Ijaralarim karbon kart + neon sayac */
+  .rental-card-sleek {
+    background: linear-gradient(160deg, rgba(10, 22, 40, 0.96), rgba(4, 9, 18, 0.98)) !important;
+    border: 1px solid rgba(56, 189, 248, 0.34) !important;
+    border-radius: 18px !important;
+    box-shadow: 0 0 18px rgba(14, 165, 233, 0.14) !important;
+  }
+  .rc-clock-box, .rc-timer-grid {
+    display: inline-flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    gap: 4px !important;
+    padding: 5px 9px !important;
+    background: rgba(2, 8, 18, 0.95) !important;
+    border: 1px solid rgba(56, 189, 248, 0.65) !important;
+    border-radius: 10px !important;
+    box-shadow: var(--c-glow) !important;
+    width: auto !important;
+    flex-shrink: 0 !important;
+  }
+  .rc-tbox { display: inline-flex !important; align-items: baseline !important; gap: 2px !important; }
+  .rc-tnum {
+    font-family: 'Orbitron', ui-monospace, monospace !important;
+    font-size: 11px !important;
+    font-weight: 800 !important;
+    color: var(--c-ice) !important;
+    text-shadow: 0 0 10px rgba(56, 189, 248, 0.9) !important;
+  }
+  .rc-tlbl {
+    font-family: 'Orbitron', sans-serif !important;
+    font-size: 8px !important;
+    color: var(--c-cyan) !important;
+    letter-spacing: 0.4px !important;
+  }
+
+  /* Profilga ulash butonu - sade, neon, kurumsal */
+  .display-guide-btn {
+    background: linear-gradient(135deg, rgba(14, 165, 233, 0.18), rgba(4, 11, 23, 0.95)) !important;
+    border: 1px solid rgba(56, 189, 248, 0.52) !important;
+    box-shadow: 0 0 16px rgba(56, 189, 248, 0.18) !important;
+    border-radius: 14px !important;
+  }
+  .display-guide-btn .guide-icon { display: none !important; }
+  .display-guide-btn .guide-left::before {
+    content: "";
+    width: 8px; height: 8px; border-radius: 999px;
+    background: var(--c-cyan);
+    box-shadow: 0 0 10px var(--c-cyan);
+  }
+
+  /* Dock & filtreler */
+  .dock-circle, .dock-pill {
+    background: rgba(5, 11, 22, 0.94) !important;
+    border-color: rgba(56, 189, 248, 0.35) !important;
+  }
+  .dock-tab.active, .dock-circle.active {
+    color: var(--c-ice) !important;
+    background: rgba(56, 189, 248, 0.18) !important;
+  }
+  .sel-wrap select, .search-box, .panel, .cat-box {
+    background: var(--c-surface) !important;
+    border-color: rgba(56, 189, 248, 0.22) !important;
+  }
+</style>
+
+
+<style id="frent-splash-brand">
+  #splash {
+    gap: 20px !important;
+  }
+  .splash-brand {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  .splash-brand-title {
+    font-family: 'Orbitron', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 24px;
+    font-weight: 900;
+    letter-spacing: 2.5px;
+    background: linear-gradient(90deg, #e0f2fe 0%, #38bdf8 40%, #818cf8 75%, #c084fc 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 14px rgba(56, 189, 248, 0.5));
+    line-height: 1.1;
+  }
+  .splash-brand-sub {
+    font-family: 'Orbitron', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 1.8px;
+    color: rgba(186, 230, 253, 0.72);
+    text-shadow: 0 0 10px rgba(56, 189, 248, 0.3);
+  }
+</style>
+
+<style id="frent-polish-v10">
+  /* 1. Geri sayac: ic-ice kutu/cerceve yok, tek temiz satir, fiyat kirpilmaz */
+  .rc-meta-row {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    flex-wrap: nowrap !important;
+  }
+  .rc-meta-left {
+    flex-shrink: 0 !important;
+    white-space: nowrap !important;
+    font-size: 12px !important;
+  }
+  .rc-clock-box,
+  .rc-timer-grid {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+    display: inline-flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 5px !important;
+    width: auto !important;
+    max-width: none !important;
+    flex-shrink: 0 !important;
+  }
+  .rc-tbox {
+    display: inline-flex !important;
+    align-items: baseline !important;
+    gap: 2px !important;
+    padding: 0 !important;
+    background: transparent !important;
+    border: none !important;
+  }
+  .rc-tnum {
+    font-family: 'Orbitron', ui-monospace, monospace !important;
+    font-size: 11px !important;
+    font-weight: 800 !important;
+    color: #e0f2fe !important;
+    text-shadow: 0 0 8px rgba(56, 189, 248, 0.55) !important;
+  }
+  .rc-tlbl {
+    font-family: 'Orbitron', sans-serif !important;
+    font-size: 7.5px !important;
+    color: #38bdf8 !important;
+    letter-spacing: 0.3px !important;
+  }
+
+  /* 2. Profilga ulash karti: aciklayici alt metin + neon karbon stil */
+  .display-guide-btn {
+    padding: 13px 15px !important;
+    border-radius: 16px !important;
+    background: linear-gradient(135deg, rgba(14, 165, 233, 0.16), rgba(37, 99, 235, 0.12) 55%, rgba(6, 13, 26, 0.96)) !important;
+    border: 1px solid rgba(56, 189, 248, 0.48) !important;
+    box-shadow: 0 0 18px rgba(56, 189, 248, 0.14) !important;
+  }
+  .display-guide-btn .guide-left {
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    text-align: left !important;
+  }
+  .display-guide-btn .guide-text-col {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 2px !important;
+  }
+  .display-guide-btn .guide-title {
+    font-size: 14px !important;
+    font-weight: 800 !important;
+    color: #f0f9ff !important;
+    line-height: 1.2 !important;
+  }
+  .display-guide-btn .guide-sub {
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    color: #7dd3fc !important;
+    line-height: 1.25 !important;
+  }
+
+  /* 3. Top reyting: sari yerine neon cyan/sapphire karbon tema */
+  .podium-toggle button.active {
+    background: linear-gradient(135deg, #38bdf8, #2563eb) !important;
+    color: #03101d !important;
+    box-shadow: 0 0 14px rgba(56, 189, 248, 0.4) !important;
+  }
+  .podium-card {
+    background: linear-gradient(165deg, rgba(11, 25, 46, 0.95), rgba(5, 11, 22, 0.98)) !important;
+    border: 1px solid rgba(56, 189, 248, 0.3) !important;
+    border-radius: 20px !important;
+  }
+  .podium-card.first {
+    background: linear-gradient(180deg, rgba(56, 189, 248, 0.22), rgba(37, 99, 235, 0.12) 55%, #071224) !important;
+    border-color: rgba(56, 189, 248, 0.72) !important;
+    box-shadow: 0 0 24px rgba(56, 189, 248, 0.25) !important;
+  }
+  .podium-card.first .pod-ava {
+    border-color: #38bdf8 !important;
+    box-shadow: 0 0 20px rgba(56, 189, 248, 0.5) !important;
+  }
+  .podium-card .pod-rank {
+    background: linear-gradient(135deg, #38bdf8, #2563eb) !important;
+    color: #03101d !important;
+  }
+  .podium-card.first span[style*="fbbf24"],
+  .top-row b[style*="fbbf24"] {
+    color: #7dd3fc !important;
+    text-shadow: 0 0 10px rgba(56, 189, 248, 0.45) !important;
+  }
+  .top-row {
+    background: linear-gradient(135deg, rgba(10, 22, 40, 0.92), rgba(5, 11, 22, 0.96)) !important;
+    border-color: rgba(56, 189, 248, 0.24) !important;
+  }
+</style>
 </head>
 <body>
   <div id="splash">
@@ -1036,6 +1522,10 @@
       <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M6 3h12l4 6-10 13L2 9Z"/><path d="M11 3 8 9l4 13 4-13-3-6"/><path d="M2 9h20"/>
       </svg>
+    </div>
+    <div class="splash-brand">
+      <div class="splash-brand-title">FRENT MARKET</div>
+      <div class="splash-brand-sub">GIFT ARENDA • @USERNAME • +888</div>
     </div>
     <div class="spinner-dots">
       <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
@@ -1192,6 +1682,16 @@
   <div id="pageRentals" class="page-sec">
     <div class="sec-title" id="rentalsTitle">Ijaralarim</div>
     <div class="sec-sub" id="rentalsSub">Boshqarish, uzaytirish yoki linkni almashtirish uchun kartani bosing</div>
+    <button type="button" onclick="openDisplayGuide()" class="display-guide-btn">
+      <span class="guide-left">
+        <span class="guide-icon">📺</span>
+        <span class="guide-text-col">
+          <span id="displayGuideBtnText" class="guide-title">Profilga ulash</span>
+          <span id="displayGuideBtnSub" class="guide-sub">Qo'llanma: NFT va @username ni profilga ulash (#6)</span>
+        </span>
+      </span>
+      <span class="guide-arrow">→</span>
+    </button>
     <div id="rentalsList"></div>
   </div>
 
@@ -2012,6 +2512,14 @@
       localStorage.setItem('frent_lang', currentLang);
       document.documentElement.lang = currentLang;
       applyTranslations();
+
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        const sp = document.getElementById('splash');
+        if (sp) sp.classList.add('hide');
+      }, 900);
+    });
+
     }
 
     function applyTranslations() {
@@ -2045,6 +2553,8 @@
 
       document.getElementById('rentalsTitle').textContent = tr.rentalsTitle;
       document.getElementById('rentalsSub').textContent = tr.rentalsSub;
+      const gSub = document.getElementById('displayGuideBtnSub');
+      if (gSub) gSub.textContent = currentLang === 'ru' ? 'Инструкция: как привязать NFT и @username (#6)' : "Qo'llanma: NFT va @username ni profilga ulash (#6)";
 
       document.getElementById('topTitle').textContent = tr.topTitle;
       document.getElementById('topSub').textContent = tr.topSub;
@@ -2691,6 +3201,12 @@
         return;
       }
       mAlert.classList.remove('show');
+      const btn = document.getElementById('mActionBtn');
+      const prevBtnText = btn ? btn.textContent : '';
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<span class="btn-spinner"></span>' + (currentLang === 'ru' ? 'Загрузка...' : 'Yuklanmoqda...');
+      }
       try {
         const tonAddr = (document.getElementById('mTonInput').value || '').trim();
         if (tonAddr) localStorage.setItem('frent_ton_addr', tonAddr);
@@ -2709,6 +3225,11 @@
         openPage('rentals');
       } catch (e) {
         showToast(tr.serverErrToast);
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = prevBtnText;
+        }
       }
     }
 
@@ -2880,7 +3401,7 @@
       }
       if (payBox) {
         payBox.style.display = 'block';
-        payBox.classList.add('show');
+        payBox.classList.add('show'); payBox.classList.add('neon-pay-instruction');
         payBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       }
     }
@@ -3068,16 +3589,26 @@
           const totalMs = Math.max(1, Number(r.days || 1) * 86400000);
           const leftMs = Math.max(0, Number(r.expiresAt || 0) - Date.now());
           const pct = Math.max(6, Math.min(100, Math.round((leftMs / totalMs) * 100)));
-          const timeLbl = currentLang === 'ru' ? 'Осталось' : 'Qoldi';
-          const durLbl = currentLang === 'ru' ? 'Срок' : 'Muddat';
-          const priceLbl = currentLang === 'ru' ? 'Сумма' : 'Summa';
           const addrText = r.tonAddress
             ? (r.tonAddress.slice(0, 8) + '...' + r.tonAddress.slice(-6))
             : (currentLang === 'ru' ? 'Кошелёк не указан' : 'Hamyon ulanmagan');
+
+          const catItem = allItems.find(x => x.id === r.itemId || x.name === r.name) || {};
+          const imgUrl = r.img || r.largeImg || r.fallbackImg || catItem.img || catItem.largeImg || catItem.fallbackImg || '';
+          const fallbackUrl = r.fallbackImg || catItem.fallbackImg || '';
+          const isNum = String(r.name || '').startsWith('+888') || catItem.category === 'numbers';
+          const isUser = String(r.name || '').startsWith('@') || catItem.category === 'usernames';
+          const thumbHtml = imgUrl
+            ? `<img src="${imgUrl}" loading="lazy" onerror="this.onerror=null;${fallbackUrl ? `this.src='${fallbackUrl}'` : `this.parentElement.innerHTML='<div class=\\'rc-thumb-ton\\'>🎁</div>'`}" alt="" />`
+            : `<div class="rc-thumb-ton ${isNum ? 'num' : ''}">${isNum ? '#' : (isUser ? '@' : '🎁')}</div>`;
+
           return `
           <div class="rental-card-sleek" onclick="openRentalDetail('${r.id}')">
             <div class="rc-top">
-              <div class="rc-title">${r.name}</div>
+              <div class="rc-title-wrap">
+                <div class="rc-thumb">${thumbHtml}</div>
+                <div class="rc-title">${r.name}</div>
+              </div>
               ${badgeHtml}
             </div>
             <div class="rc-meta-row">
@@ -3223,24 +3754,20 @@
     function renderSplitClockHtml(expiresAt) {
       const diff = Number(expiresAt || 0) - Date.now();
       const pad = (n) => String(Math.max(0, n)).padStart(2, '0');
-      if (diff <= 0) {
-        return `<span class="rc-seg"><span class="rc-seg-num">${currentLang === 'ru' ? '00д' : '00k'}</span></span>`;
-      }
-      const d = Math.floor(diff / 86400000);
-      const h = Math.floor((diff % 86400000) / 3600000);
-      const m = Math.floor((diff % 3600000) / 60000);
-      const s = Math.floor((diff % 60000) / 1000);
       const u = currentLang === 'ru'
-        ? { d: 'д', h: 'ч', m: 'м', s: 'с' }
-        : { d: 'k', h: 's', m: 'd', s: 'sn' };
+        ? { d: 'ДНИ', h: 'ЧАСЫ', m: 'МИН', s: 'СЕК' }
+        : { d: 'KUN', h: 'SOAT', m: 'DAQ', s: 'SON' };
+      const d = diff > 0 ? Math.floor(diff / 86400000) : 0;
+      const h = diff > 0 ? Math.floor((diff % 86400000) / 3600000) : 0;
+      const m = diff > 0 ? Math.floor((diff % 3600000) / 60000) : 0;
+      const s = diff > 0 ? Math.floor((diff % 60000) / 1000) : 0;
       return `
-        <span class="rc-seg"><span class="rc-seg-num">${d}</span><span class="rc-seg-unit">${u.d}</span></span>
-        <span class="rc-sep">:</span>
-        <span class="rc-seg"><span class="rc-seg-num">${pad(h)}</span><span class="rc-seg-unit">${u.h}</span></span>
-        <span class="rc-sep">:</span>
-        <span class="rc-seg"><span class="rc-seg-num">${pad(m)}</span><span class="rc-seg-unit">${u.m}</span></span>
-        <span class="rc-sep">:</span>
-        <span class="rc-seg"><span class="rc-seg-num">${pad(s)}</span><span class="rc-seg-unit">${u.s}</span></span>
+        <div class="rc-timer-grid">
+          <div class="rc-tbox"><span class="rc-tnum">${pad(d)}</span><span class="rc-tlbl">${u.d}</span></div>
+          <div class="rc-tbox"><span class="rc-tnum">${pad(h)}</span><span class="rc-tlbl">${u.h}</span></div>
+          <div class="rc-tbox"><span class="rc-tnum">${pad(m)}</span><span class="rc-tlbl">${u.m}</span></div>
+          <div class="rc-tbox"><span class="rc-tnum">${pad(s)}</span><span class="rc-tlbl">${u.s}</span></div>
+        </div>
       `;
     }
 
@@ -3371,6 +3898,25 @@
     if (initialTab) {
       openPage(initialTab);
     }
+  
+    function openDisplayGuide() {
+      const url = 'https://t.me/frentmarket/6';
+      const tgApp = window.Telegram && window.Telegram.WebApp;
+      if (tgApp && typeof tgApp.openLink === 'function') {
+        try { tgApp.openLink(url, { try_instant_view: false }); return; } catch (e) {}
+      }
+      const a = document.createElement('a');
+      a.href = url;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      if (tgApp && typeof tgApp.openTelegramLink === 'function') {
+        try { tgApp.openTelegramLink(url); } catch (e) {}
+      }
+    }
+
   </script>
 </body>
 </html>
