@@ -333,10 +333,23 @@ async function sendMarketappTransaction(messages) {
         bodyCell = undefined;
       }
     }
+    let initObj = undefined;
+    if (m.stateInit) {
+      try {
+        const initCell = Cell.fromBase64(m.stateInit);
+        const slice = initCell.beginParse();
+        const code = slice.loadMaybeRef() || undefined;
+        const data = slice.loadMaybeRef() || undefined;
+        if (code || data) initObj = { code, data };
+      } catch (e) {
+        initObj = undefined;
+      }
+    }
     return internal({
       to: Address.parse(m.address),
       value: BigInt(m.amount),
-      bounce: true,
+      bounce: typeof m.bounce === 'boolean' ? m.bounce : true,
+      init: initObj,
       body: bodyCell
     });
   });
@@ -348,6 +361,40 @@ async function sendMarketappTransaction(messages) {
   }), 3, 1500);
 
   return { ok: true, seqno };
+}
+
+async function verifyTxOnChain(contractAddrStr, maxChecks = 6) {
+  const target = String(contractAddrStr || '').trim();
+  const baseUrl = 'https://toncenter.com/api/v2/getTransactions';
+  const headers = TONCENTER_API_KEY ? { 'X-API-Key': TONCENTER_API_KEY } : {};
+
+  for (let i = 0; i < maxChecks; i++) {
+    await sleep(i === 0 ? 4000 : 2500);
+    try {
+      const url = `${baseUrl}?address=${encodeURIComponent(target)}&limit=5`;
+      const resp = await fetch(url, { headers });
+      if (!resp.ok) continue;
+      const data = await resp.json();
+      const txs = (data && Array.isArray(data.result)) ? data.result : [];
+      const nowSec = Math.floor(Date.now() / 1000);
+      const recent = txs.find(tx => (tx.utime || 0) >= nowSec - 45);
+      if (!recent) continue;
+
+      const desc = recent.description || {};
+      const compute = desc.compute_ph || {};
+      const exitCode = compute.exit_code;
+      const success = compute.success;
+      const aborted = desc.aborted === true;
+
+      if (success === false || (typeof exitCode === 'number' && exitCode !== 0) || aborted) {
+        return { verified: true, bounced: true, exitCode: exitCode ?? 'aborted' };
+      }
+      if (success === true && exitCode === 0) {
+        return { verified: true, bounced: false, exitCode: 0 };
+      }
+    } catch (e) {}
+  }
+  return { verified: false, bounced: false, exitCode: null };
 }
 
 function loadDbFromDisk() {
@@ -1054,7 +1101,6 @@ async function executeMarketappAutoRent(item, days, recipientTonAddress) {
       ...(normalizedRecipient ? { recipient: normalizedRecipient } : {})
     };
 
-    // Prefer NFT contract address /pay/ first since it returned HTTP 200 with valid transaction messages
     const candidateEndpoints = [
       {
         url: `https://api.marketapp.org/v1/rent/${encodeURIComponent(nftAddr)}/pay/`,
@@ -1114,11 +1160,28 @@ async function executeMarketappAutoRent(item, days, recipientTonAddress) {
             const payAmountTon = fromNano(BigInt(txMessages[0].amount));
             console.log('[AutoRent][TX SENT] From:', treasuryAddressStr, 'To:', txMessages[0].address, 'Amount:', payAmountTon, 'TON | Seqno:', tx.seqno);
 
-            // İşlem kasa cüzdanından imzalanıp gönderildi (Seqno arttı). Zincir içi gecikmeli bounce olsa bile
-            // kullanıcıyı tamamen tıkamamak için transfer başarıyla gönderildiyse akışı tamamlayalım.
+            const chainCheck = await verifyTxOnChain(txMessages[0].address, 6);
+            console.log('[AutoRent][CHAIN CHECK]', chainCheck);
+
+            if (chainCheck.bounced) {
+              return {
+                automated: false,
+                bounced: true,
+                exitCode: chainCheck.exitCode,
+                reason: `Marketapp kontrati reddetti (exit code: ${chainCheck.exitCode})`,
+                txSeqno: tx.seqno,
+                payTo: txMessages[0].address,
+                payAmount: payAmountTon,
+                treasuryAddress: treasuryAddressStr,
+                endpoint: ep.url
+              };
+            }
+
             return {
               automated: true,
               bounced: false,
+              exitCode: chainCheck.exitCode,
+              verified: chainCheck.verified,
               reason: '',
               txSeqno: tx.seqno,
               payTo: txMessages[0].address,
@@ -1210,7 +1273,6 @@ async function refreshMarketappCatalog() {
     const syncMerged = () => {
       const merged = [...bucketMap.gifts, ...bucketMap.usernames, ...bucketMap.numbers];
       if (merged.length > 0) {
-        // Keep previously loaded items from any category that temporarily returned empty or rate-limited
         const presentIds = new Set(merged.map(it => String(it.id)));
         const preserved = [];
         for (const [id, oldItem] of prevById.entries()) {
@@ -1598,10 +1660,18 @@ app.post('/api/rent', async (req, res) => {
     }
 
     if (autoResult.bounced) {
+      await notifyAdmin(
+        '❌ <b>AVTO-IJARA ZINCIRDA RAD ETILDI (BOUNCE)</b>\n' +
+        'NFT: <b>' + item.name + '</b> (' + d + ' kun)\n' +
+        'Exit Code: <code>' + (autoResult.exitCode ?? 'unknown') + '</code>\n' +
+        'Seqno: <code>' + (autoResult.txSeqno || '-') + '</code>\n' +
+        'Foydalanuvchi balansidan <b>pul yechilmadi!</b>'
+      );
       return res.status(409).json({
         ok: false,
         bounced: true,
-        error: "Marketapp shartnomasi bu ijarani rad etdi (mablag' kassa hamyoniga qaytdi). Boshqa NFTni sinab ko'ring."
+        exitCode: autoResult.exitCode,
+        error: "Marketapp shartnomasi bu ijarani rad etdi (exit code: " + (autoResult.exitCode ?? '-') + "). Balansingizdan pul yechilmadi."
       });
     }
 
@@ -1864,7 +1934,7 @@ async function startServer() {
   await initTreasuryWallet();
 
   app.listen(PORT, () => {
-    console.log('FRENT Market Pro v2.9.3 (AutoRent Debug) running on port', PORT);
+    console.log('FRENT Market Pro v2.9.4 (On-Chain Verify) running on port', PORT);
     console.log('[Config Check] MARKETAPP_TOKEN:', MARKETAPP_TOKEN ? 'SET (' + MARKETAPP_TOKEN.length + ' chars)' : 'MISSING');
     console.log('[Config Check] TON_WALLET_MNEMONIC:', TON_WALLET_MNEMONIC ? 'SET (' + TON_WALLET_MNEMONIC.split(/\s+/).filter(Boolean).length + ' words)' : 'MISSING');
     console.log('[Config Check] Treasury Wallet:', treasuryWallet ? treasuryAddressStr + ' [' + treasuryWalletVersion + ']' : 'NOT INITIALIZED');
