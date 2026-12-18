@@ -1231,6 +1231,139 @@ html, body {
   .sel-wrap select { text-overflow: ellipsis !important; padding-right: 20px !important; }
 </style>
 
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style id="frent-carbon-v8">
+  :root {
+    --c-bg: #03060c;
+    --c-grid: rgba(56, 189, 248, 0.065);
+    --c-surface: rgba(8, 17, 31, 0.9);
+    --c-surface-2: rgba(13, 27, 48, 0.94);
+    --c-line: rgba(56, 189, 248, 0.28);
+    --c-cyan: #38bdf8;
+    --c-ice: #bae6fd;
+    --c-blue: #2563eb;
+    --c-glow: 0 0 14px rgba(56, 189, 248, 0.45), 0 0 28px rgba(37, 99, 235, 0.22);
+  }
+
+  html, body {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
+    background-color: var(--c-bg) !important;
+    background-image:
+      radial-gradient(circle at 50% 0%, rgba(37, 99, 235, 0.24), transparent 52%),
+      linear-gradient(to right, var(--c-grid) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--c-grid) 1px, transparent 1px) !important;
+    background-size: 100% 100%, 28px 28px, 28px 28px !important;
+    color: #f0f9ff !important;
+    overflow-x: hidden !important;
+  }
+
+  /* Donma azaltma: agir surekli animasyonlari kapat */
+  .neon-wait-card, .red-alert, .splash-logo { animation: none !important; }
+  .topbar, .dock-circle, .dock-pill { backdrop-filter: blur(8px) !important; -webkit-backdrop-filter: blur(8px) !important; }
+
+  .topbar {
+    background: rgba(4, 9, 18, 0.92) !important;
+    border-bottom: 1px solid rgba(56, 189, 248, 0.2) !important;
+  }
+  .bal-pill, .lang-pill {
+    background: rgba(9, 19, 36, 0.95) !important;
+    border-color: rgba(56, 189, 248, 0.3) !important;
+  }
+  .bal-plus, .primary-btn, .price-pill {
+    background: linear-gradient(135deg, #38bdf8, #2563eb) !important;
+    color: #03101d !important;
+    font-weight: 800 !important;
+  }
+
+  /* Bozor 3 sutun kompakt grid */
+  .nft-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 7px !important;
+    padding: 0 10px !important;
+  }
+  .nft-card {
+    background: var(--c-surface) !important;
+    border: 1px solid rgba(56, 189, 248, 0.2) !important;
+    border-radius: 14px !important;
+    padding: 5px !important;
+    box-shadow: none !important;
+  }
+  .nft-media { border-radius: 10px !important; margin-bottom: 5px !important; }
+  .nft-title { font-size: 11px !important; }
+  .nft-sub { font-size: 9.5px !important; padding-bottom: 4px !important; }
+  .price-pill { font-size: 9.5px !important; padding: 3px 6px !important; }
+  .clock-pill { width: 22px !important; height: 22px !important; }
+  .badge-new { font-size: 8.5px !important; padding: 2px 5px !important; }
+
+  /* Ijaralarim karbon kart + neon sayac */
+  .rental-card-sleek {
+    background: linear-gradient(160deg, rgba(10, 22, 40, 0.96), rgba(4, 9, 18, 0.98)) !important;
+    border: 1px solid rgba(56, 189, 248, 0.34) !important;
+    border-radius: 18px !important;
+    box-shadow: 0 0 18px rgba(14, 165, 233, 0.14) !important;
+  }
+  .rc-clock-box, .rc-timer-grid {
+    display: inline-flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    gap: 4px !important;
+    padding: 5px 9px !important;
+    background: rgba(2, 8, 18, 0.95) !important;
+    border: 1px solid rgba(56, 189, 248, 0.65) !important;
+    border-radius: 10px !important;
+    box-shadow: var(--c-glow) !important;
+    width: auto !important;
+    flex-shrink: 0 !important;
+  }
+  .rc-tbox { display: inline-flex !important; align-items: baseline !important; gap: 2px !important; }
+  .rc-tnum {
+    font-family: 'Orbitron', ui-monospace, monospace !important;
+    font-size: 11px !important;
+    font-weight: 800 !important;
+    color: var(--c-ice) !important;
+    text-shadow: 0 0 10px rgba(56, 189, 248, 0.9) !important;
+  }
+  .rc-tlbl {
+    font-family: 'Orbitron', sans-serif !important;
+    font-size: 8px !important;
+    color: var(--c-cyan) !important;
+    letter-spacing: 0.4px !important;
+  }
+
+  /* Profilga ulash butonu - sade, neon, kurumsal */
+  .display-guide-btn {
+    background: linear-gradient(135deg, rgba(14, 165, 233, 0.18), rgba(4, 11, 23, 0.95)) !important;
+    border: 1px solid rgba(56, 189, 248, 0.52) !important;
+    box-shadow: 0 0 16px rgba(56, 189, 248, 0.18) !important;
+    border-radius: 14px !important;
+  }
+  .display-guide-btn .guide-icon { display: none !important; }
+  .display-guide-btn .guide-left::before {
+    content: "";
+    width: 8px; height: 8px; border-radius: 999px;
+    background: var(--c-cyan);
+    box-shadow: 0 0 10px var(--c-cyan);
+  }
+
+  /* Dock & filtreler */
+  .dock-circle, .dock-pill {
+    background: rgba(5, 11, 22, 0.94) !important;
+    border-color: rgba(56, 189, 248, 0.35) !important;
+  }
+  .dock-tab.active, .dock-circle.active {
+    color: var(--c-ice) !important;
+    background: rgba(56, 189, 248, 0.18) !important;
+  }
+  .sel-wrap select, .search-box, .panel, .cat-box {
+    background: var(--c-surface) !important;
+    border-color: rgba(56, 189, 248, 0.22) !important;
+  }
+</style>
+
 </head>
 <body>
   <div id="splash">
@@ -1397,7 +1530,7 @@ html, body {
     <button type="button" onclick="openDisplayGuide()" class="display-guide-btn">
       <span class="guide-left">
         <span class="guide-icon">📺</span>
-        <span id="displayGuideBtnText">Profilga ulash qo'llanmasi</span>
+        <span id="displayGuideBtnText">Profilga ulash</span>
       </span>
       <span class="guide-arrow">→</span>
     </button>
@@ -3609,8 +3742,10 @@ html, body {
     function openDisplayGuide() {
       const url = 'https://t.me/frentmarket/6';
       if (window.Telegram && window.Telegram.WebApp && typeof window.Telegram.WebApp.openTelegramLink === 'function') {
-        window.Telegram.WebApp.openTelegramLink(url);
-      } else {
+        try { window.Telegram.WebApp.openTelegramLink(url); return; } catch (e) {}
+      }
+      window.open(url, '_blank', 'noopener,noreferrer');
+    } else {
         window.open(url, '_blank');
       }
     }
