@@ -834,7 +834,6 @@
       text-shadow: 0 0 10px rgba(232, 121, 249, 0.65);
     }
 
-    /* High-Craft Zero-Emoji Rental Card + Digital Split Countdown */
     @keyframes frentSpin {
       to { transform: rotate(360deg); }
     }
@@ -991,30 +990,6 @@
       flex-shrink: 0;
       box-shadow: inset 0 1px 0 rgba(255,255,255,0.04);
     }
-    .rc-seg {
-      display: inline-flex;
-      align-items: baseline;
-      gap: 1.5px;
-      font-variant-numeric: tabular-nums;
-    }
-    .rc-seg-num {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 12px;
-      font-weight: 800;
-      color: #f8fafc;
-    }
-    .rc-seg-unit {
-      font-size: 9.5px;
-      font-weight: 700;
-      color: #818cf8;
-      text-transform: lowercase;
-    }
-    .rc-sep {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 11px;
-      font-weight: 800;
-      color: #475569;
-    }
     .rc-progress {
       width: 100%;
       height: 3px;
@@ -1065,30 +1040,7 @@
     .rm-ext-btn.active { border-color: #38bdf8; background: rgba(56, 189, 248, 0.16); }
     .rm-ext-btn b { display: block; font-size: 14px; font-weight: 800; }
     .rm-ext-btn small { display: block; font-size: 10.5px; color: #cbd5e1; margin-top: 2px; }
-  
-    .rd-timer-bar {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      margin-top: 7px;
-      padding: 5px 11px;
-      border-radius: 999px;
-      background: rgba(56, 189, 248, 0.11);
-      border: 1px solid rgba(56, 189, 248, 0.34);
-      color: #7dd3fc;
-      font-size: 12px;
-      font-weight: 800;
-      letter-spacing: 0.1px;
-    }
-    .rd-timer-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 999px;
-      background: #38bdf8;
-      box-shadow: 0 0 8px rgba(56, 189, 248, 0.9);
-    }
 
-  
     .display-guide-btn {
       width: 100%;
       display: flex;
@@ -1122,10 +1074,6 @@
       font-size: 17px;
       font-weight: 700;
     }
-
-  
-
-
 
 /* === FRENT MARKET v6 NEON CARBON (CLEAN, ZERO OVERFLOW) === */
 :root {
@@ -1187,15 +1135,12 @@ html, body {
   position: relative !important;
   box-shadow: 0 0 36px rgba(0, 229, 255, 0.38), 0 0 64px rgba(124, 58, 237, 0.24) !important;
 }
-
   </style>
 
 <style id="frent-ui-polish-v7">
-  /* 1. Topbar tek satir hizalama */
   .user-meta strong, .user-meta small { white-space: nowrap !important; }
   .user-pill { gap: 8px !important; }
 
-  /* 2. Bozor NFT kartlari daha dengeli ve kompakt */
   .nft-grid { gap: 8px !important; padding: 0 12px !important; }
   .nft-card { padding: 6px !important; border-radius: 16px !important; }
   .nft-media { border-radius: 12px !important; margin-bottom: 6px !important; }
@@ -1204,7 +1149,6 @@ html, body {
   .nft-sub { font-size: 10.5px !important; padding-bottom: 6px !important; }
   .price-pill { font-size: 10.5px !important; padding: 4px 9px !important; }
 
-  /* 3. Ijaralarim sayaclari TEK SATIR yatay kapsul */
   .rc-meta-row { flex-wrap: nowrap !important; gap: 6px !important; align-items: center !important; }
   .rc-clock-box, .rc-timer-grid {
     display: inline-flex !important;
@@ -1227,10 +1171,8 @@ html, body {
   .rc-tnum { font-size: 11px !important; font-weight: 800 !important; line-height: 1 !important; }
   .rc-tlbl { font-size: 9px !important; opacity: 0.8 !important; line-height: 1 !important; }
 
-  /* 4. Filtre select metin kirpma */
   .sel-wrap select { text-overflow: ellipsis !important; padding-right: 20px !important; }
 </style>
-
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1260,7 +1202,6 @@ html, body {
     overflow-x: hidden !important;
   }
 
-  /* Donma azaltma: agir surekli animasyonlari kapat */
   .neon-wait-card, .red-alert { animation: none !important; }
   .topbar, .dock-circle, .dock-pill { backdrop-filter: blur(8px) !important; -webkit-backdrop-filter: blur(8px) !important; }
 
@@ -1278,7 +1219,6 @@ html, body {
     font-weight: 800 !important;
   }
 
-  /* Bozor 3 sutun kompakt grid */
   .nft-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
     gap: 7px !important;
@@ -1298,7 +1238,6 @@ html, body {
   .clock-pill { width: 22px !important; height: 22px !important; }
   .badge-new { font-size: 8.5px !important; padding: 2px 5px !important; }
 
-  /* Ijaralarim karbon kart + neon sayac */
   .rental-card-sleek {
     background: linear-gradient(160deg, rgba(10, 22, 40, 0.96), rgba(4, 9, 18, 0.98)) !important;
     border: 1px solid rgba(56, 189, 248, 0.34) !important;
@@ -1334,7 +1273,6 @@ html, body {
     letter-spacing: 0.4px !important;
   }
 
-  /* Profilga ulash butonu - sade, neon, kurumsal */
   .display-guide-btn {
     background: linear-gradient(135deg, rgba(14, 165, 233, 0.18), rgba(4, 11, 23, 0.95)) !important;
     border: 1px solid rgba(56, 189, 248, 0.52) !important;
@@ -1349,7 +1287,6 @@ html, body {
     box-shadow: 0 0 10px var(--c-cyan);
   }
 
-  /* Dock & filtreler */
   .dock-circle, .dock-pill {
     background: rgba(5, 11, 22, 0.94) !important;
     border-color: rgba(56, 189, 248, 0.35) !important;
@@ -1364,11 +1301,8 @@ html, body {
   }
 </style>
 
-
 <style id="frent-splash-brand">
-  #splash {
-    gap: 20px !important;
-  }
+  #splash { gap: 20px !important; }
   .splash-brand {
     text-align: center;
     display: flex;
@@ -1398,7 +1332,6 @@ html, body {
 </style>
 
 <style id="frent-polish-v10">
-  /* 1. Geri sayac: ic-ice kutu/cerceve yok, tek temiz satir, fiyat kirpilmaz */
   .rc-meta-row {
     display: flex !important;
     align-items: center !important;
@@ -1449,7 +1382,6 @@ html, body {
     letter-spacing: 0.3px !important;
   }
 
-  /* 2. Profilga ulash karti: aciklayici alt metin + neon karbon stil */
   .display-guide-btn {
     padding: 13px 15px !important;
     border-radius: 16px !important;
@@ -1481,7 +1413,6 @@ html, body {
     line-height: 1.25 !important;
   }
 
-  /* 3. Top reyting: sari yerine neon cyan/sapphire karbon tema */
   .podium-toggle button.active {
     background: linear-gradient(135deg, #38bdf8, #2563eb) !important;
     color: #03101d !important;
@@ -1517,7 +1448,6 @@ html, body {
 </style>
 
 <style id="frent-polish-v11">
-  /* Xizmatlar: sariqlikni butunlay olib tashlab, neon cyan/sapphire karbon tema */
   .svc-hub-bal {
     background: linear-gradient(145deg, rgba(11, 25, 46, 0.96), rgba(4, 10, 20, 0.98)) !important;
     border: 1px solid rgba(56, 189, 248, 0.34) !important;
@@ -1580,11 +1510,27 @@ html, body {
     box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.7) !important;
     padding: 20px 16px 28px !important;
   }
+  .guide-banner-box {
+    width: 100%;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid rgba(56, 189, 248, 0.38);
+    background: #081224;
+    margin: 10px 0 12px;
+    box-shadow: 0 0 22px rgba(56, 189, 248, 0.18);
+  }
+  .guide-banner-box img {
+    width: 100%;
+    height: auto;
+    max-height: 210px;
+    object-fit: cover;
+    display: block;
+  }
   .guide-steps-wrap {
     display: flex;
     flex-direction: column;
     gap: 4px;
-    margin: 14px 0 18px;
+    margin: 12px 0 18px;
   }
   .guide-step-card {
     display: flex;
@@ -1663,7 +1609,6 @@ html, body {
     transform: scale(0.98);
   }
 </style>
-
 </head>
 <body>
   <div id="splash">
@@ -2220,8 +2165,6 @@ html, body {
     </div>
   </div>
 
-  <!-- Ijara Boshqaruv Paneli (Modal) -->
-  
   <div class="modal-bg" id="giftSendModal" onclick="if(event.target===this) closeGiftSendModal()">
     <div class="modal-sheet" style="padding:20px 16px 28px;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
@@ -2278,7 +2221,6 @@ html, body {
     </div>
   </div>
 
-  
   <div class="modal-bg" id="displayGuideModal" onclick="if(event.target===this) closeDisplayGuide()">
     <div class="modal-sheet guide-modal-sheet">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
@@ -2288,6 +2230,14 @@ html, body {
         </div>
         <button class="modal-close" style="position:static;" onclick="closeDisplayGuide()">✕</button>
       </div>
+      <div class="guide-banner-box">
+        <img
+          id="dgBannerImg"
+          src="https://raw.githubusercontent.com/blackstarlyy/NftUzb/main/guide-banner.jpg"
+          alt="FRENT Market — Gift Arenda • @Username • +888"
+          onerror="this.onerror=null;this.src='/guide-banner.jpg';"
+        />
+      </div>
       <div id="dgSteps" class="guide-steps-wrap"></div>
       <button type="button" class="guide-video-btn" id="dgVideoBtn" onclick="openDisplayGuideVideo()">
         <span>▶</span> <span id="dgVideoBtnText">Video qo'llanmani ochish (Telegram)</span>
@@ -2296,15 +2246,14 @@ html, body {
   </div>
 
   <script>
-
-function escapeHtml(v) {
-  return String(v ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
+    function escapeHtml(v) {
+      return String(v ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
 
     const tg = window.Telegram && window.Telegram.WebApp;
     if (tg) { tg.ready(); tg.expand(); }
@@ -2560,9 +2509,9 @@ function escapeHtml(v) {
 
     document.getElementById('userName').textContent = getUserName();
     if (tgUser.photo_url) {
-      document.getElementById('userAvatar').innerHTML = `<img src="${tgUser.photo_url}" alt="" />`;
-      document.getElementById('starsSelfAva').innerHTML = `<img src="${tgUser.photo_url}" alt="" />`;
-      document.getElementById('premSelfAva').innerHTML = `<img src="${tgUser.photo_url}" alt="" />`;
+      document.getElementById('userAvatar').innerHTML = `<img src="${escapeHtml(tgUser.photo_url)}" alt="" />`;
+      document.getElementById('starsSelfAva').innerHTML = `<img src="${escapeHtml(tgUser.photo_url)}" alt="" />`;
+      document.getElementById('premSelfAva').innerHTML = `<img src="${escapeHtml(tgUser.photo_url)}" alt="" />`;
     } else {
       const ch = getUserName().charAt(0).toUpperCase();
       document.getElementById('userAvatar').textContent = ch;
@@ -2600,27 +2549,13 @@ function escapeHtml(v) {
 
     function applySortList(list) {
       const arr = [...list];
-      if (currentSortMode === 'asc') {
-        return arr.sort((a, b) => a.uzsPerDay - b.uzsPerDay);
-      }
-      if (currentSortMode === 'desc') {
-        return arr.sort((a, b) => b.uzsPerDay - a.uzsPerDay);
-      }
-      if (currentSortMode === 'attractive') {
-        return arr.sort((a, b) => getAttractiveScore(b) - getAttractiveScore(a) || b.uzsPerDay - a.uzsPerDay);
-      }
-      if (currentSortMode === 'attractive_asc') {
-        return arr.sort((a, b) => getAttractiveScore(b) - getAttractiveScore(a) || a.uzsPerDay - b.uzsPerDay);
-      }
-      if (currentSortMode === 'attractive_desc') {
-        return arr.sort((a, b) => getAttractiveScore(b) - getAttractiveScore(a) || b.uzsPerDay - a.uzsPerDay);
-      }
-      if (currentSortMode === 'popular') {
-        return arr.sort((a, b) => (b.uzsPerDay * (b.category === 'gifts' ? 1.2 : 1)) - (a.uzsPerDay * (a.category === 'gifts' ? 1.2 : 1)));
-      }
-      if (currentSortMode === 'newest') {
-        return arr.reverse();
-      }
+      if (currentSortMode === 'asc') return arr.sort((a, b) => a.uzsPerDay - b.uzsPerDay);
+      if (currentSortMode === 'desc') return arr.sort((a, b) => b.uzsPerDay - a.uzsPerDay);
+      if (currentSortMode === 'attractive') return arr.sort((a, b) => getAttractiveScore(b) - getAttractiveScore(a) || b.uzsPerDay - a.uzsPerDay);
+      if (currentSortMode === 'attractive_asc') return arr.sort((a, b) => getAttractiveScore(b) - getAttractiveScore(a) || a.uzsPerDay - b.uzsPerDay);
+      if (currentSortMode === 'attractive_desc') return arr.sort((a, b) => getAttractiveScore(b) - getAttractiveScore(a) || b.uzsPerDay - a.uzsPerDay);
+      if (currentSortMode === 'popular') return arr.sort((a, b) => (b.uzsPerDay * (b.category === 'gifts' ? 1.2 : 1)) - (a.uzsPerDay * (a.category === 'gifts' ? 1.2 : 1)));
+      if (currentSortMode === 'newest') return arr.reverse();
       const high = arr.filter(x => x.uzsPerDay >= 3000);
       const mid = arr.filter(x => x.uzsPerDay >= 700 && x.uzsPerDay < 3000);
       const low = arr.filter(x => x.uzsPerDay < 700);
@@ -2657,6 +2592,7 @@ function escapeHtml(v) {
       resetAndRender();
       showToast('Sıralama: Aralash');
     }
+
     let userBalance = 0;
     let serviceFeeUzs = 2200;
     let botUsername = '';
@@ -2724,7 +2660,7 @@ function escapeHtml(v) {
       const gSub = document.getElementById('displayGuideBtnSub');
       const gTitle = document.getElementById('displayGuideBtnText');
       if (gTitle) gTitle.textContent = currentLang === 'ru' ? 'Как подключить?' : 'Qanday ulanadi?';
-      if (gSub) gSub.textContent = currentLang === 'ru' ? 'Видео-инструкция: как поставить NFT и @username в профиль' : "Video qo'llanma: NFT va @username ni profilga qo'yish";
+      if (gSub) gSub.textContent = currentLang === 'ru' ? 'Инструкция: как поставить NFT и @username в профиль' : "Qo'llanma: NFT va @username ni profilga qo'yish";
 
       document.getElementById('topTitle').textContent = tr.topTitle;
       document.getElementById('topSub').textContent = tr.topSub;
@@ -2762,11 +2698,8 @@ function escapeHtml(v) {
       document.getElementById('premRefund').textContent = tr.premRefund;
 
       const noteEl = document.getElementById('premOneMonthNote');
-      if (selectedPremKey === '1m') {
-        noteEl.innerHTML = tr.prem1mNote;
-      } else {
-        noteEl.innerHTML = tr.premOtherNote(tr.premLabels[selectedPremKey]);
-      }
+      if (selectedPremKey === '1m') noteEl.innerHTML = tr.prem1mNote;
+      else noteEl.innerHTML = tr.premOtherNote(tr.premLabels[selectedPremKey]);
 
       document.getElementById('balTitle').textContent = tr.balTitle;
       document.getElementById('balSub').textContent = currentLang === 'ru' ? 'Выберите сумму и откройте реквизиты карты' : "Summani tanlang va karta ma'lumotlarini ochish uchun bosing";
@@ -2932,10 +2865,10 @@ function escapeHtml(v) {
       listEl.innerHTML = arr.map(item => `
         <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #202636;gap:8px;">
           <div>
-            <b style="font-size:12.5px;color:#fff;display:block;">${item.label}</b>
-            <small style="font-size:11px;color:#94a3b8;">${item.time}</small>
+            <b style="font-size:12.5px;color:#fff;display:block;">${escapeHtml(item.label)}</b>
+            <small style="font-size:11px;color:#94a3b8;">${escapeHtml(item.time)}</small>
           </div>
-          <span class="status-pill-wait">${item.costText}</span>
+          <span class="status-pill-wait">${escapeHtml(item.costText)}</span>
         </div>
       `).join('');
     }
@@ -2976,8 +2909,8 @@ function escapeHtml(v) {
         return true;
       });
       grid.innerHTML = list.map(g => `
-        <div class="sleek-gift-card" onclick="pickSleekGiftToMarket('${g.name}')">
-          <div style="font-size:46px;line-height:1.1;">${g.art}</div>
+        <div class="sleek-gift-card" onclick="pickSleekGiftToMarket('${escapeHtml(g.name)}')">
+          <div style="font-size:46px;line-height:1.1;">${escapeHtml(g.art)}</div>
           <div class="sleek-gift-badge">${fmtUzs(g.price)}</div>
           <div style="font-size:11px;color:#f59e0b;font-weight:700;margin-top:6px;">★ ${g.stars} Stars</div>
         </div>
@@ -3052,6 +2985,8 @@ function escapeHtml(v) {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             userId,
+            userName: getUserName(),
+            username: tgUser.username || '',
             type: 'Telegram Gift',
             target,
             amountLabel: `${gObj.name} (${gObj.stars} Stars)`,
@@ -3140,10 +3075,10 @@ function escapeHtml(v) {
         if (x.category === 'gifts' && x.collection) cols.add(x.collection);
         if (x.backdrop) bgs.add(x.backdrop);
       });
-      colSel.innerHTML = `<option value="">${tr.colAll}</option>` +
-        Array.from(cols).sort().map(c => `<option value="${c}">${c}</option>`).join('');
-      bgSel.innerHTML = `<option value="">${tr.bgAll}</option>` +
-        Array.from(bgs).sort().map(b => `<option value="${b}">${b}</option>`).join('');
+      colSel.innerHTML = `<option value="">${escapeHtml(tr.colAll)}</option>` +
+        Array.from(cols).sort().map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+      bgSel.innerHTML = `<option value="">${escapeHtml(tr.bgAll)}</option>` +
+        Array.from(bgs).sort().map(b => `<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`).join('');
 
       if (prevCol) colSel.value = prevCol;
       if (prevBg) bgSel.value = prevBg;
@@ -3155,27 +3090,29 @@ function escapeHtml(v) {
       let typeBadge = '🎁';
       if (item.category === 'usernames') {
         typeBadge = '@';
-        mediaHtml = `<div class="ton-card-art"><div class="ton-chip">${item.name}</div></div>`;
+        mediaHtml = `<div class="ton-card-art"><div class="ton-chip">${escapeHtml(item.name)}</div></div>`;
       } else if (item.category === 'numbers') {
         typeBadge = '#';
-        mediaHtml = `<div class="ton-card-art num"><div class="ton-chip">${item.name}</div></div>`;
+        mediaHtml = `<div class="ton-card-art num"><div class="ton-chip">${escapeHtml(item.name)}</div></div>`;
       } else {
-        mediaHtml = `<img src="${item.img}" loading="lazy" onerror="this.onerror=null;this.src='${item.fallbackImg || ''}'" alt="" />`;
+        const safeImg = escapeHtml(item.img || '');
+        const safeFb = escapeHtml(item.fallbackImg || '');
+        mediaHtml = `<img src="${safeImg}" loading="lazy" onerror="this.onerror=null;this.src='${safeFb}'" alt="" />`;
       }
       const subText = item.category === 'gifts'
         ? (item.backdrop || item.collection || 'Gift')
         : (item.category === 'usernames' ? tr.subUsername : tr.subNumber);
 
       return `
-        <div class="nft-card" onclick="openNftModal('${item.id}')">
+        <div class="nft-card" onclick="openNftModal('${escapeHtml(item.id)}')">
           <div class="nft-media">
             ${mediaHtml}
             <div class="badge-check">✓</div>
             <div class="badge-type">${typeBadge}</div>
-            <div class="badge-new">${tr.badgeNew}</div>
+            <div class="badge-new">${escapeHtml(tr.badgeNew)}</div>
           </div>
-          <div class="nft-title">${item.name}</div>
-          <div class="nft-sub">${subText}</div>
+          <div class="nft-title">${escapeHtml(item.name)}</div>
+          <div class="nft-sub">${escapeHtml(subText)}</div>
           <div class="nft-foot">
             <div class="price-pill">${fmtUzs(item.uzsPerDay)}</div>
             <div class="clock-pill">
@@ -3457,7 +3394,15 @@ function escapeHtml(v) {
       const res = await fetch('/api/service-order', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ userId, type: 'Telegram Stars', target, amountLabel: selectedStars + ' Stars', costUzs })
+        body: JSON.stringify({
+          userId,
+          userName: getUserName(),
+          username: tgUser.username || '',
+          type: 'Telegram Stars',
+          target,
+          amountLabel: selectedStars + ' Stars',
+          costUzs
+        })
       });
       const data = await res.json();
       if (!data.ok) return showToast(data.error);
@@ -3476,11 +3421,8 @@ function escapeHtml(v) {
       btn.classList.add('active');
       document.getElementById('premBuyBtn').textContent = tr.premBuyBtn(fmtUzs(cost));
       const noteEl = document.getElementById('premOneMonthNote');
-      if (key === '1m') {
-        noteEl.innerHTML = tr.prem1mNoteSelected;
-      } else {
-        noteEl.innerHTML = tr.premOtherNote(tr.premLabels[key]);
-      }
+      if (key === '1m') noteEl.innerHTML = tr.prem1mNoteSelected;
+      else noteEl.innerHTML = tr.premOtherNote(tr.premLabels[key]);
       refreshAlerts();
     }
     async function orderPrem() {
@@ -3495,7 +3437,15 @@ function escapeHtml(v) {
       const res = await fetch('/api/service-order', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ userId, type: 'Telegram Premium', target, amountLabel: uzLabel, costUzs: selectedPremCost })
+        body: JSON.stringify({
+          userId,
+          userName: getUserName(),
+          username: tgUser.username || '',
+          type: 'Telegram Premium',
+          target,
+          amountLabel: uzLabel,
+          costUzs: selectedPremCost
+        })
       });
       const data = await res.json();
       if (!data.ok) return showToast(data.error);
@@ -3558,12 +3508,8 @@ function escapeHtml(v) {
           ? '⚡ Реквизиты для оплаты готовы'
           : "⚡ To'lov Karta Ma'lumotlari Tayyor";
       }
-      if (document.getElementById('cardNumText')) {
-        document.getElementById('cardNumText').textContent = cardNum;
-      }
-      if (document.getElementById('cardHolderText')) {
-        document.getElementById('cardHolderText').textContent = cardHolder;
-      }
+      if (document.getElementById('cardNumText')) document.getElementById('cardNumText').textContent = cardNum;
+      if (document.getElementById('cardHolderText')) document.getElementById('cardHolderText').textContent = cardHolder;
       if (document.getElementById('neonPayAmountLine')) {
         document.getElementById('neonPayAmountLine').innerHTML = currentLang === 'ru'
           ? `Пожалуйста, оплатите ровно столько: <span class="neon-pay-amount" id="neonPayExactAmount">${fmtUzs(exactSum)}</span>`
@@ -3571,7 +3517,8 @@ function escapeHtml(v) {
       }
       if (payBox) {
         payBox.style.display = 'block';
-        payBox.classList.add('show'); payBox.classList.add('neon-pay-instruction');
+        payBox.classList.add('show');
+        payBox.classList.add('neon-pay-instruction');
         payBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       }
     }
@@ -3600,9 +3547,9 @@ function escapeHtml(v) {
 
     function renderLeaderAvatarHtml(u) {
       const url = resolveLeaderAvatar(u);
-      const initial = (u.name || 'U').charAt(0).toUpperCase();
+      const initial = escapeHtml((u.name || 'U').charAt(0).toUpperCase());
       if (url) {
-        return `<div class="pod-ava-inner"><img src="${url}" alt="" onerror="this.parentElement.textContent='${initial}'" /></div>`;
+        return `<div class="pod-ava-inner"><img src="${escapeHtml(url)}" alt="" onerror="this.parentElement.textContent='${initial}'" /></div>`;
       }
       return `<div class="pod-ava-inner">${initial}</div>`;
     }
@@ -3616,7 +3563,7 @@ function escapeHtml(v) {
         const list = (data.top || []).map(u => ({ ...u, totalSpent: Math.round(u.totalSpent * mult) }));
         if (list.length === 0) {
           document.getElementById('podiumGrid').innerHTML = '';
-          document.getElementById('topList').innerHTML = `<div class="panel" style="text-align:center;color:#94a3b8;padding:34px 16px;">${tr.emptyTop}</div>`;
+          document.getElementById('topList').innerHTML = `<div class="panel" style="text-align:center;color:#94a3b8;padding:34px 16px;">${escapeHtml(tr.emptyTop)}</div>`;
           return;
         }
         const p1 = list[0];
@@ -3626,20 +3573,20 @@ function escapeHtml(v) {
         document.getElementById('podiumGrid').innerHTML = `
           ${p2 ? `<div class="podium-card">
             <div class="pod-ava">${renderLeaderAvatarHtml(p2)}<span class="pod-rank" style="background:#cbd5e1;">2</span></div>
-            <b style="font-size:12px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${p2.name}</b>
+            <b style="font-size:12px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(p2.name)}</b>
             <span style="font-size:12px;font-weight:800;color:#38bdf8;">${fmtNum(p2.totalSpent)}</span>
             <small style="display:block;font-size:10px;color:#64748b;">${tr.purchasesCount(p2.rentCount)}</small>
           </div>` : '<div></div>'}
           <div class="podium-card first">
             <div style="font-size:16px;margin-bottom:2px;">👑</div>
             <div class="pod-ava">${renderLeaderAvatarHtml(p1)}<span class="pod-rank">1</span></div>
-            <b style="font-size:13px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${p1.name}</b>
+            <b style="font-size:13px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(p1.name)}</b>
             <span style="font-size:13.5px;font-weight:900;color:#fbbf24;">${fmtNum(p1.totalSpent)}</span>
             <small style="display:block;font-size:10px;color:#94a3b8;">${tr.purchasesCount(p1.rentCount)}</small>
           </div>
           ${p3 ? `<div class="podium-card">
             <div class="pod-ava">${renderLeaderAvatarHtml(p3)}<span class="pod-rank" style="background:#d97706;color:#fff;">3</span></div>
-            <b style="font-size:12px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${p3.name}</b>
+            <b style="font-size:12px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(p3.name)}</b>
             <span style="font-size:12px;font-weight:800;color:#38bdf8;">${fmtNum(p3.totalSpent)}</span>
             <small style="display:block;font-size:10px;color:#64748b;">${tr.purchasesCount(p3.rentCount)}</small>
           </div>` : '<div></div>'}
@@ -3647,9 +3594,9 @@ function escapeHtml(v) {
 
         document.getElementById('topList').innerHTML = list.slice(3).map((u, idx) => {
           const avUrl = resolveLeaderAvatar(u);
-          const initChar = (u.name || 'U').charAt(0).toUpperCase();
+          const initChar = escapeHtml((u.name || 'U').charAt(0).toUpperCase());
           const avContent = avUrl
-            ? `<img src="${avUrl}" alt="" style="width:100%;height:100%;object-fit:cover;display:block;" onerror="this.parentElement.textContent='${initChar}'" />`
+            ? `<img src="${escapeHtml(avUrl)}" alt="" style="width:100%;height:100%;object-fit:cover;display:block;" onerror="this.parentElement.textContent='${initChar}'" />`
             : initChar;
           return `
           <div class="top-row">
@@ -3657,7 +3604,7 @@ function escapeHtml(v) {
               <span style="width:20px;font-size:12px;font-weight:800;color:#64748b;">${idx + 4}</span>
               <div style="width:34px;height:34px;border-radius:999px;background:linear-gradient(135deg,#6366f1,#ec4899);overflow:hidden;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;">${avContent}</div>
               <div>
-                <b style="font-size:13px;display:block;">${u.name}</b>
+                <b style="font-size:13px;display:block;">${escapeHtml(u.name)}</b>
                 <small style="font-size:11px;color:#64748b;">${tr.purchasesCount(u.rentCount)}</small>
               </div>
             </div>
@@ -3736,12 +3683,12 @@ function escapeHtml(v) {
       document.getElementById('refCountVal').textContent = Math.max(finalRefCount, refs.length);
       document.getElementById('refEarnedVal').textContent = fmtUzs(finalRefEarned);
       document.getElementById('refList').innerHTML = refs.length === 0
-        ? `<p style="font-size:13px;color:#64748b;">${tr.noRefs}</p>`
+        ? `<p style="font-size:13px;color:#64748b;">${escapeHtml(tr.noRefs)}</p>`
         : refs.map(r => `
           <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #202636;">
             <div>
-              <b style="font-size:13px;display:block;">${r.name}</b>
-              <small style="font-size:11px;color:#64748b;">${tr.spentLabel} ${fmtUzs(r.totalSpent)}</small>
+              <b style="font-size:13px;display:block;">${escapeHtml(r.name)}</b>
+              <small style="font-size:11px;color:#64748b;">${escapeHtml(tr.spentLabel)} ${fmtUzs(r.totalSpent)}</small>
             </div>
             <b style="font-size:13px;color:#34d399;">+${fmtUzs(r.earnedFromUser)}</b>
           </div>
@@ -3750,7 +3697,7 @@ function escapeHtml(v) {
       const rList = data.rentals || [];
       myRentalsCache = rList;
       document.getElementById('rentalsList').innerHTML = rList.length === 0
-        ? `<div class="panel" style="text-align:center;color:#64748b;padding:32px 16px;">${tr.noRentals}</div>`
+        ? `<div class="panel" style="text-align:center;color:#64748b;padding:32px 16px;">${escapeHtml(tr.noRentals)}</div>`
         : rList.map(r => {
           const isConnected = r.deliveryStatus === 'connected';
           const badgeHtml = isConnected
@@ -3769,21 +3716,21 @@ function escapeHtml(v) {
           const isNum = String(r.name || '').startsWith('+888') || catItem.category === 'numbers';
           const isUser = String(r.name || '').startsWith('@') || catItem.category === 'usernames';
           const thumbHtml = imgUrl
-            ? `<img src="${imgUrl}" loading="lazy" onerror="this.onerror=null;${fallbackUrl ? `this.src='${fallbackUrl}'` : `this.parentElement.innerHTML='<div class=\\'rc-thumb-ton\\'>🎁</div>'`}" alt="" />`
+            ? `<img src="${escapeHtml(imgUrl)}" loading="lazy" onerror="this.onerror=null;${fallbackUrl ? `this.src='${escapeHtml(fallbackUrl)}'` : `this.parentElement.innerHTML='<div class=\\'rc-thumb-ton\\'>🎁</div>'`}" alt="" />`
             : `<div class="rc-thumb-ton ${isNum ? 'num' : ''}">${isNum ? '#' : (isUser ? '@' : '🎁')}</div>`;
 
           return `
-          <div class="rental-card-sleek" onclick="openRentalDetail('${r.id}')">
+          <div class="rental-card-sleek" onclick="openRentalDetail('${escapeHtml(r.id)}')">
             <div class="rc-top">
               <div class="rc-title-wrap">
                 <div class="rc-thumb">${thumbHtml}</div>
-                <div class="rc-title">${r.name}</div>
+                <div class="rc-title">${escapeHtml(r.name)}</div>
               </div>
               ${badgeHtml}
             </div>
             <div class="rc-meta-row">
               <div class="rc-meta-left">
-                <span>${r.days} ${tr.daysUnit}</span>
+                <span>${r.days} ${escapeHtml(tr.daysUnit)}</span>
                 <span>•</span>
                 <b>${fmtUzs(r.totalCost)}</b>
               </div>
@@ -3793,7 +3740,7 @@ function escapeHtml(v) {
               <div class="rc-progress-fill ${isConnected ? '' : 'wait'}" style="width:${pct}%"></div>
             </div>
             <div class="rc-foot">
-              <span class="rc-addr">TON: ${addrText}</span>
+              <span class="rc-addr">TON: ${escapeHtml(addrText)}</span>
               <span class="rc-manage">${currentLang === 'ru' ? 'Управлять' : 'Boshqarish'} <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
             </div>
           </div>
@@ -3882,7 +3829,7 @@ function escapeHtml(v) {
         const data = await res.json();
         if (!data.ok) return showToast(data.error || t().serverErrToast);
         closeLinkModal();
-        showToast(currentLang === 'ru' ? "Ulash so'rovi yuborildi!" : "✅ Ulash so'rovi yuborildi!");
+        showToast(currentLang === 'ru' ? "Запрос на подключение отправлен!" : "✅ Ulash so'rovi yuborildi!");
         loadUser();
       } catch (e) {
         showToast(t().serverErrToast);
@@ -3892,34 +3839,6 @@ function escapeHtml(v) {
     let myRentalsCache = [];
     let activeRentalObj = null;
     let selectedExtendDays = 1;
-
-    function formatDetailedCountdown(expiresAt) {
-      const diff = Math.max(0, Number(expiresAt || 0) - Date.now());
-      if (diff <= 0) {
-        return currentLang === 'ru' ? 'Время вышло' : 'Vaqt tugadi';
-      }
-      const days = Math.floor(diff / 86400000);
-      const hours = Math.floor((diff % 86400000) / 3600000);
-      const mins = Math.floor((diff % 3600000) / 60000);
-      const secs = Math.floor((diff % 60000) / 1000);
-      if (currentLang === 'ru') {
-        return `${days}д ${hours}ч ${mins}м ${secs}с`;
-      }
-      return `${days} kun ${hours} soat ${mins} daq ${secs} son`;
-    }
-
-    function formatTimeLeft(expiresAt) {
-      const diff = Number(expiresAt || 0) - Date.now();
-      if (diff <= 0) return currentLang === 'ru' ? 'Срок истёк' : 'Muddati tugagan';
-      const days = Math.floor(diff / 86400000);
-      const hours = Math.floor((diff % 86400000) / 3600000);
-      const mins = Math.floor((diff % 3600000) / 60000);
-      const secs = Math.floor((diff % 60000) / 1000);
-      if (currentLang === 'ru') {
-        return `${days}д ${hours}ч ${mins}м ${secs}с`;
-      }
-      return `${days} kun ${hours} soat ${mins} daq ${secs} son`;
-    }
 
     function renderSplitClockHtml(expiresAt) {
       const diff = Number(expiresAt || 0) - Date.now();
@@ -4008,43 +3927,60 @@ function escapeHtml(v) {
 
     function closeRentalDetailModal() {
       document.getElementById('rentalDetailModal').classList.remove('open');
+      activeRentalObj = null;
     }
 
-    function pickExtendDays(d, btn) {
-      selectedExtendDays = d;
+    function pickExtendDays(days, btn) {
+      if (!activeRentalObj) return;
+      selectedExtendDays = days;
       document.querySelectorAll('#rdExtGrid .rm-ext-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      if (activeRentalObj) {
-        const cost = getDailyRate(activeRentalObj) * d;
-        document.getElementById('rdExtendBtn').textContent = currentLang === 'ru'
-          ? `Продлить на +${d} дн. (${fmtUzs(cost)})`
-          : `+${d} kun uzaytirish (${fmtUzs(cost)})`;
-      }
+      if (btn) btn.classList.add('active');
+      const cost = getDailyRate(activeRentalObj) * days;
+      const tr = t();
+      document.getElementById('rdExtendBtn').textContent = currentLang === 'ru'
+        ? `Продлить на +${days} ${tr.daysUnit} (${fmtUzs(cost)})`
+        : `+${days} ${tr.daysUnit} uzaytirish (${fmtUzs(cost)})`;
     }
 
     async function submitRentalExtend() {
       if (!activeRentalObj) return;
+      const cost = getDailyRate(activeRentalObj) * selectedExtendDays;
+      if (userBalance < cost) {
+        closeRentalDetailModal();
+        return goTopupWithAlert(cost);
+      }
+      const btn = document.getElementById('rdExtendBtn');
+      if (btn) btn.disabled = true;
       try {
         const res = await fetch('/api/rentals/extend', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ userId, rentalId: activeRentalObj.id, addDays: selectedExtendDays })
+          body: JSON.stringify({ userId, rentalId: activeRentalObj.id, days: selectedExtendDays })
         });
         const data = await res.json();
         if (!data.ok) return showToast(data.error || t().serverErrToast);
-        showToast(currentLang === 'ru'
-          ? `✅ Аренда продлена на +${selectedExtendDays} дн.!`
-          : `✅ Muddat +${selectedExtendDays} kunga uzaytirildi!`);
+        if (data.user) {
+          userBalance = data.user.balance;
+          document.getElementById('userBalance').textContent = fmtNum(userBalance);
+        }
         closeRentalDetailModal();
-        loadUser();
-      } catch (e) { showToast(t().serverErrToast); }
+        showToast(currentLang === 'ru' ? `✅ Аренда продлена на +${selectedExtendDays} дн.!` : `✅ Ijara +${selectedExtendDays} kunga uzaytirildi!`);
+        await loadUser();
+      } catch (e) {
+        showToast(t().serverErrToast);
+      } finally {
+        if (btn) btn.disabled = false;
+      }
     }
 
     async function submitRentalLinkFromDetail() {
       if (!activeRentalObj) return;
-      const val = document.getElementById('rdLinkInput').value.trim();
-      if (!val) return showToast(currentLang === 'ru' ? 'Введите TON адрес или ссылку' : 'TON manzil yoki ulash linkini kiriting');
+      const val = (document.getElementById('rdLinkInput').value || '').trim();
+      if (!val) return showToast(currentLang === 'ru' ? 'Введите TON-адрес или ссылку' : 'TON manzil yoki havolani kiriting');
+      const btn = document.getElementById('rdSaveLinkBtn');
+      if (btn) btn.disabled = true;
       try {
+        localStorage.setItem('frent_ton_addr', val);
         const res = await fetch('/api/rentals/link', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -4052,234 +3988,108 @@ function escapeHtml(v) {
         });
         const data = await res.json();
         if (!data.ok) return showToast(data.error || t().serverErrToast);
-        localStorage.setItem('frent_ton_addr', val);
-        showToast(currentLang === 'ru'
-          ? '✅ Адрес / ссылка обновлены и отправлены админу!'
-          : '✅ Manzil / link yangilandi va adminga yuborildi!');
         closeRentalDetailModal();
-        loadUser();
-      } catch (e) { showToast(t().serverErrToast); }
+        showToast(currentLang === 'ru' ? '✅ Адрес / ссылка обновлены!' : '✅ Manzil / link yangilandi!');
+        await loadUser();
+      } catch (e) {
+        showToast(t().serverErrToast);
+      } finally {
+        if (btn) btn.disabled = false;
+      }
     }
 
-    applyTranslations();
-    loadUser();
-    loadCatalog();
-    if (initialTab) {
-      openPage(initialTab);
-    }
-  
-    
-    function renderDisplayGuide() {
-      const isRu = currentLang === 'ru';
-      const titleEl = document.getElementById('dgTitle');
-      const subEl = document.getElementById('dgSub');
-      const videoBtnText = document.getElementById('dgVideoBtnText');
-      const stepsEl = document.getElementById('dgSteps');
-      if (!stepsEl) return;
+    const DISPLAY_GUIDE_STEPS = {
+      uz: [
+        {
+          title: "Telegram Sozlamalarini oching",
+          desc: "Pastki o'ng burchakdagi Settings (Sozlamalar) bo'limiga kiring.",
+          path: "Settings"
+        },
+        {
+          title: "My Profile bo'limiga o'ting",
+          desc: "Profil menyusidan shaxsiy sahifangizni oching.",
+          path: "Settings → My Profile"
+        },
+        {
+          title: "NFT Gift / Username ni tanlang",
+          desc: "Ijaraga olingan NFT sovg'ani yoki @username ni bosing.",
+          path: "My Profile → Gifts / Username"
+        },
+        {
+          title: "Display / Set as Profile ga bosing",
+          desc: "Tasdiqlang — NFT va @username profilingizda ko'rinadi.",
+          path: "Display on Profile"
+        }
+      ],
+      ru: [
+        {
+          title: "Откройте настройки Telegram",
+          desc: "Перейдите в раздел «Настройки» в правом нижнем углу.",
+          path: "Настройки"
+        },
+        {
+          title: "Перейдите в «Мой профиль»",
+          desc: "Откройте страницу вашего профиля в меню.",
+          path: "Настройки → Мой профиль"
+        },
+        {
+          title: "Выберите NFT-подарок или @username",
+          desc: "Нажмите на арендованный NFT-подарок или имя пользователя.",
+          path: "Мой профиль → Подарки / Username"
+        },
+        {
+          title: "Нажмите «Отображать в профиле»",
+          desc: "Подтвердите выбор — NFT и @username появятся в профиле.",
+          path: "Display on Profile"
+        }
+      ]
+    };
 
-      if (titleEl) titleEl.textContent = isRu ? 'Как подключить?' : 'Qanday ulanadi?';
-      if (subEl) subEl.textContent = isRu
-        ? 'Пошаговая инструкция по аренде и отображению NFT в Telegram'
-        : "NFT'ni ijaraga olish va Telegram profilida ko'rsatish ketma-ketligi";
-      if (videoBtnText) videoBtnText.textContent = isRu
+    function openDisplayGuide() {
+      const steps = DISPLAY_GUIDE_STEPS[currentLang] || DISPLAY_GUIDE_STEPS.uz;
+      document.getElementById('dgTitle').textContent = currentLang === 'ru' ? 'Как подключить?' : 'Qanday ulanadi?';
+      document.getElementById('dgSub').textContent = currentLang === 'ru'
+        ? 'Пошаговая инструкция для NFT и @username'
+        : "NFT va @username ni profilga qo'yish bo'yicha qadamlar";
+      document.getElementById('dgVideoBtnText').textContent = currentLang === 'ru'
         ? 'Открыть видео-инструкцию (Telegram)'
         : "Video qo'llanmani ochish (Telegram)";
 
-      const steps = isRu ? [
-        {
-          n: '1',
-          t: 'Выберите понравившийся NFT',
-          d: 'В каталоге FRENT Market выберите нужный NFT-подарок, @username или номер.',
-          p: 'Каталог → Выбор NFT'
-        },
-        {
-          n: '2',
-          t: 'Укажите кошелёк и арендуйте',
-          d: 'При оформлении аренды введите ваш TON-кошелёк (Tonkeeper / Gram Wallet) и нажмите кнопку аренды.',
-          p: 'Кошелёк → Арендовать'
-        },
-        {
-          n: '3',
-          t: 'Перейдите по ссылке Marketapp',
-          d: 'Откройте раздел арендованных подарков по прямой ссылке:',
-          p: 'Rent → My Rented → Gifts',
-          link: 'https://marketapp.org/rent/?tab=rented&subtab=gifts&view=list',
-          linkText: 'Открыть marketapp.org (My Rented) →'
-        },
-        {
-          n: '4',
-          t: 'TON Connect и Display on Telegram',
-          d: 'Подключите привязанный кошелёк через TON Connect и нажмите «Display on Telegram».',
-          p: 'TON Connect → Display on Telegram'
-        }
-      ] : [
-        {
-          n: '1',
-          t: "Yoqqan NFT ni tanlang",
-          d: "Katalogdan o'zingizga yoqqan NFT sovg'a, @username yoki raqamni tanlang.",
-          p: "Katalog → NFT tanlash"
-        },
-        {
-          n: '2',
-          t: "Hamyoningizni kiriting va ijaraga oling",
-          d: "Ijaraga olishda TON hamyon manzilingizni (Tonkeeper / Gram Wallet) kiriting va ijarani tasdiqlang.",
-          p: "Wallet → Ijaraga olish"
-        },
-        {
-          n: '3',
-          t: "Marketapp sahifasiga kiring",
-          d: "Quyidagi manzilni oching:",
-          p: "Rent → My Rented → Gifts",
-          link: 'https://marketapp.org/rent/?tab=rented&subtab=gifts&view=list',
-          linkText: "marketapp.org (My Rented) ni ochish →"
-        },
-        {
-          n: '4',
-          t: "TON Connect va Display on Telegram",
-          d: "Ulagan hamyoningiz bilan TON Connect qiling va «Display on Telegram» tugmasini bosing.",
-          p: "TON Connect → Display on Telegram"
-        }
-      ];
-
-      stepsEl.innerHTML = steps.map((s) => `
+      const wrap = document.getElementById('dgSteps');
+      wrap.innerHTML = steps.map((s, i) => `
         <div class="guide-step-card">
-          <div class="guide-step-num">${s.n}</div>
+          <div class="guide-step-num">${i + 1}</div>
           <div class="guide-step-body">
-            <div class="guide-step-title">${escapeHtml(s.t)}</div>
-            <div class="guide-step-desc">${escapeHtml(s.d)}</div>
-            ${s.link ? `<a class="guide-step-link" href="${s.link}" target="_blank" rel="noopener noreferrer">${escapeHtml(s.linkText)}</a>` : ''}
-            <div class="guide-step-pill">${escapeHtml(s.p)}</div>
+            <b>${escapeHtml(s.title)}</b>
+            <small>${escapeHtml(s.desc)}</small>
+            <span class="guide-path-pill">${escapeHtml(s.path)}</span>
           </div>
         </div>
+        ${i < steps.length - 1 ? '<div class="guide-arrow-down">↓</div>' : ''}
       `).join('');
-    }
-      ] : [
-        {
-          n: '1',
-          t: 'TON hamyonni kiriting va ijaraga oling',
-          d: 'Ijara olishda TON hamyon manzilingizni (Tonkeeper / Gram Wallet) kiriting va «Ijaraga olish» tugmasini bosing — sovg‘a avtomatik yuboriladi.',
-          p: 'Gift tanlash → TON hamyon → Ijaraga olish'
-        },
-        {
-          n: '2',
-          t: 'marketapp.org saytida hamyonni ulang',
-          d: 'marketapp.org saytiga kiring va o‘sha TON hamyoningizni TON Connect orqali ulang.',
-          p: 'marketapp.org → TON Connect'
-        },
-        {
-          n: '3',
-          t: 'My Rented bo‘limiga kiring',
-          d: 'Quyidagi havola orqali ijaraga olingan giftlaringiz ro‘yxatini oching:',
-          p: 'Rent → My Rented → Gifts',
-          link: 'https://marketapp.org/rent/?tab=rented&subtab=gifts&view=list',
-          linkText: "Marketapp'da My Rented ni ochish →"
-        },
-        {
-          n: '4',
-          t: 'Display on Telegram tugmasini bosing',
-          d: 'Ijaraga olingan NFT ostidagi «Display on Telegram» tugmasini bosing — sovg‘a darhol Telegram profilingizda ko‘rinadi!',
-          p: 'Display on Telegram → Tayyor ✓'
-        }
-      ];
 
-      stepsEl.innerHTML = steps.map((s, idx) => `
-        <div class="guide-step-card">
-          <div class="guide-step-num">${s.n}</div>
-          <div class="guide-step-body">
-            <b>${s.t}</b>
-            <small>${s.d}</small>
-            ${s.link ? `<button type="button" onclick="openExternalUrl('${s.link}')" style="margin-top:7px;width:100%;padding:8px 10px;border-radius:10px;border:1px solid rgba(56,189,248,0.5);background:rgba(56,189,248,0.16);color:#e0f2fe;font-size:12px;font-weight:700;cursor:pointer;text-align:center;">${s.linkText}</button>` : ''}
-            <span class="guide-path-pill">${s.p}</span>
-          </div>
-        </div>
-        ${idx < steps.length - 1 ? '<div class="guide-arrow-down">↓</div>' : ''}
-      `).join('');
-    }
-
-    function openExternalUrl(url) {
-      const tgApp = window.Telegram && window.Telegram.WebApp;
-      if (tgApp && typeof tgApp.openLink === 'function') {
-        tgApp.openLink(url);
-        return;
-      }
-      window.open(url, '_blank');
-    }
-
-    function openDisplayGuide() {
-      renderDisplayGuide();
-      const m = document.getElementById('displayGuideModal');
-      if (m) m.classList.add('open');
+      document.getElementById('displayGuideModal').classList.add('open');
     }
 
     function closeDisplayGuide() {
-      const m = document.getElementById('displayGuideModal');
-      if (m) m.classList.remove('open');
+      document.getElementById('displayGuideModal').classList.remove('open');
     }
 
     function openDisplayGuideVideo() {
-      const existing = document.getElementById('guideImageOverlay');
-      if (existing) existing.remove();
-
-      const isRu = typeof currentLang !== 'undefined' && currentLang === 'ru';
-      const overlay = document.createElement('div');
-      overlay.id = 'guideImageOverlay';
-      overlay.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(3,6,12,0.97);backdrop-filter:blur(10px);display:flex;flex-direction:column;padding:10px;';
-
-      overlay.innerHTML = `
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 4px 10px;">
-          <div style="color:#e2e8f0;font-size:13px;font-weight:700;">
-            ${isRu ? 'Видео-инструкция (полный размер)' : "Video qo'llanma (to'liq o'lcham)"}
-          </div>
-          <div style="display:flex;gap:8px;">
-            <button type="button" id="guideZoomBtn" style="height:34px;padding:0 12px;border-radius:999px;background:rgba(56,189,248,0.18);border:1px solid rgba(56,189,248,0.5);color:#7dd3fc;font-size:12px;font-weight:700;cursor:pointer;">100% / 150%</button>
-            <button type="button" onclick="document.getElementById('guideImageOverlay').remove()" style="width:34px;height:34px;border-radius:999px;background:rgba(56,189,248,0.22);border:1px solid rgba(56,189,248,0.55);color:#fff;font-size:16px;font-weight:700;cursor:pointer;">✕</button>
-          </div>
-        </div>
-        <div id="guideImgScroll" style="flex:1;width:100%;overflow:auto;border-radius:14px;border:1px solid rgba(56,189,248,0.35);background:#050b16;-webkit-overflow-scrolling:touch;">
-          <img id="guideZoomImg" src="frent_video_guide_1080x1920.png" alt="Video qo'llanma" style="width:100%;max-width:none;height:auto;display:block;transition:width 0.18s ease;" />
-        </div>
-      `;
-
-      overlay.addEventListener('click', (e) => {
-        if (e.target === overlay) overlay.remove();
-      });
-
-      document.body.appendChild(overlay);
-
-      let zoomed = false;
-      const zoomBtn = document.getElementById('guideZoomBtn');
-      const zoomImg = document.getElementById('guideZoomImg');
-      if (zoomBtn && zoomImg) {
-        zoomBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          zoomed = !zoomed;
-          zoomImg.style.width = zoomed ? '150%' : '100%';
-          zoomBtn.textContent = zoomed ? '150% (Fit)' : '100% / 150%';
-        });
-      }
+      const url = 'https://t.me/frentmarket';
+      if (tg && tg.openTelegramLink) tg.openTelegramLink(url);
+      else window.open(url, '_blank');
     }
-  </script>
 
-    <script>
-      (function() {
-        function hideSplashSafe() {
-          var s = document.getElementById('splash');
-          if (s) {
-            s.classList.add('hide');
-            s.style.opacity = '0';
-            s.style.pointerEvents = 'none';
-            setTimeout(function(){ if (s && s.parentNode) s.style.display = 'none'; }, 300);
-          }
-        }
-        window.__splashFallbackTimer = setTimeout(hideSplashSafe, 2500);
-        window.addEventListener('DOMContentLoaded', function() {
-          setTimeout(hideSplashSafe, 1200);
-        });
-        window.addEventListener('error', function() {
-          hideSplashSafe();
-        });
-      })();
-    </script>
-    
+    applyTranslations();
+    loadCatalog();
+    loadUser();
+    setInterval(loadUser, 12000);
+    if (initialTab === 'services') openPage('services');
+    else if (initialTab === 'rentals') openPage('rentals');
+    else if (initialTab === 'balance') openPage('balance');
+    else if (initialTab === 'top') openPage('top');
+    else if (initialTab === 'friends') openPage('friends');
+  </script>
 </body>
 </html>
