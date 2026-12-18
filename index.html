@@ -1189,6 +1189,48 @@ html, body {
 }
 
   </style>
+
+<style id="frent-ui-polish-v7">
+  /* 1. Topbar tek satir hizalama */
+  .user-meta strong, .user-meta small { white-space: nowrap !important; }
+  .user-pill { gap: 8px !important; }
+
+  /* 2. Bozor NFT kartlari daha dengeli ve kompakt */
+  .nft-grid { gap: 8px !important; padding: 0 12px !important; }
+  .nft-card { padding: 6px !important; border-radius: 16px !important; }
+  .nft-media { border-radius: 12px !important; margin-bottom: 6px !important; }
+  .badge-new { font-size: 9.5px !important; padding: 2px 7px !important; bottom: 6px !important; left: 6px !important; }
+  .nft-title { font-size: 12.5px !important; }
+  .nft-sub { font-size: 10.5px !important; padding-bottom: 6px !important; }
+  .price-pill { font-size: 10.5px !important; padding: 4px 9px !important; }
+
+  /* 3. Ijaralarim sayaclari TEK SATIR yatay kapsul */
+  .rc-meta-row { flex-wrap: nowrap !important; gap: 6px !important; align-items: center !important; }
+  .rc-clock-box, .rc-timer-grid {
+    display: inline-flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    gap: 3px !important;
+    padding: 4px 7px !important;
+    width: auto !important;
+    max-width: fit-content !important;
+    flex-shrink: 0 !important;
+  }
+  .rc-tbox {
+    display: inline-flex !important;
+    flex-direction: row !important;
+    align-items: baseline !important;
+    gap: 1px !important;
+    padding: 0 2px !important;
+  }
+  .rc-tnum { font-size: 11px !important; font-weight: 800 !important; line-height: 1 !important; }
+  .rc-tlbl { font-size: 9px !important; opacity: 0.8 !important; line-height: 1 !important; }
+
+  /* 4. Filtre select metin kirpma */
+  .sel-wrap select { text-overflow: ellipsis !important; padding-right: 20px !important; }
+</style>
+
 </head>
 <body>
   <div id="splash">
