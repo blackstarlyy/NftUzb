@@ -4033,30 +4033,43 @@ html, body {
     }
   
     function openDisplayGuide() {
-      const postUrl = 'https://t.me/frentmarket/6';
-      const channelUrl = 'https://t.me/frentmarket';
+      const domain = 'frentmarket';
+      const postId = '6';
+      const tgSchemeUrl = `tg://resolve?domain=${domain}&post=${postId}`;
+      const channelSchemeUrl = `tg://resolve?domain=${domain}`;
+      const webPostUrl = `https://t.me/${domain}/${postId}`;
+      const webPreviewUrl = `https://t.me/s/${domain}`;
       const tgApp = window.Telegram && window.Telegram.WebApp;
 
-      if (tgApp && typeof tgApp.openTelegramLink === 'function') {
-        try {
-          tgApp.openTelegramLink(postUrl);
+      // 1) Try native tg://resolve deep link first (bypasses WebApp message-link quirks)
+      try {
+        if (tgApp && typeof tgApp.openLink === 'function') {
+          tgApp.openLink(tgSchemeUrl);
           return;
-        } catch (e) {
-          try {
-            tgApp.openTelegramLink(channelUrl);
-            return;
-          } catch (e2) {}
         }
-      }
+      } catch (e) {}
 
-      if (tgApp && typeof tgApp.openLink === 'function') {
-        try {
-          tgApp.openLink(postUrl);
+      // 2) Fallback to WebApp openTelegramLink on channel preview / domain
+      try {
+        if (tgApp && typeof tgApp.openTelegramLink === 'function') {
+          tgApp.openTelegramLink(webPreviewUrl);
           return;
-        } catch (e) {}
-      }
+        }
+      } catch (e) {}
 
-      window.open(postUrl, '_blank', 'noopener,noreferrer');
+      // 3) Direct location / scheme fallback for mobile browsers
+      try {
+        window.location.href = tgSchemeUrl;
+        setTimeout(() => {
+          try {
+            window.location.href = channelSchemeUrl;
+          } catch (e2) {}
+        }, 450);
+        return;
+      } catch (e) {}
+
+      // 4) Last resort: external browser tab
+      window.open(webPostUrl, '_blank', 'noopener,noreferrer');
     }
 
   </script>
