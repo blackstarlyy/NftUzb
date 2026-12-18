@@ -3952,16 +3952,11 @@ html, body {
     function openDisplayGuide() {
       const url = 'https://t.me/frentmarket/6';
       const tgApp = window.Telegram && window.Telegram.WebApp;
-      if (tgApp && typeof tgApp.openLink === 'function') {
-        try {
-          tgApp.openLink(url, { try_instant_view: false });
-          return;
-        } catch (e) {}
+      if (tgApp && typeof tgApp.openTelegramLink === 'function') {
+        tgApp.openTelegramLink(url);
+        return;
       }
-      const win = window.open(url, '_blank', 'noopener,noreferrer');
-      if (!win) {
-        window.location.href = url;
-      }
+      window.location.href = url;
     }
 
   </script>
