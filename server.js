@@ -368,21 +368,26 @@ async function sendMarketappTransaction(messages) {
   return { ok: true, seqno };
 }
 
-async function verifyTxOnChain(contractAddrStr, maxChecks = 6) {
+async function verifyTxOnChain(contractAddrStr, maxChecks = 8) {
   const target = String(contractAddrStr || '').trim();
   const baseUrl = 'https://toncenter.com/api/v2/getTransactions';
   const headers = TONCENTER_API_KEY ? { 'X-API-Key': TONCENTER_API_KEY } : {};
 
   for (let i = 0; i < maxChecks; i++) {
-    await sleep(i === 0 ? 4000 : 2500);
+    await sleep(i === 0 ? 5000 : 3000);
     try {
       const url = `${baseUrl}?address=${encodeURIComponent(target)}&limit=5`;
       const resp = await fetch(url, { headers });
+      if (resp.status === 429) {
+        console.warn(`[verifyTxOnChain 429] Deneme ${i + 1}/${maxChecks}, 4000ms bekleniyor...`);
+        await sleep(4000);
+        continue;
+      }
       if (!resp.ok) continue;
       const data = await resp.json();
       const txs = (data && Array.isArray(data.result)) ? data.result : [];
       const nowSec = Math.floor(Date.now() / 1000);
-      const recent = txs.find(tx => (tx.utime || 0) >= nowSec - 45);
+      const recent = txs.find(tx => (tx.utime || 0) >= nowSec - 90);
       if (!recent) continue;
 
       const desc = recent.description || {};
@@ -397,7 +402,9 @@ async function verifyTxOnChain(contractAddrStr, maxChecks = 6) {
       if (success === true && exitCode === 0) {
         return { verified: true, bounced: false, exitCode: 0 };
       }
-    } catch (e) {}
+    } catch (e) {
+      console.warn('[verifyTxOnChain] RPC hatasi:', e.message);
+    }
   }
   return { verified: false, bounced: false, exitCode: null };
 }
@@ -1185,9 +1192,10 @@ async function executeMarketappAutoRent(item, days, recipientTonAddress) {
             if (!chainCheck.verified) {
               return {
                 automated: false,
-                bounced: true,
+                bounced: false,
+                unverified: true,
                 exitCode: 'unverified_rpc',
-                reason: 'Toncenter RPC 429 nedeniyle islem dogrulanamadi, guvenlik icin iptal edildi.',
+                reason: 'Islem zincire gonderildi ama RPC gecikmesi nedeniyle dogrulanamadi. Manuel kontrol gerekli.',
                 txSeqno: tx.seqno,
                 payTo: txMessages[0].address,
                 payAmount: payAmountTon,
@@ -1694,6 +1702,17 @@ app.post('/api/rent', async (req, res) => {
       });
     }
 
+    if (autoResult.unverified) {
+      await notifyAdmin(
+        '⚠️ <b>AVTO-IJARA GONDERILDI — DOGRULANAMADI (MANUEL KONTROL)</b>\n' +
+        'Foydalanuvchi: <b>' + u.name + '</b> (' + (u.username ? '@' + u.username : u.id) + ')\n' +
+        'NFT: <b>' + item.name + '</b> (' + d + ' kun)\n' +
+        'Seqno: <code>' + (autoResult.txSeqno || '-') + '</code>\n' +
+        'Tutar: <b>' + (autoResult.payAmount || '-') + ' TON</b>\n' +
+        'Not: <i>Gram Wallet\'ta islemi kontrol edin. Basariliysa manuel onayla, degilse iade et.</i>'
+      );
+    }
+
     u.balance -= totalCost;
     u.totalSpent += totalCost;
     u.rentCount += 1;
@@ -1955,6 +1974,7 @@ async function startServer() {
   app.listen(PORT, () => {
     console.log('FRENT Market Pro v2.9.5 (Gas Buffer + On-Chain Verify) running on port', PORT);
     console.log('[Config Check] MARKETAPP_TOKEN:', MARKETAPP_TOKEN ? 'SET (' + MARKETAPP_TOKEN.length + ' chars)' : 'MISSING');
+    console.log('[Config Check] TONCENTER_API_KEY:', TONCENTER_API_KEY ? 'SET (' + TONCENTER_API_KEY.length + ' chars)' : 'MISSING');
     console.log('[Config Check] TON_WALLET_MNEMONIC:', TON_WALLET_MNEMONIC ? 'SET (' + TON_WALLET_MNEMONIC.split(/\s+/).filter(Boolean).length + ' words)' : 'MISSING');
     console.log('[Config Check] Treasury Wallet:', treasuryWallet ? treasuryAddressStr + ' [' + treasuryWalletVersion + ']' : 'NOT INITIALIZED');
     fetchBotUsername();
