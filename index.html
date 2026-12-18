@@ -4069,8 +4069,8 @@ html, body {
 
       if (titleEl) titleEl.textContent = isRu ? 'Как подключить?' : 'Qanday ulanadi?';
       if (subEl) subEl.textContent = isRu
-        ? 'Пошаговая инструкция: как поставить NFT и @username'
-        : "NFT va @username ni profilga qo'yish bo'yicha qadamlar";
+        ? 'Автоматическое подключение NFT Gift через Marketapp'
+        : "NFT Gift'ni Marketapp orqali avtomatik ulash qadamlari";
       if (videoBtnText) videoBtnText.textContent = isRu
         ? 'Открыть видео-инструкцию (Telegram)'
         : "Video qo'llanmani ochish (Telegram)";
@@ -4078,52 +4078,56 @@ html, body {
       const steps = isRu ? [
         {
           n: '1',
-          t: 'Укажите TON-кошелёк',
-          d: 'Откройте карточку аренды в разделе «Мои аренды» и вставьте адрес Tonkeeper / Gram Wallet (UQ...).',
-          p: 'Мои аренды → Карточка → Сохранить адрес'
+          t: 'Укажите TON-кошелёк и арендуйте',
+          d: 'При оформлении аренды введите адрес вашего TON-кошелька (Tonkeeper / Gram Wallet) и нажмите кнопку аренды — подарок отправляется автоматически.',
+          p: 'Выбор Gift → TON-кошелёк → Арендовать'
         },
         {
           n: '2',
-          t: 'Подтвердите получение',
-          d: 'После обработки администратор отправит ссылку или переведёт арендованный актив на ваш кошелёк.',
-          p: 'Статус: Ожидает → Подключено'
+          t: 'Подключите кошелёк на marketapp.org',
+          d: 'Перейдите на сайт marketapp.org и подключите тот же TON-кошелёк через TON Connect.',
+          p: 'marketapp.org → TON Connect'
         },
         {
           n: '3',
-          t: 'Откройте профиль Telegram',
-          d: 'Зайдите в Telegram и перейдите в настройки вашего аккаунта для отображения NFT или @username.',
-          p: 'Настройки → Мой профиль → Изменить'
+          t: 'Откройте раздел My Rented',
+          d: 'Перейдите по прямой ссылке в список ваших арендованных подарков:',
+          p: 'Rent → My Rented → Gifts',
+          link: 'https://marketapp.org/rent/?tab=rented&subtab=gifts&view=list',
+          linkText: 'Открыть My Rented на Marketapp →'
         },
         {
           n: '4',
-          t: 'Включите отображение',
-          d: 'Выберите арендованный подарок (Gift) или @username в списке коллекционных предметов и сохраните.',
-          p: 'Подарки / Имя пользователя → Сохранить ✓'
+          t: 'Нажмите Display on Telegram',
+          d: 'Под вашим арендованным NFT нажмите кнопку «Display on Telegram» — подарок сразу появится в вашем профиле Telegram!',
+          p: 'Display on Telegram → Готово ✓'
         }
       ] : [
         {
           n: '1',
-          t: 'TON hamyon manzilini kiriting',
-          d: '«Ijaralarim» bo‘limidan ijarangizni bosing va Tonkeeper / Gram Wallet (UQ...) manzilingizni saqlang.',
-          p: 'Ijaralarim → Karta → Manzilni saqlash'
+          t: 'TON hamyonni kiriting va ijaraga oling',
+          d: 'Ijara olishda TON hamyon manzilingizni (Tonkeeper / Gram Wallet) kiriting va «Ijaraga olish» tugmasini bosing — sovg‘a avtomatik yuboriladi.',
+          p: 'Gift tanlash → TON hamyon → Ijaraga olish'
         },
         {
           n: '2',
-          t: 'Ulanishni tasdiqlang',
-          d: 'So‘rov yuborilgach, admin ijaraga olingan aktivni hamyoningizga biriktiradi yoki link yuboradi.',
-          p: 'Holat: Kutilmoqda → Ulangan'
+          t: 'marketapp.org saytida hamyonni ulang',
+          d: 'marketapp.org saytiga kiring va o‘sha TON hamyoningizni TON Connect orqali ulang.',
+          p: 'marketapp.org → TON Connect'
         },
         {
           n: '3',
-          t: 'Telegram profil sozlamalariga kiring',
-          d: 'Telegram ilovasini oching va profilingizni tahrirlash bo‘limiga o‘ting.',
-          p: 'Sozlamalar → Mening profilim → Tahrirlash'
+          t: 'My Rented bo‘limiga kiring',
+          d: 'Quyidagi havola orqali ijaraga olingan giftlaringiz ro‘yxatini oching:',
+          p: 'Rent → My Rented → Gifts',
+          link: 'https://marketapp.org/rent/?tab=rented&subtab=gifts&view=list',
+          linkText: "Marketapp'da My Rented ni ochish →"
         },
         {
           n: '4',
-          t: 'NFT yoki @username ni yoqing',
-          d: 'Kolleksion sovg‘alar (Gift) yoki @username bo‘limidan ijaraga olingan aktivni tanlab, saqlang.',
-          p: 'Sovg‘alar / Username → Saqlash ✓'
+          t: 'Display on Telegram tugmasini bosing',
+          d: 'Ijaraga olingan NFT ostidagi «Display on Telegram» tugmasini bosing — sovg‘a darhol Telegram profilingizda ko‘rinadi!',
+          p: 'Display on Telegram → Tayyor ✓'
         }
       ];
 
@@ -4133,11 +4137,21 @@ html, body {
           <div class="guide-step-body">
             <b>${s.t}</b>
             <small>${s.d}</small>
+            ${s.link ? `<button type="button" onclick="openExternalUrl('${s.link}')" style="margin-top:7px;width:100%;padding:8px 10px;border-radius:10px;border:1px solid rgba(56,189,248,0.5);background:rgba(56,189,248,0.16);color:#e0f2fe;font-size:12px;font-weight:700;cursor:pointer;text-align:center;">${s.linkText}</button>` : ''}
             <span class="guide-path-pill">${s.p}</span>
           </div>
         </div>
         ${idx < steps.length - 1 ? '<div class="guide-arrow-down">↓</div>' : ''}
       `).join('');
+    }
+
+    function openExternalUrl(url) {
+      const tgApp = window.Telegram && window.Telegram.WebApp;
+      if (tgApp && typeof tgApp.openLink === 'function') {
+        tgApp.openLink(url);
+        return;
+      }
+      window.open(url, '_blank');
     }
 
     function openDisplayGuide() {
