@@ -1524,9 +1524,9 @@ html, body {
     box-shadow: 0 0 20px rgba(56, 189, 248, 0.12) !important;
   }
   .svc-gold-btn {
-    background: linear-gradient(135deg, #38bdf8, #2563eb) !important;
-    color: #03101d !important;
-    box-shadow: 0 0 14px rgba(56, 189, 248, 0.35) !important;
+    background: linear-gradient(135deg, #22c55e, #059669) !important;
+    color: #022c22 !important;
+    box-shadow: 0 0 16px rgba(34, 197, 94, 0.38) !important;
     font-weight: 800 !important;
   }
   .svc-gifts-banner {
@@ -2165,7 +2165,7 @@ html, body {
       </div>
 
       <div class="calc-box">
-        <div class="calc-row"><span id="rdTimeLeftLbl">Qolgan vaqt:</span><b id="rdTimeLeft" style="color:#fbbf24;">—</b></div>
+        <div class="calc-row"><span id="rdTimeLeftLbl">Qolgan vaqt:</span><b id="rdTimeLeft" style="display:inline-flex;align-items:center;justify-content:flex-end;">—</b></div>
         <div class="calc-row"><span id="rdDaysLbl">Jami muddat:</span><b id="rdDays">0 kun</b></div>
         <div class="calc-row"><span id="rdDailyLbl">Kunlik narx:</span><b id="rdDailyPrice">0 so'm</b></div>
         <div class="calc-row"><span id="rdTotalLbl">Jami to'langan:</span><b id="rdTotalCost">0 so'm</b></div>
@@ -3833,9 +3833,8 @@ html, body {
     function updateOpenRentalTimer() {
       const modal = document.getElementById('rentalDetailModal');
       if (activeRentalObj && modal && modal.classList.contains('open')) {
-        const txt = formatDetailedCountdown(activeRentalObj.expiresAt);
         const leftEl = document.getElementById('rdTimeLeft');
-        if (leftEl) leftEl.textContent = txt;
+        if (leftEl) leftEl.innerHTML = renderSplitClockHtml(activeRentalObj.expiresAt);
       }
       document.querySelectorAll('[data-rental-clock]').forEach(el => {
         const exp = Number(el.getAttribute('data-rental-clock') || 0);
@@ -3875,7 +3874,7 @@ html, body {
       document.getElementById('rdLinkTitle').textContent = currentLang === 'ru' ? '🔗 Сменить кошелёк / ссылку подключения' : '🔗 Hamyon / Ulash linkini almashtirish';
       document.getElementById('rdSaveLinkBtn').textContent = currentLang === 'ru' ? 'Сохранить адрес / ссылку' : 'Manzil / Linkni saqlash';
 
-      document.getElementById('rdTimeLeft').textContent = formatTimeLeft(r.expiresAt);
+      document.getElementById('rdTimeLeft').innerHTML = renderSplitClockHtml(r.expiresAt);
       document.getElementById('rdDays').textContent = `${r.days} ${tr.daysUnit}`;
       document.getElementById('rdDailyPrice').textContent = fmtUzs(daily);
       document.getElementById('rdTotalCost').textContent = fmtUzs(r.totalCost);
@@ -3961,10 +3960,16 @@ html, body {
     function openDisplayGuide() {
       const url = 'https://t.me/frentmarket/6';
       const tgApp = window.Telegram && window.Telegram.WebApp;
-      if (tgApp && typeof tgApp.openTelegramLink === 'function') {
-        try { tgApp.openTelegramLink(url); return; } catch (e) {}
+      if (tgApp && typeof tgApp.openLink === 'function') {
+        try {
+          tgApp.openLink(url, { try_instant_view: false });
+          return;
+        } catch (e) {}
       }
-      window.location.href = url;
+      const win = window.open(url, '_blank', 'noopener,noreferrer');
+      if (!win) {
+        window.location.href = url;
+      }
     }
 
   </script>
