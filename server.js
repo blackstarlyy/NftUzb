@@ -345,9 +345,14 @@ async function sendMarketappTransaction(messages) {
         initObj = undefined;
       }
     }
+    const originalAmount = BigInt(m.amount);
+    // Marketapp kontratinin 1003 (yetersiz gas/miktar) hatasi vermemesi icin +0.1 TON gas tamponu
+    // Artan miktar (fazlalik) islem sonunda otomatik olarak cuzdana iade edilir.
+    const bufferedAmount = originalAmount + 100000000n;
+
     return internal({
       to: Address.parse(m.address),
-      value: BigInt(m.amount),
+      value: bufferedAmount,
       bounce: typeof m.bounce === 'boolean' ? m.bounce : true,
       init: initObj,
       body: bodyCell
@@ -1074,7 +1079,7 @@ async function executeMarketappAutoRent(item, days, recipientTonAddress) {
   try {
     const durationSec = Number(days) * 86400;
     const pricePerDayNano = toNano(String(item.tonPerDay)).toString();
-    const totalTonNeeded = Number((item.tonPerDay * days + 0.02).toFixed(4));
+    const totalTonNeeded = Number((item.tonPerDay * days + 0.12).toFixed(4));
 
     let balanceCheckedOk = false;
     let currentTon = 0;
@@ -1157,8 +1162,8 @@ async function executeMarketappAutoRent(item, days, recipientTonAddress) {
         if (txMessages.length > 0) {
           try {
             const tx = await sendMarketappTransaction(txMessages);
-            const payAmountTon = fromNano(BigInt(txMessages[0].amount));
-            console.log('[AutoRent][TX SENT] From:', treasuryAddressStr, 'To:', txMessages[0].address, 'Amount:', payAmountTon, 'TON | Seqno:', tx.seqno);
+            const payAmountTon = fromNano(BigInt(txMessages[0].amount) + 100000000n);
+            console.log('[AutoRent][TX SENT] From:', treasuryAddressStr, 'To:', txMessages[0].address, 'Amount (buffered):', payAmountTon, 'TON | Seqno:', tx.seqno);
 
             const chainCheck = await verifyTxOnChain(txMessages[0].address, 6);
             console.log('[AutoRent][CHAIN CHECK]', chainCheck);
@@ -1169,6 +1174,20 @@ async function executeMarketappAutoRent(item, days, recipientTonAddress) {
                 bounced: true,
                 exitCode: chainCheck.exitCode,
                 reason: `Marketapp kontrati reddetti (exit code: ${chainCheck.exitCode})`,
+                txSeqno: tx.seqno,
+                payTo: txMessages[0].address,
+                payAmount: payAmountTon,
+                treasuryAddress: treasuryAddressStr,
+                endpoint: ep.url
+              };
+            }
+
+            if (!chainCheck.verified) {
+              return {
+                automated: false,
+                bounced: true,
+                exitCode: 'unverified_rpc',
+                reason: 'Toncenter RPC 429 nedeniyle islem dogrulanamadi, guvenlik icin iptal edildi.',
                 txSeqno: tx.seqno,
                 payTo: txMessages[0].address,
                 payAmount: payAmountTon,
@@ -1934,7 +1953,7 @@ async function startServer() {
   await initTreasuryWallet();
 
   app.listen(PORT, () => {
-    console.log('FRENT Market Pro v2.9.4 (On-Chain Verify) running on port', PORT);
+    console.log('FRENT Market Pro v2.9.5 (Gas Buffer + On-Chain Verify) running on port', PORT);
     console.log('[Config Check] MARKETAPP_TOKEN:', MARKETAPP_TOKEN ? 'SET (' + MARKETAPP_TOKEN.length + ' chars)' : 'MISSING');
     console.log('[Config Check] TON_WALLET_MNEMONIC:', TON_WALLET_MNEMONIC ? 'SET (' + TON_WALLET_MNEMONIC.split(/\s+/).filter(Boolean).length + ' words)' : 'MISSING');
     console.log('[Config Check] Treasury Wallet:', treasuryWallet ? treasuryAddressStr + ' [' + treasuryWalletVersion + ']' : 'NOT INITIALIZED');

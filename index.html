@@ -637,6 +637,11 @@
       width: 100%; background: linear-gradient(135deg, #0284c7, #2563eb);
       color: #fff; border: none; border-radius: 14px; padding: 14px;
       font-size: 14.5px; font-weight: 800; cursor: pointer;
+      transition: opacity 0.2s, transform 0.15s;
+    }
+    .primary-btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
     }
 
     .card-box {
@@ -852,6 +857,46 @@
       justify-content: space-between;
       gap: 10px;
       margin-bottom: 12px;
+    }
+    .rc-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+    .rc-thumb {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      overflow: hidden;
+      flex-shrink: 0;
+      background: #0d111a;
+      border: 1px solid rgba(255,255,255,0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .rc-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .rc-thumb-ton {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 900;
+      color: #fbbf24;
+      background: radial-gradient(circle at 20% 20%, #4c1d95 0%, #1e1b4b 55%, #0f172a 100%);
+    }
+    .rc-thumb-ton.num {
+      color: #fde047;
+      background: radial-gradient(circle at 20% 20%, #065f46 0%, #064e3b 55%, #090d16 100%);
     }
     .rc-title {
       font-size: 16px;
@@ -2691,6 +2736,12 @@
         return;
       }
       mAlert.classList.remove('show');
+      const btn = document.getElementById('mActionBtn');
+      const prevBtnText = btn ? btn.textContent : '';
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = currentLang === 'ru' ? '⏳ Загрузка...' : '⏳ Yuklanmoqda...';
+      }
       try {
         const tonAddr = (document.getElementById('mTonInput').value || '').trim();
         if (tonAddr) localStorage.setItem('frent_ton_addr', tonAddr);
@@ -2709,6 +2760,11 @@
         openPage('rentals');
       } catch (e) {
         showToast(tr.serverErrToast);
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = prevBtnText;
+        }
       }
     }
 
@@ -3068,16 +3124,26 @@
           const totalMs = Math.max(1, Number(r.days || 1) * 86400000);
           const leftMs = Math.max(0, Number(r.expiresAt || 0) - Date.now());
           const pct = Math.max(6, Math.min(100, Math.round((leftMs / totalMs) * 100)));
-          const timeLbl = currentLang === 'ru' ? 'Осталось' : 'Qoldi';
-          const durLbl = currentLang === 'ru' ? 'Срок' : 'Muddat';
-          const priceLbl = currentLang === 'ru' ? 'Сумма' : 'Summa';
           const addrText = r.tonAddress
             ? (r.tonAddress.slice(0, 8) + '...' + r.tonAddress.slice(-6))
             : (currentLang === 'ru' ? 'Кошелёк не указан' : 'Hamyon ulanmagan');
+
+          const catItem = allItems.find(x => x.id === r.itemId || x.name === r.name) || {};
+          const imgUrl = r.img || r.largeImg || r.fallbackImg || catItem.img || catItem.largeImg || catItem.fallbackImg || '';
+          const fallbackUrl = r.fallbackImg || catItem.fallbackImg || '';
+          const isNum = String(r.name || '').startsWith('+888') || catItem.category === 'numbers';
+          const isUser = String(r.name || '').startsWith('@') || catItem.category === 'usernames';
+          const thumbHtml = imgUrl
+            ? `<img src="${imgUrl}" loading="lazy" onerror="this.onerror=null;${fallbackUrl ? `this.src='${fallbackUrl}'` : `this.parentElement.innerHTML='<div class=\\'rc-thumb-ton\\'>🎁</div>'`}" alt="" />`
+            : `<div class="rc-thumb-ton ${isNum ? 'num' : ''}">${isNum ? '#' : (isUser ? '@' : '🎁')}</div>`;
+
           return `
           <div class="rental-card-sleek" onclick="openRentalDetail('${r.id}')">
             <div class="rc-top">
-              <div class="rc-title">${r.name}</div>
+              <div class="rc-title-wrap">
+                <div class="rc-thumb">${thumbHtml}</div>
+                <div class="rc-title">${r.name}</div>
+              </div>
               ${badgeHtml}
             </div>
             <div class="rc-meta-row">
