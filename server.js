@@ -1842,6 +1842,7 @@ app.post('/api/rent', async (req, res) => {
   } catch (err) {
     res.status(500).json({ ok: false, error: err.message });
   }
+  });
 });
 
 app.post('/api/rentals/clear', async (req, res) => {
