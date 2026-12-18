@@ -28,9 +28,12 @@ const DB_FILE = path.join(__dirname, 'db.json');
 const REDIS_DB_KEY = 'frent_market_db_v1';
 
 app.get('/', (req, res) => {
-  const indexPath = path.join(__dirname, 'index.html');
-  if (fs.existsSync(indexPath)) {
-    return res.sendFile(indexPath);
+  const candidates = ['index.html', 'index_3.html', 'index.html 3.txt'];
+  for (const name of candidates) {
+    const p = path.join(__dirname, name);
+    if (fs.existsSync(p)) {
+      return res.sendFile(p);
+    }
   }
   return res.status(404).send('index.html topilmadi');
 });
@@ -124,6 +127,14 @@ const SERVICE_PRICES = {
   },
   gifts: GIFT_PRICES_UZS
 };
+
+app.get('/api/config', (req, res) => {
+  res.json({
+    gifts: GIFT_PRICES_UZS,
+    services: SERVICE_PRICES
+  });
+});
+
 
 function computeOrderEconomics(cleanType, cleanLabel, sellCost) {
   let supplierCost = 0;
