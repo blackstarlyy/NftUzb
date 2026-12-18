@@ -1510,11 +1510,27 @@ html, body {
     box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.7) !important;
     padding: 20px 16px 28px !important;
   }
+  .guide-banner-box {
+    width: 100%;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid rgba(56, 189, 248, 0.38);
+    background: #081224;
+    margin: 10px 0 12px;
+    box-shadow: 0 0 22px rgba(56, 189, 248, 0.18);
+  }
+  .guide-banner-box img {
+    width: 100%;
+    height: auto;
+    max-height: 210px;
+    object-fit: cover;
+    display: block;
+  }
   .guide-steps-wrap {
     display: flex;
     flex-direction: column;
     gap: 4px;
-    margin: 14px 0 18px;
+    margin: 12px 0 18px;
   }
   .guide-step-card {
     display: flex;
@@ -2214,6 +2230,14 @@ html, body {
         </div>
         <button class="modal-close" style="position:static;" onclick="closeDisplayGuide()">✕</button>
       </div>
+      <div class="guide-banner-box">
+        <img
+          id="dgBannerImg"
+          src="https://raw.githubusercontent.com/blackstarlyy/NftUzb/main/guide-banner.jpg"
+          alt="FRENT Market — Gift Arenda • @Username • +888"
+          onerror="this.onerror=null;this.src='/guide-banner.jpg';"
+        />
+      </div>
       <div id="dgSteps" class="guide-steps-wrap"></div>
       <button type="button" class="guide-video-btn" id="dgVideoBtn" onclick="openDisplayGuideVideo()">
         <span>▶</span> <span id="dgVideoBtnText">Video qo'llanmani ochish (Telegram)</span>
@@ -2636,7 +2660,7 @@ html, body {
       const gSub = document.getElementById('displayGuideBtnSub');
       const gTitle = document.getElementById('displayGuideBtnText');
       if (gTitle) gTitle.textContent = currentLang === 'ru' ? 'Как подключить?' : 'Qanday ulanadi?';
-      if (gSub) gSub.textContent = currentLang === 'ru' ? 'Видео-инструкция: как поставить NFT и @username в профиль' : "Video qo'llanma: NFT va @username ni profilga qo'yish";
+      if (gSub) gSub.textContent = currentLang === 'ru' ? 'Инструкция: как поставить NFT и @username в профиль' : "Qo'llanma: NFT va @username ni profilga qo'yish";
 
       document.getElementById('topTitle').textContent = tr.topTitle;
       document.getElementById('topSub').textContent = tr.topSub;
@@ -3805,7 +3829,7 @@ html, body {
         const data = await res.json();
         if (!data.ok) return showToast(data.error || t().serverErrToast);
         closeLinkModal();
-        showToast(currentLang === 'ru' ? "Ulash so'rovi yuborildi!" : "✅ Ulash so'rovi yuborildi!");
+        showToast(currentLang === 'ru' ? "Запрос на подключение отправлен!" : "✅ Ulash so'rovi yuborildi!");
         loadUser();
       } catch (e) {
         showToast(t().serverErrToast);
@@ -3903,46 +3927,60 @@ html, body {
 
     function closeRentalDetailModal() {
       document.getElementById('rentalDetailModal').classList.remove('open');
+      activeRentalObj = null;
     }
 
-    function pickExtendDays(d, btn) {
-      selectedExtendDays = d;
+    function pickExtendDays(days, btn) {
+      if (!activeRentalObj) return;
+      selectedExtendDays = days;
       document.querySelectorAll('#rdExtGrid .rm-ext-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      if (activeRentalObj) {
-        const cost = getDailyRate(activeRentalObj) * d;
-        document.getElementById('rdExtendBtn').textContent = currentLang === 'ru'
-          ? `Продлить на +${d} дн. (${fmtUzs(cost)})`
-          : `+${d} kun uzaytirish (${fmtUzs(cost)})`;
-      }
+      if (btn) btn.classList.add('active');
+      const cost = getDailyRate(activeRentalObj) * days;
+      const tr = t();
+      document.getElementById('rdExtendBtn').textContent = currentLang === 'ru'
+        ? `Продлить на +${days} ${tr.daysUnit} (${fmtUzs(cost)})`
+        : `+${days} ${tr.daysUnit} uzaytirish (${fmtUzs(cost)})`;
     }
 
     async function submitRentalExtend() {
       if (!activeRentalObj) return;
+      const cost = getDailyRate(activeRentalObj) * selectedExtendDays;
+      if (userBalance < cost) {
+        closeRentalDetailModal();
+        return goTopupWithAlert(cost);
+      }
+      const btn = document.getElementById('rdExtendBtn');
+      if (btn) btn.disabled = true;
       try {
         const res = await fetch('/api/rentals/extend', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ userId, rentalId: activeRentalObj.id, addDays: selectedExtendDays })
+          body: JSON.stringify({ userId, rentalId: activeRentalObj.id, days: selectedExtendDays })
         });
         const data = await res.json();
         if (!data.ok) return showToast(data.error || t().serverErrToast);
-        showToast(currentLang === 'ru'
-          ? `✅ Аренда продлена на +${selectedExtendDays} дн.!`
-          : `✅ Ijara +${selectedExtendDays} kunga uzaytirildi!`
-        );
+        if (data.user) {
+          userBalance = data.user.balance;
+          document.getElementById('userBalance').textContent = fmtNum(userBalance);
+        }
         closeRentalDetailModal();
-        loadUser();
+        showToast(currentLang === 'ru' ? `✅ Аренда продлена на +${selectedExtendDays} дн.!` : `✅ Ijara +${selectedExtendDays} kunga uzaytirildi!`);
+        await loadUser();
       } catch (e) {
         showToast(t().serverErrToast);
+      } finally {
+        if (btn) btn.disabled = false;
       }
     }
 
     async function submitRentalLinkFromDetail() {
       if (!activeRentalObj) return;
-      const val = document.getElementById('rdLinkInput').value.trim();
-      if (!val) return showToast(currentLang === 'ru' ? 'Введите адрес или ссылку' : 'TON manzil yoki havolani kiriting');
+      const val = (document.getElementById('rdLinkInput').value || '').trim();
+      if (!val) return showToast(currentLang === 'ru' ? 'Введите TON-адрес или ссылку' : 'TON manzil yoki havolani kiriting');
+      const btn = document.getElementById('rdSaveLinkBtn');
+      if (btn) btn.disabled = true;
       try {
+        localStorage.setItem('frent_ton_addr', val);
         const res = await fetch('/api/rentals/link', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -3950,49 +3988,86 @@ html, body {
         });
         const data = await res.json();
         if (!data.ok) return showToast(data.error || t().serverErrToast);
-        localStorage.setItem('frent_ton_addr', val);
-        showToast(currentLang === 'ru' ? '✅ Адрес/ссылка обновлены!' : '✅ Hamyon / link yangilandi!');
         closeRentalDetailModal();
-        loadUser();
+        showToast(currentLang === 'ru' ? '✅ Адрес / ссылка обновлены!' : '✅ Manzil / link yangilandi!');
+        await loadUser();
       } catch (e) {
         showToast(t().serverErrToast);
+      } finally {
+        if (btn) btn.disabled = false;
       }
     }
 
     const DISPLAY_GUIDE_STEPS = {
       uz: [
-        { title: "Ijarani tanlang", desc: "«Ijaralarim» bo'limida faol ijarangizni bosing va TON hamyon (Tonkeeper / @wallet) manzilini kiriting.", path: "Ijaralarim → Karta → Manzil / Linkni saqlash" },
-        { title: "Telegram sozlamalarini oching", desc: "Telegram ilovasida profilingizga kiring va NFT / @username ko'rinishi bo'limini oching.", path: "Sozlamalar → Profil → Gifts / Username" },
-        { title: "Profilga qo'ying va tekshiring", desc: "Ulangan aktivni profilning asosiy qismiga o'tkazing va saqlang. O'zgarish darhol ko'rinadi.", path: "Profil → Tanlash → Saqlash" }
+        {
+          title: "Telegram Sozlamalarini oching",
+          desc: "Pastki o'ng burchakdagi Settings (Sozlamalar) bo'limiga kiring.",
+          path: "Settings"
+        },
+        {
+          title: "My Profile bo'limiga o'ting",
+          desc: "Profil menyusidan shaxsiy sahifangizni oching.",
+          path: "Settings → My Profile"
+        },
+        {
+          title: "NFT Gift / Username ni tanlang",
+          desc: "Ijaraga olingan NFT sovg'ani yoki @username ni bosing.",
+          path: "My Profile → Gifts / Username"
+        },
+        {
+          title: "Display / Set as Profile ga bosing",
+          desc: "Tasdiqlang — NFT va @username profilingizda ko'rinadi.",
+          path: "Display on Profile"
+        }
       ],
       ru: [
-        { title: "Выберите аренду", desc: "Откройте активную аренду в «Мои аренды» и укажите адрес кошелька TON (Tonkeeper / @wallet).", path: "Мои аренды → Карточка → Сохранить адрес" },
-        { title: "Откройте настройки Telegram", desc: "Зайдите в свой профиль Telegram и перейдите в раздел отображения подарков или юзернейма.", path: "Настройки → Профиль → Подарки / Username" },
-        { title: "Закрепите в профиле", desc: "Выберите подключённый актив для отображения в профиле и сохраните изменения.", path: "Профиль → Выбрать → Сохранить" }
+        {
+          title: "Откройте настройки Telegram",
+          desc: "Перейдите в раздел «Настройки» в правом нижнем углу.",
+          path: "Настройки"
+        },
+        {
+          title: "Перейдите в «Мой профиль»",
+          desc: "Откройте страницу вашего профиля в меню.",
+          path: "Настройки → Мой профиль"
+        },
+        {
+          title: "Выберите NFT-подарок или @username",
+          desc: "Нажмите на арендованный NFT-подарок или имя пользователя.",
+          path: "Мой профиль → Подарки / Username"
+        },
+        {
+          title: "Нажмите «Отображать в профиле»",
+          desc: "Подтвердите выбор — NFT и @username появятся в профиле.",
+          path: "Display on Profile"
+        }
       ]
     };
 
     function openDisplayGuide() {
-      const lang = currentLang === 'ru' ? 'ru' : 'uz';
-      const steps = DISPLAY_GUIDE_STEPS[lang] || DISPLAY_GUIDE_STEPS.uz;
-      document.getElementById('dgTitle').textContent = lang === 'ru' ? 'Как подключить?' : 'Qanday ulanadi?';
-      document.getElementById('dgSub').textContent = lang === 'ru'
-        ? 'Пошаговая схема: как поставить NFT и @username в профиль'
+      const steps = DISPLAY_GUIDE_STEPS[currentLang] || DISPLAY_GUIDE_STEPS.uz;
+      document.getElementById('dgTitle').textContent = currentLang === 'ru' ? 'Как подключить?' : 'Qanday ulanadi?';
+      document.getElementById('dgSub').textContent = currentLang === 'ru'
+        ? 'Пошаговая инструкция для NFT и @username'
         : "NFT va @username ni profilga qo'yish bo'yicha qadamlar";
-      document.getElementById('dgVideoBtnText').textContent = lang === 'ru'
-        ? 'Видео-инструкция в Telegram'
+      document.getElementById('dgVideoBtnText').textContent = currentLang === 'ru'
+        ? 'Открыть видео-инструкцию (Telegram)'
         : "Video qo'llanmani ochish (Telegram)";
-      document.getElementById('dgSteps').innerHTML = steps.map((s, idx) => `
+
+      const wrap = document.getElementById('dgSteps');
+      wrap.innerHTML = steps.map((s, i) => `
         <div class="guide-step-card">
-          <div class="guide-step-num">${idx + 1}</div>
+          <div class="guide-step-num">${i + 1}</div>
           <div class="guide-step-body">
             <b>${escapeHtml(s.title)}</b>
             <small>${escapeHtml(s.desc)}</small>
             <span class="guide-path-pill">${escapeHtml(s.path)}</span>
           </div>
         </div>
-        ${idx < steps.length - 1 ? '<div class="guide-arrow-down">↓</div>' : ''}
+        ${i < steps.length - 1 ? '<div class="guide-arrow-down">↓</div>' : ''}
       `).join('');
+
       document.getElementById('displayGuideModal').classList.add('open');
     }
 
@@ -4001,24 +4076,20 @@ html, body {
     }
 
     function openDisplayGuideVideo() {
-      const guideUrl = 'https://t.me/' + (botUsername || 'frentmarket') + '?start=guide';
-      if (window.Telegram && Telegram.WebApp && Telegram.WebApp.openTelegramLink) {
-        Telegram.WebApp.openTelegramLink(guideUrl);
-      } else {
-        window.open(guideUrl, '_blank');
-      }
+      const url = 'https://t.me/frentmarket';
+      if (tg && tg.openTelegramLink) tg.openTelegramLink(url);
+      else window.open(url, '_blank');
     }
 
     applyTranslations();
-    loadUser();
     loadCatalog();
-    setInterval(loadUser, 8000);
-
-    if (initialTab === 'rentals') openPage('rentals');
+    loadUser();
+    setInterval(loadUser, 12000);
+    if (initialTab === 'services') openPage('services');
+    else if (initialTab === 'rentals') openPage('rentals');
     else if (initialTab === 'balance') openPage('balance');
-    else if (initialTab === 'services') openPage('services');
-    else if (initialTab === 'friends') openPage('friends');
     else if (initialTab === 'top') openPage('top');
+    else if (initialTab === 'friends') openPage('friends');
   </script>
 </body>
 </html>
