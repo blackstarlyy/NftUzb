@@ -1515,6 +1515,63 @@ html, body {
     border-color: rgba(56, 189, 248, 0.24) !important;
   }
 </style>
+
+<style id="frent-polish-v11">
+  /* Xizmatlar: sariqlikni butunlay olib tashlab, neon cyan/sapphire karbon tema */
+  .svc-hub-bal {
+    background: linear-gradient(145deg, rgba(11, 25, 46, 0.96), rgba(4, 10, 20, 0.98)) !important;
+    border: 1px solid rgba(56, 189, 248, 0.34) !important;
+    box-shadow: 0 0 20px rgba(56, 189, 248, 0.12) !important;
+  }
+  .svc-gold-btn {
+    background: linear-gradient(135deg, #38bdf8, #2563eb) !important;
+    color: #03101d !important;
+    box-shadow: 0 0 14px rgba(56, 189, 248, 0.35) !important;
+    font-weight: 800 !important;
+  }
+  .svc-gifts-banner {
+    background:
+      radial-gradient(circle at 88% 24%, rgba(56, 189, 248, 0.25), transparent 46%),
+      radial-gradient(circle at 18% 82%, rgba(99, 102, 241, 0.22), transparent 50%),
+      linear-gradient(145deg, rgba(12, 26, 48, 0.96), rgba(5, 11, 22, 0.98)) !important;
+    border: 1px solid rgba(56, 189, 248, 0.36) !important;
+    box-shadow: 0 0 22px rgba(37, 99, 235, 0.16) !important;
+  }
+  .svc-glass-pill {
+    background: rgba(56, 189, 248, 0.12) !important;
+    border: 1px solid rgba(56, 189, 248, 0.38) !important;
+    color: #e0f2fe !important;
+  }
+  .svc-card-gold {
+    background:
+      radial-gradient(circle at 20% 18%, rgba(56, 189, 248, 0.22), transparent 58%),
+      linear-gradient(160deg, rgba(10, 22, 40, 0.96), rgba(5, 11, 22, 0.98)) !important;
+    border: 1px solid rgba(56, 189, 248, 0.42) !important;
+    box-shadow: 0 0 18px rgba(56, 189, 248, 0.12) !important;
+  }
+  .svc-card-purple {
+    background:
+      radial-gradient(circle at 80% 18%, rgba(129, 140, 248, 0.24), transparent 58%),
+      linear-gradient(160deg, rgba(13, 21, 44, 0.96), rgba(6, 10, 22, 0.98)) !important;
+    border: 1px solid rgba(129, 140, 248, 0.42) !important;
+    box-shadow: 0 0 18px rgba(99, 102, 241, 0.12) !important;
+  }
+  .svc-icon-box {
+    background: rgba(56, 189, 248, 0.12) !important;
+    border: 1px solid rgba(56, 189, 248, 0.28) !important;
+  }
+  .step-num-gold {
+    background: linear-gradient(135deg, #38bdf8, #2563eb) !important;
+    color: #03101d !important;
+  }
+  .pkg-card.active {
+    border-color: #38bdf8 !important;
+    background: rgba(56, 189, 248, 0.16) !important;
+  }
+  #starsBalInfo {
+    color: #7dd3fc !important;
+  }
+</style>
 </head>
 <body>
   <div id="splash">
@@ -1686,8 +1743,8 @@ html, body {
       <span class="guide-left">
         <span class="guide-icon">📺</span>
         <span class="guide-text-col">
-          <span id="displayGuideBtnText" class="guide-title">Profilga ulash</span>
-          <span id="displayGuideBtnSub" class="guide-sub">Qo'llanma: NFT va @username ni profilga ulash (#6)</span>
+          <span id="displayGuideBtnText" class="guide-title">Qanday ulanadi?</span>
+          <span id="displayGuideBtnSub" class="guide-sub">Video qo'llanma: NFT va @username ni profilga qo'yish</span>
         </span>
       </span>
       <span class="guide-arrow">→</span>
@@ -2554,7 +2611,9 @@ html, body {
       document.getElementById('rentalsTitle').textContent = tr.rentalsTitle;
       document.getElementById('rentalsSub').textContent = tr.rentalsSub;
       const gSub = document.getElementById('displayGuideBtnSub');
-      if (gSub) gSub.textContent = currentLang === 'ru' ? 'Инструкция: как привязать NFT и @username (#6)' : "Qo'llanma: NFT va @username ni profilga ulash (#6)";
+      const gTitle = document.getElementById('displayGuideBtnText');
+      if (gTitle) gTitle.textContent = currentLang === 'ru' ? 'Как подключить?' : 'Qanday ulanadi?';
+      if (gSub) gSub.textContent = currentLang === 'ru' ? 'Видео-инструкция: как поставить NFT и @username в профиль' : "Video qo'llanma: NFT va @username ni profilga qo'yish";
 
       document.getElementById('topTitle').textContent = tr.topTitle;
       document.getElementById('topSub').textContent = tr.topSub;
@@ -3902,19 +3961,10 @@ html, body {
     function openDisplayGuide() {
       const url = 'https://t.me/frentmarket/6';
       const tgApp = window.Telegram && window.Telegram.WebApp;
-      if (tgApp && typeof tgApp.openLink === 'function') {
-        try { tgApp.openLink(url, { try_instant_view: false }); return; } catch (e) {}
-      }
-      const a = document.createElement('a');
-      a.href = url;
-      a.target = '_blank';
-      a.rel = 'noopener noreferrer';
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
       if (tgApp && typeof tgApp.openTelegramLink === 'function') {
-        try { tgApp.openTelegramLink(url); } catch (e) {}
+        try { tgApp.openTelegramLink(url); return; } catch (e) {}
       }
+      window.location.href = url;
     }
 
   </script>
