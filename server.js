@@ -170,6 +170,19 @@ let isDbReady = false;
 let redisLoadedSuccessfully = false;
 let saveQueue = Promise.resolve();
 
+
+const userLocks = new Map();
+function runWithUserLock(userId, fn) {
+  const key = String(userId || 'anon');
+  const prev = userLocks.get(key) || Promise.resolve();
+  const next = prev.catch(() => {}).then(fn);
+  const cleanup = next.finally(() => {
+    if (userLocks.get(key) === cleanup) userLocks.delete(key);
+  });
+  userLocks.set(key, cleanup);
+  return next;
+}
+
 let db = {
   users: {},
   topups: [],
@@ -1689,6 +1702,8 @@ app.post('/api/rentals/extend', async (req, res) => {
 });
 
 app.post('/api/rent', async (req, res) => {
+  const __lockId = getAuthenticatedUserId(req, req.body?.userId);
+  return runWithUserLock(__lockId, async () => {
   try {
     const { userId, itemId, days, tonAddress } = req.body || {};
     const uid = getAuthenticatedUserId(req, userId);
