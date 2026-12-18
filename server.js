@@ -1572,9 +1572,11 @@ app.post('/api/rent', async (req, res) => {
     const { userId, itemId, days, tonAddress } = req.body || {};
     const uid = getAuthenticatedUserId(req, userId);
     const u = getUser(uid);
-    const d = Math.min(30, Math.max(1, Number(days || 1)));
     const item = cachedCatalog.find(x => x.id === String(itemId));
     if (!item) return res.status(404).json({ ok: false, error: 'NFT topilmadi' });
+    const minD = Number(item.minDays || 1);
+    const maxD = Number(item.maxDays || 30);
+    const d = Math.min(maxD, Math.max(minD, Number(days || minD)));
 
     const cleanTonAddr = String(tonAddress || u.tonAddress || '').trim();
     if (cleanTonAddr) {
@@ -1652,6 +1654,16 @@ app.post('/api/rent', async (req, res) => {
       'Jami: <b>' + totalCost.toLocaleString('uz-UZ') + " so'm</b>",
       autoResult.automated ? null : adminMarkup
     );
+
+    await sendTg(
+      u.id,
+      (autoResult.automated
+        ? '✅ <b>' + item.name + ' (' + d + ' kun) ijaraga olindi!</b>\n'
+        : '⏳ <b>' + item.name + ' (' + d + ' kun) ijarasi qabul qilindi!</b>\n') +
+      'ID: <code>' + rentalId + '</code>\n' +
+      'Jami: <b>' + totalCost.toLocaleString('uz-UZ') + " so'm</b>\n" +
+      'Holat: <b>' + (autoResult.automated ? 'Avto-yuborildi (Seqno: ' + (autoResult.txSeqno || '-') + ')' : 'Ulash kutilmoqda') + '</b>'
+    ).catch(() => {});
 
     res.json({ ok: true, rental, user: u, automated: autoResult.automated });
   } catch (err) {
