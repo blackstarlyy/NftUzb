@@ -835,6 +835,20 @@
     }
 
     /* High-Craft Zero-Emoji Rental Card + Digital Split Countdown */
+    @keyframes frentSpin {
+      to { transform: rotate(360deg); }
+    }
+    .btn-spinner {
+      display: inline-block;
+      width: 15px;
+      height: 15px;
+      border: 2.2px solid rgba(255, 255, 255, 0.3);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: frentSpin 0.7s linear infinite;
+      vertical-align: middle;
+      margin-right: 8px;
+    }
     .rental-card-sleek {
       background: linear-gradient(165deg, rgba(24, 28, 42, 0.96) 0%, rgba(13, 16, 25, 0.98) 100%);
       border: 1px solid rgba(255, 255, 255, 0.075);
@@ -866,13 +880,14 @@
       flex: 1;
     }
     .rc-thumb {
-      width: 44px;
-      height: 44px;
-      border-radius: 12px;
+      width: 64px;
+      height: 64px;
+      border-radius: 16px;
       overflow: hidden;
       flex-shrink: 0;
       background: #0d111a;
-      border: 1px solid rgba(255,255,255,0.1);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -2740,7 +2755,7 @@
       const prevBtnText = btn ? btn.textContent : '';
       if (btn) {
         btn.disabled = true;
-        btn.textContent = currentLang === 'ru' ? '⏳ Загрузка...' : '⏳ Yuklanmoqda...';
+        btn.innerHTML = '<span class="btn-spinner"></span>' + (currentLang === 'ru' ? 'Загрузка...' : 'Yuklanmoqda...');
       }
       try {
         const tonAddr = (document.getElementById('mTonInput').value || '').trim();

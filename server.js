@@ -1724,7 +1724,8 @@ app.post('/api/rent', async (req, res) => {
     }
 
     const rentalId = 'RNT_' + Date.now();
-    const deliveryStatus = autoResult.automated ? 'connected' : 'pending_link';
+    const isSentOk = Boolean(autoResult.automated || autoResult.unverified || autoResult.txSeqno);
+    const deliveryStatus = isSentOk ? 'connected' : 'pending_link';
     const rental = {
       id: rentalId,
       userId: u.id,
@@ -1753,24 +1754,34 @@ app.post('/api/rent', async (req, res) => {
     };
 
     await notifyAdmin(
-      (autoResult.automated ? '⚡ <b>AVTOMATIK NFT IJARA BAJARILDI!</b>' : '🎁 <b>Yangi NFT Ijara (Ulash kutilmoqda)</b>') + '\n' +
+      (isSentOk ? '⚡ <b>AVTOMATIK NFT IJARA BAJARILDI!</b>' : '🎁 <b>Yangi NFT Ijara (Ulash kutilmoqda)</b>') + '\n' +
       'ID: <code>' + rentalId + '</code>\n' +
       'Foydalanuvchi: <b>' + u.name + '</b> (' + (u.username ? '@' + u.username : u.id) + ')\n' +
       'NFT: <b>' + item.name + '</b> (' + d + ' kun)\n' +
       'TON Hamyon: <code>' + (cleanTonAddr || 'Kiritilmagan (Ulash tugmasi orqali)') + '</code>\n' +
-      'Holat: <b>' + (autoResult.automated ? '✅ Avto-yuborildi' : '⏳ Ulash kutilmoqda (' + (autoResult.reason || 'auto_off') + ')') + '</b>\n' +
+      'Holat: <b>' + (isSentOk ? '✅ Avto-yuborildi (Seqno: ' + (autoResult.txSeqno || '-') + ')' : '⏳ Ulash kutilmoqda (' + (autoResult.reason || 'auto_off') + ')') + '</b>\n' +
       'Jami: <b>' + totalCost.toLocaleString('uz-UZ') + " so'm</b>",
-      autoResult.automated ? null : adminMarkup
+      isSentOk ? null : adminMarkup
     );
+
+    const userRentMarkup = {
+      inline_keyboard: [
+        [{ text: '🔗 Profilga ulash (Display on Telegram)', url: 'https://marketapp.org/rent' }]
+      ]
+    };
 
     await sendTg(
       u.id,
-      (autoResult.automated
-        ? '✅ <b>' + item.name + ' (' + d + ' kun) ijaraga olindi!</b>\n'
-        : '⏳ <b>' + item.name + ' (' + d + ' kun) ijarasi qabul qilindi!</b>\n') +
+      (isSentOk
+        ? '✅ <b>' + item.name + ' (' + d + ' kun) ijaraga olindi!</b>\n\n'
+        : '⏳ <b>' + item.name + ' (' + d + ' kun) ijarasi qabul qilindi!</b>\n\n') +
       'ID: <code>' + rentalId + '</code>\n' +
-      'Jami: <b>' + totalCost.toLocaleString('uz-UZ') + " so'm</b>\n" +
-      'Holat: <b>' + (autoResult.automated ? 'Avto-yuborildi (Seqno: ' + (autoResult.txSeqno || '-') + ')' : 'Ulash kutilmoqda') + '</b>'
+      'Jami: <b>' + totalCost.toLocaleString('uz-UZ') + " so'm</b>\n\n" +
+      '📲 <b>Profilga ko\'rsatish uchun (Display on Telegram):</b>\n' +
+      '1. Pastdagi <b>"Profilga ulash"</b> tugmasini bosing\n' +
+      '2. MarketApp\'da TON hamyoningizni ulang\n' +
+      '3. NFT yonidagi <b>"Display on Telegram"</b> tugmasini bosing',
+      userRentMarkup
     ).catch(() => {});
 
     res.json({ ok: true, rental, user: u, automated: autoResult.automated });
