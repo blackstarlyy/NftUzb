@@ -686,6 +686,27 @@ async function sendTg(chatId, text, replyMarkup = null) {
   }
 }
 
+async function sendTgPhoto(chatId, photoUrl, caption, replyMarkup = null) {
+  if (!BOT_TOKEN || !chatId || !photoUrl) return null;
+  try {
+    const payload = {
+      chat_id: chatId,
+      photo: photoUrl,
+      caption,
+      parse_mode: 'HTML'
+    };
+    if (replyMarkup) payload.reply_markup = replyMarkup;
+    const resp = await fetch('https://api.telegram.org/bot' + BOT_TOKEN + '/sendPhoto', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    return await resp.json();
+  } catch (err) {
+    return null;
+  }
+}
+
 async function notifyAdmin(htmlText, replyMarkup = null) {
   const targets = [ADMIN_CHAT_ID, '@frentmarket'].filter(Boolean);
   for (const target of targets) {
@@ -1713,16 +1734,7 @@ app.post('/api/rent', async (req, res) => {
       });
     }
 
-    if (autoResult.unverified) {
-      await notifyAdmin(
-        '⚠️ <b>AVTO-IJARA GONDERILDI — DOGRULANAMADI (MANUEL KONTROL)</b>\n' +
-        'Foydalanuvchi: <b>' + u.name + '</b> (' + (u.username ? '@' + u.username : u.id) + ')\n' +
-        'NFT: <b>' + item.name + '</b> (' + d + ' kun)\n' +
-        'Seqno: <code>' + (autoResult.txSeqno || '-') + '</code>\n' +
-        'Tutar: <b>' + (autoResult.payAmount || '-') + ' TON</b>\n' +
-        'Not: <i>Gram Wallet\'ta islemi kontrol edin. Basariliysa manuel onayla, degilse iade et.</i>'
-      );
-    }
+    // Gereksiz Turkce manuel kontrol mesaji kaldirildi (temiz admin raporuna tasindi).
 
     u.balance -= totalCost;
     u.totalSpent += totalCost;
@@ -1764,36 +1776,52 @@ app.post('/api/rent', async (req, res) => {
       ]
     };
 
-    await notifyAdmin(
-      (isSentOk ? '⚡ <b>AVTOMATIK NFT IJARA BAJARILDI!</b>' : '🎁 <b>Yangi NFT Ijara (Ulash kutilmoqda)</b>') + '\n' +
-      'ID: <code>' + rentalId + '</code>\n' +
-      'Foydalanuvchi: <b>' + u.name + '</b> (' + (u.username ? '@' + u.username : u.id) + ')\n' +
-      'NFT: <b>' + item.name + '</b> (' + d + ' kun)\n' +
-      'TON Hamyon: <code>' + (cleanTonAddr || 'Kiritilmagan (Ulash tugmasi orqali)') + '</code>\n' +
-      'Holat: <b>' + (isSentOk ? '✅ Avto-yuborildi (Seqno: ' + (autoResult.txSeqno || '-') + ')' : '⏳ Ulash kutilmoqda (' + (autoResult.reason || 'auto_off') + ')') + '</b>\n' +
-      'Jami: <b>' + totalCost.toLocaleString('uz-UZ') + " so'm</b>",
-      isSentOk ? null : adminMarkup
-    );
+    const MARKETAPP_RENTED_URL = 'https://marketapp.org/rent/?tab=rented&subtab=gifts&view=list';
+
+    if (ADMIN_CHAT_ID && String(ADMIN_CHAT_ID) !== String(u.id)) {
+      await notifyAdmin(
+        '<blockquote>' +
+        '<b>⚡ Yangi ijara:</b> ' + item.name + ' (' + d + ' kun)\n' +
+        '<b>ID:</b> <code>' + rentalId + '</code>\n' +
+        '<b>User:</b> ' + u.name + ' (' + (u.username ? '@' + u.username : u.id) + ')\n' +
+        '<b>Summa:</b> ' + totalCost.toLocaleString('uz-UZ') + " so'm\n" +
+        '<b>TON:</b> <code>' + (cleanTonAddr || '-') + '</code>\n' +
+        '<b>Holat:</b> ' + (isSentOk ? '✅ Avto-yuborildi (Seqno: ' + (autoResult.txSeqno || '-') + ')' : '⏳ Ulash kutilmoqda') +
+        '</blockquote>',
+        isSentOk ? null : adminMarkup
+      );
+    }
 
     const userRentMarkup = {
       inline_keyboard: [
-        [{ text: '🔗 Profilga ulash (Display on Telegram)', url: 'https://marketapp.org/rent' }]
+        [{ text: '🔗 Display on Telegram (Marketapp)', url: MARKETAPP_RENTED_URL }]
       ]
     };
 
-    await sendTg(
-      u.id,
+    const userCaption =
+      '<blockquote>' +
       (isSentOk
-        ? '✅ <b>' + item.name + ' (' + d + ' kun) ijaraga olindi!</b>\n\n'
-        : '⏳ <b>' + item.name + ' (' + d + ' kun) ijarasi qabul qilindi!</b>\n\n') +
-      'ID: <code>' + rentalId + '</code>\n' +
-      'Jami: <b>' + totalCost.toLocaleString('uz-UZ') + " so'm</b>\n\n" +
-      '📲 <b>Profilga ko\'rsatish uchun (Display on Telegram):</b>\n' +
-      '1. Pastdagi <b>"Profilga ulash"</b> tugmasini bosing\n' +
-      '2. MarketApp\'da TON hamyoningizni ulang\n' +
-      '3. NFT yonidagi <b>"Display on Telegram"</b> tugmasini bosing',
-      userRentMarkup
-    ).catch(() => {});
+        ? '<b>✅ ' + item.name + '</b> — <i>' + d + ' kunlik ijara faollashtirildi!</i>\n\n'
+        : '<b>⏳ ' + item.name + '</b> — <i>' + d + ' kunlik ijara qabul qilindi!</i>\n\n') +
+      '🆔 <b>Buyurtma:</b> <code>' + rentalId + '</code>\n' +
+      '⏳ <b>Muddat:</b> ' + d + ' kun\n' +
+      "💰 <b>To'lov:</b> " + totalCost.toLocaleString('uz-UZ') + " so'm\n" +
+      '👛 <b>Hamyon:</b> <code>' + (cleanTonAddr ? cleanTonAddr.slice(0, 6) + '...' + cleanTonAddr.slice(-6) : 'Kiritilmagan') + '</code>\n\n' +
+      '📲 <b>Profilga ulash (Display on Telegram):</b>\n' +
+      '1. Pastdagi tugmani bosing\n' +
+      '2. <b>TON Connect</b> orqali hamyoningizni ulang\n' +
+      '3. Gift ostidagi <b>Display on Telegram</b> tugmasini bosing' +
+      '</blockquote>';
+
+    const photoUrl = item.largeImg || item.img || item.fallbackImg || '';
+    if (photoUrl) {
+      const pRes = await sendTgPhoto(u.id, photoUrl, userCaption, userRentMarkup).catch(() => null);
+      if (!pRes || !pRes.ok) {
+        await sendTg(u.id, userCaption, userRentMarkup).catch(() => {});
+      }
+    } else {
+      await sendTg(u.id, userCaption, userRentMarkup).catch(() => {});
+    }
 
     res.json({ ok: true, rental, user: u, automated: autoResult.automated });
   } catch (err) {

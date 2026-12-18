@@ -4072,8 +4072,8 @@ html, body {
         ? 'Автоматическое подключение NFT Gift через Marketapp'
         : "NFT Gift'ni Marketapp orqali avtomatik ulash qadamlari";
       if (videoBtnText) videoBtnText.textContent = isRu
-        ? 'Открыть видео-инструкцию (Telegram)'
-        : "Video qo'llanmani ochish (Telegram)";
+        ? 'Открыть инструкцию (картинка)'
+        : "Qo'llanma rasmini ochish";
 
       const steps = isRu ? [
         {
@@ -4166,15 +4166,25 @@ html, body {
     }
 
     function openDisplayGuideVideo() {
-      const postUrl = 'https://t.me/frentmarket/6';
-      const tgApp = window.Telegram && window.Telegram.WebApp;
-      if (tgApp && typeof tgApp.openTelegramLink === 'function') {
-        tgApp.openTelegramLink(postUrl);
-        return;
+      let overlay = document.getElementById('guideImageOverlay');
+      if (!overlay) {
+        overlay = document.createElement('div');
+        overlay.id = 'guideImageOverlay';
+        overlay.style.cssText = 'position:fixed;inset:0;z-index:200;background:rgba(3,6,12,0.94);backdrop-filter:blur(8px);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px;';
+        overlay.innerHTML = `
+          <div style="width:100%;max-width:480px;display:flex;justify-content:flex-end;margin-bottom:8px;">
+            <button type="button" onclick="document.getElementById('guideImageOverlay').remove()" style="width:36px;height:36px;border-radius:999px;background:rgba(56,189,248,0.2);border:1px solid rgba(56,189,248,0.5);color:#fff;font-size:16px;font-weight:700;cursor:pointer;">✕</button>
+          </div>
+          <div style="width:100%;max-width:480px;max-height:86vh;overflow-y:auto;border-radius:16px;border:1px solid rgba(56,189,248,0.35);">
+            <img src="guide-banner.jpg" alt="Qo'llanma" style="width:100%;height:auto;display:block;" />
+          </div>
+        `;
+        overlay.addEventListener('click', (e) => {
+          if (e.target === overlay) overlay.remove();
+        });
+        document.body.appendChild(overlay);
       }
-      window.open(postUrl, '_blank');
     }
-
 
   </script>
 </body>
