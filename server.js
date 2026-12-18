@@ -1790,59 +1790,6 @@ app.post('/api/rent', async (req, res) => {
   }
 });
 
-app.post('/api/wipe-all', async (req, res) => {
-  try {
-    const { resetBalances, includeOrders, includeTopups } = req.body || {};
-    const prevRentals = Array.isArray(db.rentals) ? db.rentals.length : 0;
-    const prevOrders = Array.isArray(db.orders) ? db.orders.length : 0;
-    const prevTopups = Array.isArray(db.topups) ? db.topups.length : 0;
-
-    db.rentals = [];
-    if (includeOrders) db.orders = [];
-    if (includeTopups) {
-      db.topups = [];
-      db.processedCardMsgIds = [];
-    }
-
-    if (resetBalances && db.users && typeof db.users === 'object') {
-      for (const uid of Object.keys(db.users)) {
-        db.users[uid] = {
-          ...db.users[uid],
-          balance: 0,
-          totalSpent: 0,
-          rentCount: 0,
-          refCount: 0,
-          refEarned: 0
-        };
-      }
-    }
-
-    await saveDb();
-    res.json({
-      ok: true,
-      cleared: {
-        rentals: prevRentals,
-        orders: includeOrders ? prevOrders : 0,
-        topups: includeTopups ? prevTopups : 0,
-        balancesReset: Boolean(resetBalances)
-      }
-    });
-  } catch (err) {
-    res.status(500).json({ ok: false, error: err.message });
-  }
-});
-app.get('/api/wipe-rentals', async (req, res) => {
-  try {
-    const prevRentals = Array.isArray(db.rentals) ? db.rentals.length : 0;
-    db.rentals = [];
-    await saveDb();
-    res.send(`<html><body style="background:#111;color:#fff;font-family:sans-serif;padding:24px;"><h2>✅ Ijaralar temizlendi</h2><p>Silinen kayit sayisi: <b>${prevRentals}</b></p><p>Sayfayi yenileyip Ijaralarim sekmesine bakabilirsin.</p></body></html>`);
-  } catch (err) {
-    res.status(500).send('Hata: ' + err.message);
-  }
-});
-
-
 app.post('/api/rentals/clear', async (req, res) => {
   try {
     const { userId, clearAll } = req.body || {};
