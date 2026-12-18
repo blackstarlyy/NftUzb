@@ -1356,312 +1356,227 @@ html, body {
 }
 
 
+
 /* =====================================================================
-   FRENT MARKET v5: COMPLETE VISUAL OVERHAUL (OBSIDIAN • ELECTRIC CYAN • HELIUM)
-   All existing features/logic preserved untouched.
+   FRENT MARKET v6: NEON CARBON (BALANCED NFTs • FRAMELESS GLOW TIMER)
+   All existing features, API calls, modals, and uz/ru logic preserved.
    ===================================================================== */
 :root {
-  --bg-obsidian: #03050a;
-  --surface-glass: rgba(12, 18, 32, 0.78);
-  --surface-elevated: rgba(17, 25, 44, 0.90);
-  --border-subtle: rgba(148, 163, 184, 0.14);
-  --border-cyan: rgba(0, 229, 255, 0.32);
-  --cyan: #00e5ff;
-  --blue: #2979ff;
-  --violet: #7c4dff;
-  --emerald: #00e676;
-  --text-hi: #f8fafc;
-  --text-mid: #94a3b8;
+  --bg: #04060b;
+  --surface: rgba(11, 16, 28, 0.88);
+  --surface-2: rgba(17, 24, 42, 0.94);
+  --line: rgba(56, 189, 248, 0.16);
+  --line-strong: rgba(0, 240, 255, 0.42);
+  --cyan: #00f0ff;
+  --violet: #8b5cf6;
+  --mint: #10f5a0;
+  --text: #f8fafc;
+  --muted: #8b9bb4;
 }
 
 html, body {
   background:
-    radial-gradient(ellipse 85% 45% at 50% -10%, rgba(0, 229, 255, 0.14), transparent 60%),
-    radial-gradient(ellipse 70% 45% at 100% 35%, rgba(124, 77, 255, 0.12), transparent 60%),
-    radial-gradient(ellipse 65% 40% at 0% 80%, rgba(41, 121, 255, 0.10), transparent 60%),
-    #03050a !important;
-  color: var(--text-hi) !important;
-  letter-spacing: -0.01em;
+    radial-gradient(circle at 12% -6%, rgba(0, 240, 255, 0.14), transparent 44%),
+    radial-gradient(circle at 92% 8%, rgba(139, 92, 246, 0.16), transparent 46%),
+    radial-gradient(circle at 50% 100%, rgba(16, 245, 160, 0.06), transparent 50%),
+    var(--bg) !important;
+  color: var(--text) !important;
 }
 
-/* --- TOPBAR: Ultra-clean floating glass --- */
+/* Topbar */
 .topbar {
-  background: rgba(3, 5, 10, 0.78) !important;
+  background: rgba(4, 6, 11, 0.80) !important;
   backdrop-filter: blur(20px) !important;
   -webkit-backdrop-filter: blur(20px) !important;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.08) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
 }
 .avatar {
-  background: linear-gradient(135deg, #00e5ff, #2979ff 55%, #7c4dff) !important;
-  box-shadow: 0 0 18px rgba(0, 229, 255, 0.30) !important;
-  border: 1.5px solid rgba(255, 255, 255, 0.22) !important;
+  background: linear-gradient(135deg, var(--cyan), var(--violet)) !important;
+  color: #04060b !important;
+  border: 1px solid rgba(255, 255, 255, 0.25) !important;
 }
 .lang-pill {
-  background: rgba(15, 23, 42, 0.85) !important;
-  border: 1px solid rgba(148, 163, 184, 0.16) !important;
+  background: var(--surface) !important;
+  border: 1px solid var(--line) !important;
 }
 .lang-btn.active {
-  background: linear-gradient(135deg, rgba(0, 229, 255, 0.22), rgba(41, 121, 255, 0.22)) !important;
-  border: 1px solid rgba(0, 229, 255, 0.45) !important;
+  background: rgba(0, 240, 255, 0.18) !important;
+  border: 1px solid rgba(0, 240, 255, 0.40) !important;
 }
 .bal-pill {
-  background: linear-gradient(135deg, rgba(15, 23, 42, 0.92), rgba(10, 18, 34, 0.92)) !important;
-  border: 1px solid rgba(0, 229, 255, 0.28) !important;
-  box-shadow: 0 0 18px rgba(0, 229, 255, 0.12) !important;
+  background: var(--surface) !important;
+  border: 1px solid var(--line-strong) !important;
+  box-shadow: 0 0 18px rgba(0, 240, 255, 0.12) !important;
 }
 .bal-plus {
-  background: linear-gradient(135deg, #00e5ff, #2979ff) !important;
-  color: #020817 !important;
-  box-shadow: 0 0 12px rgba(0, 229, 255, 0.45) !important;
+  background: linear-gradient(135deg, var(--cyan), #38bdf8) !important;
+  color: #04060b !important;
+  font-weight: 900 !important;
 }
 
-/* --- BOTTOM DOCK: Zero yellow, sleek neon cyan glass --- */
+/* Dock */
 .dock-circle, .dock-pill {
-  background: rgba(8, 12, 24, 0.88) !important;
-  backdrop-filter: blur(24px) !important;
-  -webkit-backdrop-filter: blur(24px) !important;
-  border: 1px solid rgba(148, 163, 184, 0.16) !important;
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+  background: rgba(7, 11, 20, 0.92) !important;
+  backdrop-filter: blur(22px) !important;
+  border: 1px solid var(--line) !important;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65) !important;
 }
 .dock-circle.active {
   color: var(--cyan) !important;
-  border-color: rgba(0, 229, 255, 0.55) !important;
-  background: linear-gradient(135deg, rgba(0, 229, 255, 0.18), rgba(124, 77, 255, 0.16)) !important;
-  box-shadow: 0 0 22px rgba(0, 229, 255, 0.30) !important;
+  border-color: var(--cyan) !important;
+  box-shadow: 0 0 20px rgba(0, 240, 255, 0.26) !important;
 }
-.dock-tab {
-  color: #64748b !important;
-  transition: all 0.2s ease !important;
-}
+.dock-tab { color: var(--muted) !important; }
 .dock-tab.active {
-  background: linear-gradient(135deg, rgba(0, 229, 255, 0.20), rgba(41, 121, 255, 0.22)) !important;
+  background: rgba(0, 240, 255, 0.16) !important;
   color: var(--cyan) !important;
-  border: 1px solid rgba(0, 229, 255, 0.35) !important;
-  box-shadow: 0 0 18px rgba(0, 229, 255, 0.22) !important;
 }
 
-/* --- MARKETPLACE: Categories, Search, Filters, NFT Grid --- */
-.banner-slide {
-  border: 1px solid rgba(255, 255, 255, 0.10) !important;
-  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.45) !important;
-}
-.b-blue {
-  background: linear-gradient(135deg, #003b73, #0077b6 55%, #00b4d8) !important;
-}
-.b-purple {
-  background: linear-gradient(135deg, #1b0a3d, #4c1d95 55%, #7c3aed) !important;
-}
-.b-indigo {
-  background: linear-gradient(135deg, #081c3a, #1d4ed8 55%, #00b4d8) !important;
-}
-.b-amber {
-  background: linear-gradient(135deg, #0b1630, #2563eb 55%, #7c4dff) !important;
-}
-.dot.active {
-  background: var(--cyan) !important;
-  box-shadow: 0 0 10px var(--cyan) !important;
-}
+/* Market & Cards (balanced) */
+.b-purple { background: linear-gradient(135deg, #120b2e, #3b1d8a 58%, #0ea5e9) !important; }
+.b-blue { background: linear-gradient(135deg, #041c32, #075985 58%, #00f0ff) !important; }
+.b-indigo { background: linear-gradient(135deg, #0b1026, #1d4ed8 58%, #8b5cf6) !important; }
+.b-amber { background: linear-gradient(135deg, #0c1324, #312e81 58%, #06b6d4) !important; }
+.dot.active { background: var(--cyan) !important; box-shadow: 0 0 10px var(--cyan) !important; }
 
 .cat-box {
-  background: linear-gradient(160deg, rgba(16, 24, 44, 0.9), rgba(8, 13, 24, 0.95)) !important;
-  border: 1px solid rgba(148, 163, 184, 0.12) !important;
-  border-radius: 18px !important;
+  background: var(--surface) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 16px !important;
 }
 .cat-item.active .cat-box {
   border-color: var(--cyan) !important;
-  background: linear-gradient(145deg, rgba(0, 229, 255, 0.18), rgba(41, 121, 255, 0.22)) !important;
   color: var(--cyan) !important;
-  box-shadow: 0 0 22px rgba(0, 229, 255, 0.24) !important;
+  background: linear-gradient(145deg, rgba(0, 240, 255, 0.14), rgba(139, 92, 246, 0.12)) !important;
+  box-shadow: 0 0 20px rgba(0, 240, 255, 0.18) !important;
 }
-.cat-item.active span {
-  color: var(--cyan) !important;
-}
+.cat-item.active span { color: var(--text) !important; }
 
 .search-box, .icon-btn, .sel-wrap select, #minPriceInput, #maxPriceInput {
-  background: rgba(11, 17, 30, 0.90) !important;
-  border: 1px solid rgba(148, 163, 184, 0.15) !important;
+  background: var(--surface) !important;
+  border: 1px solid var(--line) !important;
   border-radius: 14px !important;
 }
 
 .nft-card {
-  background: linear-gradient(170deg, rgba(15, 22, 40, 0.95), rgba(7, 11, 20, 0.98)) !important;
-  border: 1px solid rgba(148, 163, 184, 0.13) !important;
-  border-radius: 22px !important;
-  padding: 9px !important;
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42) !important;
+  background: var(--surface) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 20px !important;
+  padding: 8px !important;
 }
-.nft-card:active {
-  border-color: rgba(0, 229, 255, 0.55) !important;
-  box-shadow: 0 0 24px rgba(0, 229, 255, 0.18) !important;
-}
-.nft-media {
-  border-radius: 16px !important;
-  border: 1px solid rgba(255, 255, 255, 0.06) !important;
-}
+.nft-card:active { border-color: var(--cyan) !important; }
+.nft-media { border-radius: 15px !important; }
 .badge-new {
-  background: linear-gradient(135deg, #00e5ff, #2979ff) !important;
-  color: #020817 !important;
+  background: linear-gradient(135deg, var(--cyan), #2563eb) !important;
+  color: #04060b !important;
   font-weight: 900 !important;
-  letter-spacing: 0.2px !important;
-  box-shadow: 0 4px 14px rgba(0, 229, 255, 0.35) !important;
 }
 .price-pill {
-  background: linear-gradient(135deg, rgba(0, 229, 255, 0.16), rgba(41, 121, 255, 0.24)) !important;
-  border: 1px solid rgba(0, 229, 255, 0.38) !important;
-  color: #e0f2fe !important;
-  font-weight: 800 !important;
-}
-
-/* --- IJARALARIM: BIG HERO NFT + GIANT DIGITAL COUNTDOWN --- */
-.display-guide-btn {
-  background: linear-gradient(135deg, rgba(0, 229, 255, 0.12), rgba(41, 121, 255, 0.16)) !important;
-  border: 1px solid rgba(0, 229, 255, 0.32) !important;
-  border-radius: 16px !important;
-  box-shadow: 0 8px 24px rgba(0, 229, 255, 0.08) !important;
-}
-.display-guide-btn .guide-arrow {
+  background: rgba(0, 240, 255, 0.12) !important;
+  border: 1px solid rgba(0, 240, 255, 0.32) !important;
   color: var(--cyan) !important;
 }
 
+/* Ijaralarim: Balanced NFT + Frameless Neon Glow Timer */
+.display-guide-btn {
+  background: linear-gradient(135deg, rgba(0, 240, 255, 0.10), rgba(139, 92, 246, 0.12)) !important;
+  border: 1px solid rgba(0, 240, 255, 0.28) !important;
+  border-radius: 16px !important;
+}
+.display-guide-btn .guide-arrow { color: var(--cyan) !important; }
+
 .rental-card-sleek {
-  background:
-    radial-gradient(circle at 100% 0%, rgba(0, 229, 255, 0.12), transparent 48%),
-    radial-gradient(circle at 0% 100%, rgba(124, 77, 255, 0.10), transparent 48%),
-    linear-gradient(165deg, rgba(13, 20, 38, 0.96), rgba(6, 9, 18, 0.98)) !important;
-  border: 1px solid rgba(0, 229, 255, 0.22) !important;
-  border-radius: 26px !important;
-  padding: 16px !important;
-  margin-bottom: 16px !important;
-  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.07) !important;
-}
-
-.rc-hero-row {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin-bottom: 14px;
-}
-
-.rc-thumb {
-  width: 96px !important;
-  height: 96px !important;
+  background: linear-gradient(160deg, rgba(14, 21, 38, 0.94), rgba(6, 9, 17, 0.98)) !important;
+  border: 1px solid rgba(0, 240, 255, 0.20) !important;
   border-radius: 22px !important;
-  overflow: hidden !important;
-  flex-shrink: 0 !important;
-  border: 1.5px solid rgba(0, 229, 255, 0.32) !important;
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.50), 0 0 22px rgba(0, 229, 255, 0.16) !important;
+  padding: 14px !important;
+  margin-bottom: 12px !important;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45) !important;
 }
-
-.rc-hero-info {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
+.rc-thumb {
+  width: 72px !important;
+  height: 72px !important;
+  border-radius: 18px !important;
+  border: 1px solid rgba(0, 240, 255, 0.35) !important;
+  box-shadow: 0 0 20px rgba(0, 240, 255, 0.14) !important;
 }
-
 .rc-title {
-  font-size: 19px !important;
-  font-weight: 900 !important;
-  letter-spacing: -0.3px !important;
-  color: #ffffff !important;
-  line-height: 1.2 !important;
-  white-space: normal !important;
+  font-size: 16px !important;
+  font-weight: 850 !important;
+  color: #f8fafc !important;
+  white-space: nowrap !important;
   overflow: hidden !important;
   text-overflow: ellipsis !important;
 }
-
-.rc-price-meta {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 13px;
-  font-weight: 700;
-  color: #94a3b8;
-}
-.rc-price-meta b {
-  color: var(--cyan);
-  font-weight: 800;
-}
-
 .rc-badge-ok {
-  background: rgba(0, 230, 118, 0.12) !important;
-  border: 1px solid rgba(0, 230, 118, 0.38) !important;
-  color: #00e676 !important;
-  align-self: flex-start;
+  background: rgba(16, 245, 160, 0.12) !important;
+  border: 1px solid rgba(16, 245, 160, 0.35) !important;
+  color: var(--mint) !important;
 }
 .rc-badge-wait {
-  background: rgba(0, 229, 255, 0.12) !important;
-  border: 1px solid rgba(0, 229, 255, 0.38) !important;
-  color: #00e5ff !important;
-  align-self: flex-start;
+  background: rgba(0, 240, 255, 0.12) !important;
+  border: 1px solid rgba(0, 240, 255, 0.35) !important;
+  color: var(--cyan) !important;
 }
-
-/* BIG DIGITAL COUNTDOWN BAR */
-.rc-timer-panel {
-  background: rgba(3, 6, 14, 0.88);
-  border: 1px solid rgba(0, 229, 255, 0.24);
-  border-radius: 18px;
-  padding: 12px 10px;
-  margin-bottom: 12px;
-  box-shadow: inset 0 0 22px rgba(0, 229, 255, 0.05);
+.rc-neon-stream {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 4px 2px 10px;
 }
-.rc-timer-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 8px;
-}
-.rc-tbox {
-  background: linear-gradient(180deg, rgba(16, 26, 48, 0.92), rgba(7, 12, 24, 0.96));
-  border: 1px solid rgba(0, 229, 255, 0.20);
-  border-radius: 13px;
-  padding: 8px 4px;
-  text-align: center;
-}
-.rc-tnum {
-  display: block;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 20px;
-  font-weight: 900;
-  color: #00e5ff;
-  line-height: 1.05;
-  text-shadow: 0 0 14px rgba(0, 229, 255, 0.45);
-  font-variant-numeric: tabular-nums;
-}
-.rc-tlbl {
-  display: block;
-  font-size: 9.5px;
-  font-weight: 800;
-  letter-spacing: 0.6px;
+.rc-stream-label {
+  font-size: 10.5px;
   text-transform: uppercase;
-  color: #64748b;
-  margin-top: 3px;
+  letter-spacing: 0.9px;
+  color: var(--muted);
+  font-weight: 700;
 }
-
+.rc-stream-clock {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  background: linear-gradient(90deg, var(--cyan), #a5f3fc, var(--violet));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
 .rc-progress {
-  height: 5px !important;
-  background: rgba(148, 163, 184, 0.12) !important;
-  border-radius: 999px !important;
-  margin-bottom: 12px !important;
+  height: 2px !important;
+  background: rgba(255, 255, 255, 0.07) !important;
+  margin-bottom: 10px !important;
 }
 .rc-progress-fill {
-  background: linear-gradient(90deg, #00e5ff, #2979ff, #7c4dff) !important;
-  box-shadow: 0 0 14px rgba(0, 229, 255, 0.55) !important;
+  background: linear-gradient(90deg, var(--cyan), var(--violet)) !important;
+  box-shadow: 0 0 10px var(--cyan) !important;
 }
+.rc-manage { color: var(--cyan) !important; font-weight: 700 !important; }
 
-.rc-foot {
-  border-top: 1px solid rgba(148, 163, 184, 0.12) !important;
-  padding-top: 12px !important;
+/* Top & Services: Zero yellow */
+.podium-toggle button.active {
+  background: linear-gradient(135deg, var(--cyan), #3b82f6) !important;
+  color: #04060b !important;
 }
-.rc-manage {
-  color: var(--cyan) !important;
-  font-weight: 800 !important;
+.podium-card.first {
+  background: linear-gradient(180deg, rgba(0, 240, 255, 0.14), rgba(139, 92, 246, 0.10) 55%, var(--surface)) !important;
+  border-color: var(--line-strong) !important;
+}
+.pod-rank { background: var(--cyan) !important; color: #04060b !important; }
+.svc-hub-bal {
+  background: linear-gradient(145deg, rgba(0, 240, 255, 0.10), rgba(139, 92, 246, 0.08) 50%, var(--surface)) !important;
+  border-color: var(--line-strong) !important;
+}
+.svc-gold-btn {
+  background: linear-gradient(135deg, var(--cyan), #3b82f6) !important;
+  color: #04060b !important;
 }
 .primary-btn {
-  background: linear-gradient(135deg, #00e5ff, #2979ff) !important;
-  color: #020817 !important;
+  background: linear-gradient(135deg, var(--cyan), #2563eb) !important;
+  color: #04060b !important;
   font-weight: 900 !important;
-  box-shadow: 0 10px 26px rgba(0, 229, 255, 0.25) !important;
+  box-shadow: 0 8px 24px rgba(0, 240, 255, 0.22) !important;
 }
 
 </style>
@@ -3887,21 +3802,13 @@ html, body {
     function renderSplitClockHtml(expiresAt) {
       const diff = Number(expiresAt || 0) - Date.now();
       const pad = (n) => String(Math.max(0, n)).padStart(2, '0');
-      const u = currentLang === 'ru'
-        ? { d: 'ДНИ', h: 'ЧАСЫ', m: 'МИН', s: 'СЕК' }
-        : { d: 'KUN', h: 'SOAT', m: 'DAQ', s: 'SON' };
       const d = diff > 0 ? Math.floor(diff / 86400000) : 0;
       const h = diff > 0 ? Math.floor((diff % 86400000) / 3600000) : 0;
       const m = diff > 0 ? Math.floor((diff % 3600000) / 60000) : 0;
       const s = diff > 0 ? Math.floor((diff % 60000) / 1000) : 0;
-      return `
-        <div class="rc-timer-grid">
-          <div class="rc-tbox"><span class="rc-tnum">${pad(d)}</span><span class="rc-tlbl">${u.d}</span></div>
-          <div class="rc-tbox"><span class="rc-tnum">${pad(h)}</span><span class="rc-tlbl">${u.h}</span></div>
-          <div class="rc-tbox"><span class="rc-tnum">${pad(m)}</span><span class="rc-tlbl">${u.m}</span></div>
-          <div class="rc-tbox"><span class="rc-tnum">${pad(s)}</span><span class="rc-tlbl">${u.s}</span></div>
-        </div>
-      `;
+      return currentLang === 'ru'
+        ? `${pad(d)}д : ${pad(h)}ч : ${pad(m)}м : ${pad(s)}с`
+        : `${pad(d)}g : ${pad(h)}s : ${pad(m)}d : ${pad(s)}sn`;
     }
 
     function updateOpenRentalTimer() {
@@ -3913,7 +3820,7 @@ html, body {
       }
       document.querySelectorAll('[data-rental-clock]').forEach(el => {
         const exp = Number(el.getAttribute('data-rental-clock') || 0);
-        el.innerHTML = renderSplitClockHtml(exp);
+        el.textContent = renderSplitClockHtml(exp);
       });
     }
 
