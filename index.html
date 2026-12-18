@@ -3950,13 +3950,20 @@ html, body {
     }
   
     function openDisplayGuide() {
-      const url = 'https://t.me/frentmarket/6';
+      const postUrl = 'https://t.me/frentmarket/6';
+      const nativeUrl = 'tg://resolve?domain=frentmarket&post=6';
       const tgApp = window.Telegram && window.Telegram.WebApp;
+
       if (tgApp && typeof tgApp.openTelegramLink === 'function') {
-        tgApp.openTelegramLink(url);
+        try {
+          window.location.href = nativeUrl;
+          return;
+        } catch (e) {}
+        tgApp.openTelegramLink(postUrl);
         return;
       }
-      window.location.href = url;
+
+      window.location.href = postUrl;
     }
 
   </script>
