@@ -1511,6 +1511,7 @@ html, body {
     padding: 20px 16px 28px !important;
   }
   .guide-banner-box {
+    display: none;
     width: 100%;
     border-radius: 16px;
     overflow: hidden;
@@ -1519,12 +1520,20 @@ html, body {
     margin: 10px 0 12px;
     box-shadow: 0 0 22px rgba(56, 189, 248, 0.18);
   }
+  .guide-banner-box.show {
+    display: block;
+  }
   .guide-banner-box img {
     width: 100%;
     height: auto;
-    max-height: 210px;
-    object-fit: cover;
+    max-height: none;
+    object-fit: contain;
     display: block;
+  }
+  .guide-path-pill a {
+    color: #38bdf8;
+    text-decoration: underline;
+    word-break: break-all;
   }
   .guide-steps-wrap {
     display: flex;
@@ -2230,7 +2239,7 @@ html, body {
         </div>
         <button class="modal-close" style="position:static;" onclick="closeDisplayGuide()">✕</button>
       </div>
-      <div class="guide-banner-box">
+      <div class="guide-banner-box" id="dgBannerBox">
         <img
           id="dgBannerImg"
           src="https://raw.githubusercontent.com/blackstarlyy/NftUzb/main/guide-banner.jpg"
@@ -4001,46 +4010,48 @@ html, body {
     const DISPLAY_GUIDE_STEPS = {
       uz: [
         {
-          title: "Telegram Sozlamalarini oching",
-          desc: "Pastki o'ng burchakdagi Settings (Sozlamalar) bo'limiga kiring.",
-          path: "Settings"
+          title: "Yoqqan NFT ni tanlang",
+          desc: "FRENT Market katalogidan o'zingizga yoqqan NFT gift, @username yoki +888 raqamni tanlang.",
+          path: "Katalog → NFT tanlash"
         },
         {
-          title: "My Profile bo'limiga o'ting",
-          desc: "Profil menyusidan shaxsiy sahifangizni oching.",
-          path: "Settings → My Profile"
+          title: "Hamyoningizni kiriting va ijaraga oling",
+          desc: "Ijaraga olish oynasida muddatni belgilang, TON hamyon manzilingizni (UQ... / EQ...) kiriting va ijaraga oling.",
+          path: "TON hamyon → Ijaraga olish"
         },
         {
-          title: "NFT Gift / Username ni tanlang",
-          desc: "Ijaraga olingan NFT sovg'ani yoki @username ni bosing.",
-          path: "My Profile → Gifts / Username"
+          title: "Marketapp sahifasiga kiring",
+          desc: "Ijara olgandan so'ng quyidagi havola orqali ijaralar bo'limiga o'ting:",
+          path: '<a href="https://marketapp.org/rent/?tab=rented&subtab=gifts&view=list" target="_blank" rel="noopener">marketapp.org/rent/?tab=rented&subtab=gifts&view=list</a>',
+          isHtml: true
         },
         {
-          title: "Display / Set as Profile ga bosing",
-          desc: "Tasdiqlang — NFT va @username profilingizda ko'rinadi.",
-          path: "Display on Profile"
+          title: "TON Connect qiling va Display on Telegram bosing",
+          desc: "Ulagan o'sha hamyoningiz bilan TON Connect qiling, so'ngra «Display on Telegram» tugmasini bosing.",
+          path: "TON Connect → Display on Telegram"
         }
       ],
       ru: [
         {
-          title: "Откройте настройки Telegram",
-          desc: "Перейдите в раздел «Настройки» в правом нижнем углу.",
-          path: "Настройки"
+          title: "Выберите понравившийся NFT",
+          desc: "Выберите NFT-подарок, @username или номер +888 в каталоге FRENT Market.",
+          path: "Каталог → Выбор NFT"
         },
         {
-          title: "Перейдите в «Мой профиль»",
-          desc: "Откройте страницу вашего профиля в меню.",
-          path: "Настройки → Мой профиль"
+          title: "Введите кошелёк и арендуйте",
+          desc: "Укажите срок аренды, введите адрес вашего TON-кошелька (UQ... / EQ...) и нажмите «Арендовать».",
+          path: "TON-кошелёк → Арендовать"
         },
         {
-          title: "Выберите NFT-подарок или @username",
-          desc: "Нажмите на арендованный NFT-подарок или имя пользователя.",
-          path: "Мой профиль → Подарки / Username"
+          title: "Перейдите на сайт Marketapp",
+          desc: "После аренды откройте раздел арендованных NFT по ссылке:",
+          path: '<a href="https://marketapp.org/rent/?tab=rented&subtab=gifts&view=list" target="_blank" rel="noopener">marketapp.org/rent/?tab=rented&subtab=gifts&view=list</a>',
+          isHtml: true
         },
         {
-          title: "Нажмите «Отображать в профиле»",
-          desc: "Подтвердите выбор — NFT и @username появятся в профиле.",
-          path: "Display on Profile"
+          title: "Подключите TON Connect и нажмите Display on Telegram",
+          desc: "Подключите тот же кошелёк через TON Connect и нажмите кнопку «Display on Telegram».",
+          path: "TON Connect → Display on Telegram"
         }
       ]
     };
@@ -4052,8 +4063,11 @@ html, body {
         ? 'Пошаговая инструкция для NFT и @username'
         : "NFT va @username ni profilga qo'yish bo'yicha qadamlar";
       document.getElementById('dgVideoBtnText').textContent = currentLang === 'ru'
-        ? 'Открыть видео-инструкцию (Telegram)'
-        : "Video qo'llanmani ochish (Telegram)";
+        ? 'Открыть инструкцию (изображение)'
+        : "Video qo'llanmani ochish";
+
+      const bannerBox = document.getElementById('dgBannerBox');
+      if (bannerBox) bannerBox.classList.remove('show');
 
       const wrap = document.getElementById('dgSteps');
       wrap.innerHTML = steps.map((s, i) => `
@@ -4062,7 +4076,7 @@ html, body {
           <div class="guide-step-body">
             <b>${escapeHtml(s.title)}</b>
             <small>${escapeHtml(s.desc)}</small>
-            <span class="guide-path-pill">${escapeHtml(s.path)}</span>
+            <span class="guide-path-pill">${s.isHtml ? s.path : escapeHtml(s.path)}</span>
           </div>
         </div>
         ${i < steps.length - 1 ? '<div class="guide-arrow-down">↓</div>' : ''}
@@ -4076,9 +4090,15 @@ html, body {
     }
 
     function openDisplayGuideVideo() {
-      const url = 'https://t.me/frentmarket';
-      if (tg && tg.openTelegramLink) tg.openTelegramLink(url);
-      else window.open(url, '_blank');
+      const bannerBox = document.getElementById('dgBannerBox');
+      if (!bannerBox) return;
+      const isShown = bannerBox.classList.toggle('show');
+      if (isShown) {
+        bannerBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+      document.getElementById('dgVideoBtnText').textContent = isShown
+        ? (currentLang === 'ru' ? 'Скрыть инструкцию' : "Qo'llanmani yopish")
+        : (currentLang === 'ru' ? 'Открыть инструкцию (изображение)' : "Video qo'llanmani ochish");
     }
 
     applyTranslations();
