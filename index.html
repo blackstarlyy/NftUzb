@@ -1618,6 +1618,121 @@ html, body {
     transform: scale(0.98);
   }
 </style>
+
+<style id="frent-christmas-2026">
+  /* === FRENT MARKET: YILBASI / KIS TEMASI (ULTRA HAFIF, 60 FPS) === */
+  #snow-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 9998;
+    pointer-events: none;
+    overflow: hidden;
+    contain: strict;
+  }
+  .snowflake {
+    position: absolute;
+    top: -16px;
+    color: rgba(224, 242, 254, 0.88);
+    user-select: none;
+    pointer-events: none;
+    will-change: transform, opacity;
+    text-shadow: 0 0 6px rgba(56, 189, 248, 0.55);
+    animation: frentSnowFall linear infinite;
+  }
+  @keyframes frentSnowFall {
+    0% {
+      transform: translate3d(0, -10px, 0) rotate(0deg);
+      opacity: 0;
+    }
+    12% { opacity: 0.9; }
+    88% { opacity: 0.85; }
+    100% {
+      transform: translate3d(24px, 105vh, 0) rotate(240deg);
+      opacity: 0;
+    }
+  }
+  body.snow-off #snow-layer { display: none !important; }
+
+  /* Ust bar buzlu yilbasi isiltisi */
+  .topbar {
+    border-bottom: 1px solid rgba(186, 230, 253, 0.32) !important;
+    box-shadow: 0 4px 18px rgba(56, 189, 248, 0.14) !important;
+  }
+
+  /* Avatar kosesinde Noel sapkasi */
+  .avatar {
+    position: relative;
+    overflow: visible !important;
+  }
+  .avatar::after {
+    content: "🎅";
+    position: absolute;
+    top: -10px;
+    left: -6px;
+    font-size: 16px;
+    transform: rotate(-18deg);
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
+    pointer-events: none;
+  }
+
+  /* Kar ac/kapat butonu */
+  .snow-toggle-btn {
+    border: 1px solid rgba(186, 230, 253, 0.3);
+    background: rgba(14, 26, 46, 0.92);
+    color: #bae6fd;
+    width: 30px;
+    height: 30px;
+    border-radius: 999px;
+    font-size: 14px;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: opacity 0.2s, transform 0.15s;
+  }
+  .snow-toggle-btn:active { transform: scale(0.92); }
+  .snow-toggle-btn.off { opacity: 0.45; filter: grayscale(1); }
+
+  /* Yilbasi mini banner */
+  .xmas-ribbon {
+    margin: 2px 14px 8px;
+    padding: 9px 12px;
+    border-radius: 14px;
+    background: linear-gradient(90deg, rgba(185, 28, 28, 0.26), rgba(14, 165, 233, 0.16) 52%, rgba(21, 128, 61, 0.26));
+    border: 1px solid rgba(254, 240, 138, 0.32);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #f8fafc;
+  }
+  .xmas-ribbon small {
+    font-size: 11px;
+    font-weight: 600;
+    color: #bae6fd;
+    white-space: nowrap;
+  }
+
+  /* Splash ve kartlara hafif kis pariltisi */
+  .splash-logo {
+    box-shadow:
+      0 0 38px rgba(186, 230, 253, 0.45),
+      0 0 68px rgba(56, 189, 248, 0.32),
+      0 0 88px rgba(239, 68, 68, 0.18) !important;
+  }
+  .nft-card {
+    border-color: rgba(186, 230, 253, 0.26) !important;
+  }
+
+  /* Kullanicinin cihazinda reduced motion aciksa kar animasyonunu durdur */
+  @media (prefers-reduced-motion: reduce) {
+    .snowflake { animation: none !important; display: none !important; }
+  }
+</style>
 </head>
 <body>
   <div id="splash">
@@ -4111,5 +4226,66 @@ html, body {
     else if (initialTab === 'top') openPage('top');
     else if (initialTab === 'friends') openPage('friends');
   </script>
+
+<div id="snow-layer" aria-hidden="true"></div>
+<script id="frent-christmas-script">
+  (function initFrentChristmas() {
+    // 1. Kar tanelerini olustur (sadece 22 tane, GPU dostu translate3d)
+    var layer = document.getElementById('snow-layer');
+    if (layer && !layer.hasChildNodes()) {
+      var chars = ['❄', '•', '❅', '·'];
+      var count = 22;
+      var frag = document.createDocumentFragment();
+      for (var i = 0; i < count; i++) {
+        var flake = document.createElement('span');
+        flake.className = 'snowflake';
+        flake.textContent = chars[i % chars.length];
+        flake.style.left = (Math.random() * 100).toFixed(1) + 'vw';
+        flake.style.fontSize = (9 + Math.random() * 9).toFixed(0) + 'px';
+        flake.style.animationDuration = (8 + Math.random() * 8).toFixed(1) + 's';
+        flake.style.animationDelay = (-Math.random() * 16).toFixed(1) + 's';
+        flake.style.opacity = (0.35 + Math.random() * 0.5).toFixed(2);
+        frag.appendChild(flake);
+      }
+      layer.appendChild(frag);
+    }
+
+    // 2. Kar ac/kapat durumu (localStorage)
+    var saved = localStorage.getItem('frent_snow');
+    if (saved === 'off') {
+      document.body.classList.add('snow-off');
+    }
+
+    // 3. Ust bara kar toggle butonu ekle
+    var topRight = document.querySelector('.top-right');
+    if (topRight && !document.getElementById('snowToggleBtn')) {
+      var btn = document.createElement('button');
+      btn.id = 'snowToggleBtn';
+      btn.type = 'button';
+      btn.className = 'snow-toggle-btn' + (saved === 'off' ? ' off' : '');
+      btn.title = 'Kar efekti';
+      btn.textContent = '❄️';
+      btn.onclick = function() {
+        var isOff = document.body.classList.toggle('snow-off');
+        btn.classList.toggle('off', isOff);
+        localStorage.setItem('frent_snow', isOff ? 'off' : 'on');
+      };
+      topRight.insertBefore(btn, topRight.firstChild);
+    }
+
+    // 4. Banner ustune ince yilbasi seridi ekle
+    var pageMarket = document.getElementById('pageMarket');
+    if (pageMarket && !document.getElementById('xmasRibbon')) {
+      var rib = document.createElement('div');
+      rib.id = 'xmasRibbon';
+      rib.className = 'xmas-ribbon';
+      var isRu = (localStorage.getItem('frent_lang') === 'ru');
+      rib.innerHTML = isRu
+        ? '<span>🎄 С Новым годом! Зимний сезон в FRENT Market</span><small>❄️ 2027</small>'
+        : '<span>🎄 Yangi yilingiz bilan! FRENT Market qishki mavsum</span><small>❄️ 2027</small>';
+      pageMarket.insertBefore(rib, pageMarket.firstChild);
+    }
+  })();
+</script>
 </body>
 </html>
