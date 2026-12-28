@@ -61,7 +61,7 @@ const MARKETAPP_GAS_BUFFER_NANO = toNano(MARKETAPP_GAS_BUFFER_TON.toFixed(9));
 const DEFAULT_CARD_NUMBER = (process.env.CARD_NUMBER || '5614 6820 0349 5852').trim();
 const DEFAULT_CARD_HOLDER = (process.env.CARD_HOLDER || 'Tölqin Sindarov').trim();
 const ENV_CARD_LAST4 = (process.env.CARD_LAST4 || '').replace(/\D+/g, '').slice(-4);
-const DEFAULT_RATE_UZS = Math.max(1000, Number(process.env.TON_RATE_UZS || 55000));
+const DEFAULT_RATE_UZS = Math.max(1000, 10000);
 const DEFAULT_SERVICE_FEE_UZS = Math.max(0, Number(process.env.SERVICE_FEE_UZS || 2200));
 
 const DB_FILE = path.join(__dirname, 'db.json');
@@ -318,7 +318,7 @@ const DONAT_CATALOG = [
   {
     id: 'pubg',
     name: 'PUBG Mobile',
-    img: 'https://gamerpapers.com/wp-content/uploads/2023/12/pubg-242.jpg',
+    img: 'https://flagcdn.com/w80/uz.png',
     currency: 'UC',
     idPlaceholderUz: 'PUBG Player ID (masalan: 5123456789)',
     idPlaceholderRu: 'PUBG Player ID (например: 5123456789)',
@@ -334,7 +334,7 @@ const DONAT_CATALOG = [
   {
     id: 'freefire',
     name: 'Free Fire',
-    img: 'https://images.wallpapersden.com/image/download/free-fire-gaming-2023_bmZpbmWUmZqaraWkpJRmZ21lrWxnZQ.jpg',
+    img: 'https://flagcdn.com/w80/uz.png',
     currency: 'Diamond',
     idPlaceholderUz: 'Free Fire ID (UID)',
     idPlaceholderRu: 'Free Fire ID (UID)',
@@ -349,7 +349,7 @@ const DONAT_CATALOG = [
   {
     id: 'mlbb',
     name: 'Mobile Legends',
-    img: 'https://file.gamejus.com/resources/ProductBanner_UID%20-%20Mobile%20Legends.webp',
+    img: 'https://flagcdn.com/w80/uz.png',
     currency: 'Diamond',
     idPlaceholderUz: 'User ID (Zone ID), masalan: 123456789 (1234)',
     idPlaceholderRu: 'User ID (Zone ID), например: 123456789 (1234)',
@@ -364,7 +364,7 @@ const DONAT_CATALOG = [
   {
     id: 'standoff',
     name: 'Standoff 2',
-    img: 'https://img.hhcdn.ru/ichameleon/537212.jpg',
+    img: 'https://flagcdn.com/w80/uz.png',
     currency: 'Gold',
     idPlaceholderUz: 'Standoff 2 ID',
     idPlaceholderRu: 'Standoff 2 ID',
@@ -378,7 +378,7 @@ const DONAT_CATALOG = [
   {
     id: 'codm',
     name: 'Call of Duty Mobile',
-    img: 'https://cdn.mettlestate.com/WIROQB0K0B_cm058puwakvk70h42ghmk4f5p_1724328867137',
+    img: 'https://flagcdn.com/w80/uz.png',
     currency: 'CP',
     idPlaceholderUz: 'CODM OpenID / Player ID',
     idPlaceholderRu: 'CODM OpenID / Player ID',
@@ -392,7 +392,7 @@ const DONAT_CATALOG = [
   {
     id: 'genshin',
     name: 'Genshin Impact',
-    img: 'https://upload-os-bbs.hoyolab.com/upload/2025/04/27/110319125/bd5a6af35edb706b017f92a90a00ede3_4738301233431402120.jpg',
+    img: 'https://flagcdn.com/w80/uz.png',
     currency: 'Crystals',
     idPlaceholderUz: 'UID + Server (masalan: 712345678 EU)',
     idPlaceholderRu: 'UID + Сервер (например: 712345678 EU)',
@@ -446,10 +446,10 @@ const VPN_PLANS = [
 ];
 
 const REKLAMA_PLANS = [
-  { id: 'ad_post_24', uzLabel: '1/24 Post', ruLabel: 'Пост 1/24', price: 45000, proPrice: 36000, descUz: 'Kanalda 24 soat reklama posti', descRu: 'Рекламный пост в канале на 24 ч.' },
-  { id: 'ad_pin_48', uzLabel: 'Top Pin 48s', ruLabel: 'Закреп 48 ч.', price: 95000, proPrice: 76000, descUz: '48 soat pinned + bot xabarnoma', descRu: 'Закреп на 48 ч. + рассылка в боте' },
-  { id: 'ad_bot_push', uzLabel: 'Bot rassilka', ruLabel: 'Рассылка в боте', price: 140000, proPrice: 112000, descUz: 'Barcha faol foydalanuvchilarga', descRu: 'По всем активным пользователям' },
-  { id: 'ad_vip_week', uzLabel: 'VIP Hafta', ruLabel: 'VIP Неделя', price: 290000, proPrice: 232000, descUz: 'Mini App banner + kanal + bot', descRu: 'Баннер в Mini App + канал + бот' }
+  { id: 'ad_post_24', uzLabel: '1/24 Post', ruLabel: 'Пост 1/24', price: 15000, proPrice: 12000, descUz: 'Kanalda 24 soat reklama posti', descRu: 'Рекламный пост в канале на 24 ч.' },
+  { id: 'ad_pin_48', uzLabel: 'Top Pin 48s', ruLabel: 'Закреп 48 ч.', price: 30000, proPrice: 24000, descUz: '48 soat pinned + bot xabarnoma', descRu: 'Закреп на 48 ч. + рассылка в боте' },
+  { id: 'ad_bot_push', uzLabel: 'Bot rassilka', ruLabel: 'Рассылка в боте', price: 50000, proPrice: 40000, descUz: 'Barcha faol foydalanuvchilarga', descRu: 'По всем активным пользователям' },
+  { id: 'ad_vip_week', uzLabel: 'VIP Hafta', ruLabel: 'VIP Неделя', price: 99000, proPrice: 79000, descUz: 'Mini App banner + kanal + bot', descRu: 'Баннер в Mini App + канал + бот' }
 ];
 
 const PRO_PLANS = [
@@ -1536,7 +1536,7 @@ app.get('/api/config', (req, res) => {
     minTopupUzs: MIN_TOPUP_UZS,
     maxTopupUzs: MAX_TOPUP_UZS,
     serviceFeeUzs: db.serviceFeeUzs,
-    rateUzs: db.rateUzs,
+    rateUzs: 10000,
     cardNumber: db.cardNumber,
     cardHolder: db.cardHolder,
     catalogReady: cachedCatalog.length > 0
@@ -1618,7 +1618,7 @@ app.post('/api/admin/settings', requireAdminKey, async (req, res) => {
   await saveDb();
   res.json({
     ok: true,
-    rateUzs: db.rateUzs,
+    rateUzs: 10000,
     serviceFeeUzs: db.serviceFeeUzs,
     cardNumber: db.cardNumber,
     cardHolder: db.cardHolder,
@@ -2100,7 +2100,7 @@ app.get('/api/catalog', async (req, res) => {
     sort: sortMode,
     isFetching,
     catalogConfigured: Boolean(MARKETAPP_TOKEN),
-    rateUzs: db.rateUzs,
+    rateUzs: 10000,
     serviceFeeUzs: db.serviceFeeUzs
   });
 });
@@ -2219,7 +2219,7 @@ app.get('/api/user/:id', async (req, res) => {
     appUrl: APP_URL,
     cardNumber: db.cardNumber,
     cardHolder: db.cardHolder,
-    rateUzs: db.rateUzs,
+    rateUzs: 10000,
     serviceFeeUzs: db.serviceFeeUzs,
     minTopupUzs: MIN_TOPUP_UZS,
     maxTopupUzs: MAX_TOPUP_UZS,
@@ -2437,8 +2437,8 @@ app.post('/api/service-order', async (req, res) => {
         const requestedTon = Number(meta?.tonAmount || 0);
         if (requestedTon >= 0.1 && requestedTon <= 500) {
           tonAmountNum = Math.round(requestedTon * 100) / 100;
-          const tonRate = Number(db.rateUzs || DEFAULT_RATE_UZS);
-          const margin = userIsPro ? 1.03 : 1.06;
+          const tonRate = 10000;
+          const margin = 1;
           cost = Math.max(5000, Math.round(tonAmountNum * tonRate * margin / 100) * 100);
           cleanLabel = `${tonAmountNum} TON`;
         }
