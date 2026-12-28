@@ -237,6 +237,164 @@ const GIFT_CATALOG = [
 const GIFT_PRICES_UZS = Object.fromEntries(GIFT_CATALOG.map((g) => [g.name, g.price]));
 const GIFT_SUPPLIER_COST_UZS = Object.fromEntries(GIFT_CATALOG.map((g) => [g.name, g.supplierCost]));
 
+const PRO_PLANS = [
+  { key: 'pro_30', label: '30 kun', days: 30, price: Number(process.env.PRO_30_UZS || 29000) },
+  { key: 'pro_90', label: '90 kun', days: 90, price: Number(process.env.PRO_90_UZS || 69000) }
+];
+
+const VPN_PLANS = [
+  { key: 'vpn_30', label: '30 kun', days: 30, traffic: 'Cheksiz trafik', price: Number(process.env.VPN_30_UZS || 14850), proPrice: Number(process.env.VPN_30_PRO_UZS || 10300), supplierCost: 6000 },
+  { key: 'vpn_60', label: '60 kun', days: 60, traffic: 'Cheksiz trafik', price: Number(process.env.VPN_60_UZS || 24900), proPrice: Number(process.env.VPN_60_PRO_UZS || 17400), supplierCost: 11000 },
+  { key: 'vpn_90', label: '90 kun', days: 90, traffic: 'Cheksiz trafik', price: Number(process.env.VPN_90_UZS || 33750), proPrice: Number(process.env.VPN_90_PRO_UZS || 23600), supplierCost: 15000 }
+];
+
+const DONAT_GAMES = [
+  {
+    id: 'pubg',
+    name: 'PUBG Mobile',
+    unit: 'UC',
+    idPlaceholder: 'Player ID (masalan: 5123456789)',
+    idHint: "Faqat o'yindagi Player ID kerak, parol so'ralmaydi.",
+    needsServer: false,
+    accent: 'amber',
+    packages: [
+      { id: 'pubg_60', label: '60 UC', price: 10800, proPrice: 9500, supplierCost: 8200 },
+      { id: 'pubg_325', label: '325 UC', price: 54000, proPrice: 51000, supplierCost: 44000 },
+      { id: 'pubg_660', label: '660 UC', price: 108000, proPrice: 105000, supplierCost: 90000 },
+      { id: 'pubg_1800', label: '1800 UC', price: 279000, proPrice: 272000, supplierCost: 235000 },
+      { id: 'pubg_3850', label: '3850 UC', price: 555000, proPrice: 542000, supplierCost: 470000 },
+      { id: 'pubg_8100', label: '8100 UC', price: 1099000, proPrice: 1075000, supplierCost: 940000 }
+    ]
+  },
+  {
+    id: 'freefire',
+    name: 'Free Fire',
+    unit: 'Olmos',
+    idPlaceholder: 'Player UID (masalan: 1928374650)',
+    idHint: "Faqat Free Fire UID kiriting, parol so'ralmaydi.",
+    needsServer: false,
+    accent: 'sky',
+    packages: [
+      { id: 'ff_100', label: '100 Olmos', price: 12600, proPrice: 11200, supplierCost: 9800 },
+      { id: 'ff_310', label: '310 Olmos', price: 36900, proPrice: 34500, supplierCost: 30000 },
+      { id: 'ff_520', label: '520 Olmos', price: 61500, proPrice: 58500, supplierCost: 50000 },
+      { id: 'ff_1060', label: '1060 Olmos', price: 122000, proPrice: 118000, supplierCost: 102000 },
+      { id: 'ff_2180', label: '2180 Olmos', price: 245000, proPrice: 238000, supplierCost: 205000 },
+      { id: 'ff_5600', label: '5600 Olmos', price: 619000, proPrice: 604000, supplierCost: 525000 }
+    ]
+  },
+  {
+    id: 'mlbb',
+    name: 'Mobile Legends',
+    unit: 'Diamonds',
+    idPlaceholder: 'User ID (masalan: 123456789)',
+    idHint: 'User ID va Server (Zone) ID kiriting.',
+    needsServer: true,
+    accent: 'indigo',
+    packages: [
+      { id: 'ml_86', label: '86 Diamonds', price: 15700, proPrice: 14200, supplierCost: 12000 },
+      { id: 'ml_172', label: '172 Diamonds', price: 30900, proPrice: 28900, supplierCost: 24500 },
+      { id: 'ml_257', label: '257 Diamonds', price: 46500, proPrice: 43900, supplierCost: 37500 },
+      { id: 'ml_706', label: '706 Diamonds', price: 124000, proPrice: 119000, supplierCost: 103000 },
+      { id: 'ml_2195', label: '2195 Diamonds', price: 369000, proPrice: 358000, supplierCost: 315000 },
+      { id: 'ml_wp', label: 'Weekly Pass', price: 24900, proPrice: 22900, supplierCost: 19500 }
+    ]
+  },
+  {
+    id: 'standoff2',
+    name: 'Standoff 2',
+    unit: 'Gold',
+    idPlaceholder: 'O\'yinchi ID (masalan: 45678912)',
+    idHint: 'Standoff 2 profilingizdagi ID raqamini kiriting.',
+    needsServer: false,
+    accent: 'rose',
+    packages: [
+      { id: 'so_100', label: '100 Gold', price: 21600, proPrice: 19500, supplierCost: 16500 },
+      { id: 'so_500', label: '500 Gold', price: 89000, proPrice: 84000, supplierCost: 72000 },
+      { id: 'so_1000', label: '1000 Gold', price: 169000, proPrice: 161000, supplierCost: 140000 },
+      { id: 'so_3000', label: '3000 Gold', price: 489000, proPrice: 472000, supplierCost: 410000 }
+    ]
+  },
+  {
+    id: 'codm',
+    name: 'Call of Duty Mobile',
+    unit: 'CP',
+    idPlaceholder: 'UID (masalan: 6742891032)',
+    idHint: 'Faqat Call of Duty Mobile UID kerak.',
+    needsServer: false,
+    accent: 'red',
+    packages: [
+      { id: 'cod_80', label: '80 CP', price: 12600, proPrice: 11200, supplierCost: 9800 },
+      { id: 'cod_420', label: '420 CP', price: 59000, proPrice: 55500, supplierCost: 47000 },
+      { id: 'cod_880', label: '880 CP', price: 118000, proPrice: 112000, supplierCost: 95000 },
+      { id: 'cod_2400', label: '2400 CP', price: 295000, proPrice: 285000, supplierCost: 245000 }
+    ]
+  },
+  {
+    id: 'genshin',
+    name: 'Genshin Impact',
+    unit: 'Genesis',
+    idPlaceholder: 'UID (masalan: 712345678)',
+    idHint: 'UID va Server regionini kiriting (Europe / Asia / America).',
+    needsServer: true,
+    accent: 'gold',
+    packages: [
+      { id: 'gi_60', label: '60 Genesis', price: 12600, proPrice: 11200, supplierCost: 9600 },
+      { id: 'gi_300', label: '300+30 Genesis', price: 59000, proPrice: 55500, supplierCost: 47500 },
+      { id: 'gi_980', label: '980+110 Genesis', price: 179000, proPrice: 171000, supplierCost: 148000 },
+      { id: 'gi_welkin', label: 'Welkin Moon', price: 59000, proPrice: 55000, supplierCost: 47000 }
+    ]
+  }
+];
+
+const VIRTUAL_NUM_APPS = [
+  { id: 'telegram', name: 'Telegram', baseMin: 3900, proMin: 3000, multiplier: 1.0, iconBg: '#0ea5e9' },
+  { id: 'instagram', name: 'Instagram', baseMin: 600, proMin: 450, multiplier: 0.25, iconBg: '#e1306c' },
+  { id: 'whatsapp', name: 'WhatsApp', baseMin: 4100, proMin: 3100, multiplier: 1.05, iconBg: '#22c55e' },
+  { id: 'google', name: 'Google', baseMin: 600, proMin: 450, multiplier: 0.25, iconBg: '#3b82f6' },
+  { id: 'tiktok', name: 'TikTok', baseMin: 1200, proMin: 900, multiplier: 0.4, iconBg: '#1e293b' },
+  { id: 'facebook', name: 'Facebook', baseMin: 1500, proMin: 1100, multiplier: 0.45, iconBg: '#2563eb' },
+  { id: 'openai', name: 'ChatGPT / OpenAI', baseMin: 4500, proMin: 3400, multiplier: 1.15, iconBg: '#10b981' },
+  { id: 'discord', name: 'Discord', baseMin: 1800, proMin: 1350, multiplier: 0.55, iconBg: '#6366f1' }
+];
+
+const VIRTUAL_NUM_COUNTRIES = [
+  { id: 'id', name: 'Indoneziya', nameRu: 'Индонезия', flag: '🇮🇩', tgPrice: 3900, tgProPrice: 3000, stock: 100194, popular: true, cheapest: true },
+  { id: 'ca', name: 'Kanada (virtual)', nameRu: 'Канада (вирт.)', flag: '🇨🇦', tgPrice: 4100, tgProPrice: 3100, stock: 48220, popular: true, cheapest: true },
+  { id: 'uz', name: "O'zbekiston", nameRu: 'Узбекистан', flag: '🇺🇿', tgPrice: 27700, tgProPrice: 21200, stock: 1240, popular: true, cheapest: false },
+  { id: 'tr', name: 'Turkiya', nameRu: 'Турция', flag: '🇹🇷', tgPrice: 11500, tgProPrice: 8900, stock: 8420, popular: true, cheapest: false },
+  { id: 'kz', name: "Qozog'iston", nameRu: 'Казахстан', flag: '🇰🇿', tgPrice: 14900, tgProPrice: 11500, stock: 5130, popular: true, cheapest: false },
+  { id: 'ru', name: 'Rossiya', nameRu: 'Россия', flag: '🇷🇺', tgPrice: 16200, tgProPrice: 12600, stock: 18400, popular: true, cheapest: false },
+  { id: 'us', name: 'AQSH (USA)', nameRu: 'США (USA)', flag: '🇺🇸', tgPrice: 8900, tgProPrice: 6900, stock: 31200, popular: true, cheapest: true },
+  { id: 'gb', name: 'Buyuk Britaniya', nameRu: 'Великобритания', flag: '🇬🇧', tgPrice: 12800, tgProPrice: 9900, stock: 14650, popular: false, cheapest: false },
+  { id: 'de', name: 'Germaniya', nameRu: 'Германия', flag: '🇩🇪', tgPrice: 18500, tgProPrice: 14300, stock: 6320, popular: false, cheapest: false },
+  { id: 'in', name: 'Hindiston', nameRu: 'Индия', flag: '🇮🇳', tgPrice: 5400, tgProPrice: 4200, stock: 62100, popular: false, cheapest: true },
+  { id: 'ph', name: 'Filippin', nameRu: 'Филиппины', flag: '🇵🇭', tgPrice: 4900, tgProPrice: 3800, stock: 41800, popular: false, cheapest: true },
+  { id: 'my', name: 'Malayziya', nameRu: 'Малайзия', flag: '🇲🇾', tgPrice: 6800, tgProPrice: 5300, stock: 19300, popular: false, cheapest: true }
+];
+
+const REKLAMA_PLANS = [
+  { key: 'ad_post', label: 'Post (24 soat)', desc: 'Kanalda 1 ta reklama posti, 24 soat saqlanadi', price: Number(process.env.AD_POST_UZS || 35000), supplierCost: 5000 },
+  { key: 'ad_bot', label: 'Bot xabarnoma', desc: 'Bot foydalanuvchilariga umumiy xabar yuborish', price: Number(process.env.AD_BOT_UZS || 75000), supplierCost: 10000 },
+  { key: 'ad_pin', label: 'Pin + 48 soat', desc: 'Kanalda 48 soat qadalgan (pin) reklama posti', price: Number(process.env.AD_PIN_UZS || 120000), supplierCost: 15000 },
+  { key: 'ad_banner', label: 'Haftalik banner', desc: 'Mini App bosh sahifasida 7 kun banner', price: Number(process.env.AD_BANNER_UZS || 250000), supplierCost: 25000 }
+];
+
+const TON_SELL_MARKUP_PCT = Math.max(0, Number(process.env.TON_SELL_MARKUP_PCT || 5));
+const TON_MIN_AMOUNT = Math.max(0.1, Number(process.env.TON_MIN_AMOUNT || 0.5));
+const TON_MAX_AMOUNT = Math.max(TON_MIN_AMOUNT, Number(process.env.TON_MAX_AMOUNT || 100));
+
+function isUserPro(u) {
+  return Boolean(u && Number(u.proUntil || 0) > Date.now());
+}
+
+function getVirtualNumPrice(appObj, countryObj, usePro = false) {
+  const base = usePro ? countryObj.tgProPrice : countryObj.tgPrice;
+  if (appObj.id === 'telegram') return base;
+  const raw = Math.round((base * appObj.multiplier) / 100) * 100;
+  return Math.max(usePro ? appObj.proMin : appObj.baseMin, raw);
+}
+
 const SERVICE_PRICES = {
   stars: {
     '15 Stars': Number(process.env.STARS_15_UZS || 15000),
@@ -256,8 +414,8 @@ const SERVICE_PRICES = {
   gifts: GIFT_PRICES_UZS
 };
 
-function computeOrderEconomics(cleanType, cleanLabel, sellCost) {
-  let supplierCost = 0;
+function computeOrderEconomics(cleanType, cleanLabel, sellCost, overrideSupplierCost = null) {
+  let supplierCost = overrideSupplierCost !== null ? Number(overrideSupplierCost) : 0;
   let deliveryMode = 'manual_admin';
   let initialStatus = 'Jarayonda';
 
@@ -280,6 +438,30 @@ function computeOrderEconomics(cleanType, cleanLabel, sellCost) {
     supplierCost = GIFT_SUPPLIER_COST_UZS[cleanGiftName] || Math.round(sellCost * 0.7);
     deliveryMode = 'manual_gift';
     initialStatus = 'Jarayonda';
+  } else if (cleanType === 'VPN') {
+    if (overrideSupplierCost === null) supplierCost = Math.round(sellCost * 0.55);
+    deliveryMode = 'manual_vpn';
+    initialStatus = 'Jarayonda';
+  } else if (cleanType === 'Game Donat') {
+    if (overrideSupplierCost === null) supplierCost = Math.round(sellCost * 0.82);
+    deliveryMode = 'manual_donat';
+    initialStatus = 'Jarayonda';
+  } else if (cleanType === 'Virtual Number') {
+    if (overrideSupplierCost === null) supplierCost = Math.round(sellCost * 0.65);
+    deliveryMode = 'manual_sms';
+    initialStatus = 'Raqam tayyorlanmoqda';
+  } else if (cleanType === 'TON') {
+    if (overrideSupplierCost === null) supplierCost = Math.round(sellCost / (1 + TON_SELL_MARKUP_PCT / 100));
+    deliveryMode = 'manual_ton';
+    initialStatus = 'Jarayonda';
+  } else if (cleanType === 'Reklama') {
+    if (overrideSupplierCost === null) supplierCost = Math.round(sellCost * 0.15);
+    deliveryMode = 'manual_ad';
+    initialStatus = 'Ko\'rib chiqilmoqda';
+  } else if (cleanType === 'FRENT Pro') {
+    supplierCost = 0;
+    deliveryMode = 'auto_pro';
+    initialStatus = 'Ulandi';
   }
 
   const profitUzs = sellCost - supplierCost;
@@ -1322,6 +1504,27 @@ app.get('/api/config', (req, res) => {
     gifts: GIFT_PRICES_UZS,
     giftCatalog: GIFT_CATALOG.map(({ name, price, stars, art }) => ({ name, price, stars, art })),
     services: SERVICE_PRICES,
+    proPlans: PRO_PLANS,
+    vpnPlans: VPN_PLANS.map(({ key, label, days, traffic, price, proPrice }) => ({ key, label, days, traffic, price, proPrice })),
+    donatGames: DONAT_GAMES.map((g) => ({
+      id: g.id,
+      name: g.name,
+      unit: g.unit,
+      idPlaceholder: g.idPlaceholder,
+      idHint: g.idHint,
+      needsServer: g.needsServer,
+      accent: g.accent,
+      packages: g.packages.map(({ id, label, price, proPrice }) => ({ id, label, price, proPrice }))
+    })),
+    virtualNumApps: VIRTUAL_NUM_APPS,
+    virtualNumCountries: VIRTUAL_NUM_COUNTRIES,
+    reklamaPlans: REKLAMA_PLANS.map(({ key, label, desc, price }) => ({ key, label, desc, price })),
+    tonService: {
+      min: TON_MIN_AMOUNT,
+      max: TON_MAX_AMOUNT,
+      markupPct: TON_SELL_MARKUP_PCT,
+      unitRateUzs: Math.round(db.rateUzs * (1 + TON_SELL_MARKUP_PCT / 100))
+    },
     minTopupUzs: MIN_TOPUP_UZS,
     maxTopupUzs: MAX_TOPUP_UZS,
     serviceFeeUzs: db.serviceFeeUzs,
@@ -1983,7 +2186,9 @@ app.get('/api/user/:id', async (req, res) => {
 
   res.json({
     ok: true,
-    user: u,
+    user: { ...u, isPro: isUserPro(u) },
+    isPro: isUserPro(u),
+    proUntil: Number(u.proUntil || 0),
     referrals,
     rentals: myRentals,
     orders: myOrders,
@@ -2146,18 +2351,25 @@ app.post('/api/service-order', async (req, res) => {
 
   return runWithUserLock(auth.id, async () => {
     try {
-      const { type, target, amountLabel } = req.body || {};
+      const { type, target, amountLabel, meta } = req.body || {};
       const u = getUser(auth.id, auth.name, auth.username);
+      const proActive = isUserPro(u);
 
       const cleanType = String(type || '').trim();
       const cleanLabel = String(amountLabel || '').trim();
-      const cleanTarget = String(target || '').trim().slice(0, 120);
-      if (!cleanTarget) {
+      const cleanTarget = String(target || '').trim().slice(0, 160);
+      const safeMeta = meta && typeof meta === 'object' ? meta : {};
+      if (!cleanTarget && cleanType !== 'FRENT Pro') {
         return res.status(400).json({ ok: false, error: 'Qabul qiluvchini kiriting' });
       }
+      const effectiveTarget = cleanTarget || (u.username ? '@' + u.username : u.id);
 
       // Security: Never trust client-supplied costUzs. Always compute strictly on the server.
       let cost = 0;
+      let overrideSupplierCost = null;
+      let canonicalLabel = cleanLabel;
+      let proActivationDays = 0;
+
       if (cleanType === 'Telegram Stars') {
         cost = SERVICE_PRICES.stars[cleanLabel] || 0;
         if (!cost) {
@@ -2171,6 +2383,52 @@ app.post('/api/service-order', async (req, res) => {
       } else if (cleanType === 'Telegram Gift') {
         const cleanGiftName = cleanLabel.replace(/\s*\(\d+\s*Stars\)\s*$/i, '').trim();
         cost = GIFT_PRICES_UZS[cleanGiftName] || 0;
+      } else if (cleanType === 'VPN') {
+        const plan = VPN_PLANS.find((p) => p.key === safeMeta.planKey || p.label === cleanLabel);
+        if (plan) {
+          cost = proActive ? plan.proPrice : plan.price;
+          overrideSupplierCost = plan.supplierCost;
+          canonicalLabel = 'VPN ' + plan.label + (proActive ? ' (Pro)' : '');
+        }
+      } else if (cleanType === 'Game Donat') {
+        const game = DONAT_GAMES.find((g) => g.id === safeMeta.gameId || g.name === safeMeta.gameName);
+        const pkg = game && game.packages.find((p) => p.id === safeMeta.packageId || p.label === cleanLabel);
+        if (game && pkg) {
+          cost = proActive ? pkg.proPrice : pkg.price;
+          overrideSupplierCost = pkg.supplierCost;
+          canonicalLabel = game.name + ' — ' + pkg.label + (proActive ? ' (Pro)' : '');
+        }
+      } else if (cleanType === 'Virtual Number') {
+        const appObj = VIRTUAL_NUM_APPS.find((a) => a.id === safeMeta.appId);
+        const countryObj = VIRTUAL_NUM_COUNTRIES.find((c) => c.id === safeMeta.countryId);
+        if (appObj && countryObj) {
+          cost = getVirtualNumPrice(appObj, countryObj, proActive);
+          overrideSupplierCost = Math.round(cost * 0.62);
+          canonicalLabel = appObj.name + ' — ' + countryObj.name + (proActive ? ' (Pro)' : '');
+        }
+      } else if (cleanType === 'TON') {
+        const tonAmt = Number(safeMeta.tonAmount || parseFloat(cleanLabel.replace(/[^\d.]/g, '')) || 0);
+        if (Number.isFinite(tonAmt) && tonAmt >= TON_MIN_AMOUNT && tonAmt <= TON_MAX_AMOUNT) {
+          const roundedTon = Math.round(tonAmt * 100) / 100;
+          const unitRate = Math.round(db.rateUzs * (1 + TON_SELL_MARKUP_PCT / 100));
+          cost = Math.round(roundedTon * unitRate);
+          overrideSupplierCost = Math.round(roundedTon * db.rateUzs);
+          canonicalLabel = roundedTon + ' TON';
+        }
+      } else if (cleanType === 'Reklama') {
+        const adPlan = REKLAMA_PLANS.find((p) => p.key === safeMeta.planKey || p.label === cleanLabel);
+        if (adPlan) {
+          cost = adPlan.price;
+          overrideSupplierCost = adPlan.supplierCost;
+          canonicalLabel = adPlan.label;
+        }
+      } else if (cleanType === 'FRENT Pro') {
+        const pPlan = PRO_PLANS.find((p) => p.key === safeMeta.planKey || p.label === cleanLabel) || PRO_PLANS[0];
+        if (pPlan) {
+          cost = pPlan.price;
+          proActivationDays = pPlan.days;
+          canonicalLabel = 'FRENT Pro — ' + pPlan.label;
+        }
       }
 
       if (cost <= 0) {
@@ -2180,35 +2438,42 @@ app.post('/api/service-order', async (req, res) => {
         return res.status(400).json({ ok: false, error: 'Balans yetarli emas: yana ' + (cost - u.balance).toLocaleString('uz-UZ') + " so'm kerak" });
       }
 
-      const econ = computeOrderEconomics(cleanType, cleanLabel, cost);
+      const econ = computeOrderEconomics(cleanType, canonicalLabel, cost, overrideSupplierCost);
       u.balance -= cost;
       u.totalSpent += cost;
       u.rentCount += 1;
+      if (proActivationDays > 0) {
+        const baseTs = Math.max(Date.now(), Number(u.proUntil || 0));
+        u.proUntil = baseTs + proActivationDays * 24 * 60 * 60 * 1000;
+      }
       if (u.referredBy && db.users[u.referredBy]) {
         const cb = Math.round(cost * 0.10);
         db.users[u.referredBy].balance += cb;
         db.users[u.referredBy].refEarned += cb;
       }
 
-      const isOneMonthPrem = cleanType === 'Telegram Premium' && cleanLabel.startsWith('1 oy');
+      const isOneMonthPrem = cleanType === 'Telegram Premium' && canonicalLabel.startsWith('1 oy');
+      const isAutoPro = cleanType === 'FRENT Pro';
 
       const ord = {
         id: 'ORD_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
         userId: u.id,
         type: cleanType,
-        target: cleanTarget,
-        amountLabel: cleanLabel,
+        target: effectiveTarget,
+        amountLabel: canonicalLabel,
         costUzs: cost,
+        proDiscountApplied: proActive && (cleanType === 'VPN' || cleanType === 'Game Donat' || cleanType === 'Virtual Number'),
         supplierCostUzs: econ.supplierCost,
         profitUzs: econ.profitUzs,
         deliveryMode: econ.deliveryMode,
         status: econ.initialStatus,
         createdAt: Date.now()
       };
+      if (isAutoPro) ord.completedAt = Date.now();
       db.orders.unshift(ord);
       await saveDb();
 
-      const orderMarkup = {
+      const orderMarkup = isAutoPro ? undefined : {
         inline_keyboard: [[
           {
             text: isOneMonthPrem ? '✅ Profilga kirib ulandi' : '✅ Bajarildi (Tasdiqlash)',
@@ -2217,28 +2482,44 @@ app.post('/api/service-order', async (req, res) => {
         ]]
       };
 
-      await notifyAdmin(
-        (isOneMonthPrem
+      const adminHeader = isAutoPro
+        ? '👑 <b>FRENT PRO OBUNA FAOLLASHTIRILDI</b>'
+        : isOneMonthPrem
           ? '🚨 <b>1 OYLIK PREMIUM BUYURTMASI (Profilga kirish orqali ulanadi)</b>'
-          : '🛒 <b>Yangi Xizmat Buyurtmasi (Operator bajaradi)</b>') + '\n' +
+          : cleanType === 'Game Donat'
+            ? '🎮 <b>Yangi O\'yin Donat / E-Pin Buyurtmasi</b>'
+            : cleanType === 'Virtual Number'
+              ? '📱 <b>Yangi Virtual Raqam (SMS Onay) Buyurtmasi</b>'
+              : cleanType === 'VPN'
+                ? '🛡 <b>Yangi VPN Buyurtmasi</b>'
+                : cleanType === 'TON'
+                  ? '💎 <b>Yangi TON Sotib Olish Buyurtmasi</b>'
+                  : cleanType === 'Reklama'
+                    ? '📢 <b>Yangi Reklama Buyurtmasi</b>'
+                    : '🛒 <b>Yangi Xizmat Buyurtmasi (Operator bajaradi)</b>';
+
+      await notifyAdmin(
+        adminHeader + '\n' +
         'ID: <code>' + escapeHtml(ord.id) + '</code>\n' +
-        'Xaridor: <b>' + escapeHtml(u.name) + '</b> (' + escapeHtml(u.username ? '@' + u.username : u.id) + ')\n' +
-        'Xizmat: <b>' + escapeHtml(cleanType) + ' — ' + escapeHtml(cleanLabel) + '</b>\n' +
-        'Qabul qiluvchi: <code>' + escapeHtml(ord.target) + '</code>\n' +
-        'Rejim: <b>' + (isOneMonthPrem ? 'Profilga kirish (Admin)' : 'Qo\'lda/Admin tasdiq') + '</b>\n' +
+        'Xaridor: <b>' + escapeHtml(u.name) + '</b> (' + escapeHtml(u.username ? '@' + u.username : u.id) + ')' + (proActive ? ' 👑PRO' : '') + '\n' +
+        'Xizmat: <b>' + escapeHtml(cleanType) + ' — ' + escapeHtml(canonicalLabel) + '</b>\n' +
+        'Qabul qiluvchi / ID: <code>' + escapeHtml(ord.target) + '</code>\n' +
+        (safeMeta.note ? 'Izoh: ' + escapeHtml(String(safeMeta.note).slice(0, 180)) + '\n' : '') +
         'Sotuv: <b>' + cost.toLocaleString('uz-UZ') + " so'm</b> | Xarajat: <b>" + econ.supplierCost.toLocaleString('uz-UZ') + " so'm</b> | Net Foyda: <b>+" + econ.profitUzs.toLocaleString('uz-UZ') + " so'm</b>",
         orderMarkup
       );
 
       await sendTg(
         u.id,
-        '📥 <b>' + escapeHtml(cleanType) + ' (' + escapeHtml(cleanLabel) + ')</b> buyurtmangiz qabul qilindi!\n' +
-        'Qabul qiluvchi: <code>' + escapeHtml(ord.target) + '</code>\n' +
-        'ID: <code>' + escapeHtml(ord.id) + '</code>\n' +
-        'Holat: <i>' + escapeHtml(ord.status) + '</i>'
+        (isAutoPro
+          ? '👑 <b>' + escapeHtml(canonicalLabel) + '</b> muvaffaqiyatli faollashtirildi!\nEndi VPN, Donat va Raqamlarda chegirmali narxlar amal qiladi.'
+          : '📥 <b>' + escapeHtml(cleanType) + ' (' + escapeHtml(canonicalLabel) + ')</b> buyurtmangiz qabul qilindi!\n' +
+            'Qabul qiluvchi / ID: <code>' + escapeHtml(ord.target) + '</code>\n' +
+            'ID: <code>' + escapeHtml(ord.id) + '</code>\n' +
+            'Holat: <i>' + escapeHtml(ord.status) + '</i>')
       ).catch(() => {});
 
-      res.json({ ok: true, order: ord, user: u });
+      res.json({ ok: true, order: ord, user: { ...u, isPro: isUserPro(u) } });
     } catch (err) {
       res.status(500).json({ ok: false, error: err.message });
     }

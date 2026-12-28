@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>FRENT Market — Telegram NFT Ijara</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b1120'/%3E%3Cpath d='M16 14h32l10 14-26 24L6 28l10-14z' fill='%23fbbf24' stroke='%23fef08a' stroke-width='2'/%3E%3C/svg%3E" />
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js"></script>
   <style>
@@ -1618,8 +1619,1012 @@ html, body {
     transform: scale(0.98);
   }
 </style>
+
+<style id="frent-newyear-2027">
+  /* ============================================
+     FRENT MARKET — YANGI YIL 2027 EDITION
+     Classy Alpine Midnight + Champagne Gold + Frost
+     ============================================ */
+  :root {
+    --ny-bg: #070b14;
+    --ny-bg-2: #0c1322;
+    --ny-surface: rgba(13, 21, 38, 0.92);
+    --ny-surface-2: rgba(19, 30, 52, 0.95);
+    --ny-border: rgba(255, 255, 255, 0.09);
+    --ny-gold: #fbbf24;
+    --ny-gold-2: #f59e0b;
+    --ny-emerald: #10b981;
+    --ny-emerald-2: #34d399;
+    --ny-ice: #7dd3fc;
+    --ny-sky: #38bdf8;
+    --ny-ruby: #f43f5e;
+  }
+
+  html, body {
+    background-color: var(--ny-bg) !important;
+    background-image:
+      radial-gradient(ellipse 85% 42% at 50% -6%, rgba(245, 158, 11, 0.13), transparent 62%),
+      radial-gradient(circle at 8% 18%, rgba(16, 185, 129, 0.12), transparent 44%),
+      radial-gradient(circle at 92% 14%, rgba(244, 63, 94, 0.11), transparent 40%),
+      radial-gradient(circle at 50% 62%, rgba(56, 189, 248, 0.08), transparent 55%),
+      linear-gradient(180deg, #091020 0%, #070b14 48%, #060911 100%) !important;
+    background-size: 100% 100% !important;
+    background-attachment: fixed !important;
+    color: #f8fafc !important;
+  }
+
+  /* Falling snow canvas overlay */
+  #snowCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 22;
+    opacity: 0.72;
+    transition: opacity 0.35s ease;
+  }
+  body.snow-off #snowCanvas { opacity: 0; }
+
+  /* Subtle festive topbar + garland lights */
+  .topbar {
+    background: rgba(8, 13, 25, 0.9) !important;
+    border-bottom: 1px solid rgba(251, 191, 36, 0.18) !important;
+    backdrop-filter: blur(16px) !important;
+    -webkit-backdrop-filter: blur(16px) !important;
+    z-index: 35 !important;
+  }
+  .ny-garland {
+    position: sticky;
+    top: 63px;
+    z-index: 34;
+    height: 10px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-around;
+    padding: 0 8px;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .ny-garland::before {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; top: 1px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(251,191,36,0.32), rgba(255,255,255,0.18), rgba(251,191,36,0.32), transparent);
+  }
+  .ny-bulb {
+    width: 5px;
+    height: 5px;
+    border-radius: 999px;
+    margin-top: 2px;
+    opacity: 0.85;
+    animation: nyBulbTwinkle 2.8s ease-in-out infinite;
+  }
+  .ny-bulb.gold { background: #fde68a; box-shadow: 0 0 8px #fbbf24, 0 0 14px rgba(251,191,36,0.55); }
+  .ny-bulb.ruby { background: #fda4af; box-shadow: 0 0 8px #f43f5e, 0 0 14px rgba(244,63,94,0.55); animation-delay: 0.7s; }
+  .ny-bulb.mint { background: #6ee7b7; box-shadow: 0 0 8px #10b981, 0 0 14px rgba(16,185,129,0.55); animation-delay: 1.4s; }
+  .ny-bulb.ice  { background: #bae6fd; box-shadow: 0 0 8px #38bdf8, 0 0 14px rgba(56,189,248,0.55); animation-delay: 2.1s; }
+  @keyframes nyBulbTwinkle {
+    0%, 100% { opacity: 0.42; transform: scale(0.88); }
+    50% { opacity: 1; transform: scale(1.18); }
+  }
+
+  .snow-toggle-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 999px;
+    border: 1px solid rgba(251, 191, 36, 0.28);
+    background: rgba(15, 23, 42, 0.88);
+    color: #fde68a;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: transform 0.2s, border-color 0.2s, background 0.2s;
+  }
+  .snow-toggle-btn:active { transform: scale(0.9); }
+  .snow-toggle-btn.off { opacity: 0.45; filter: grayscale(1); }
+
+  .ny-year-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(251, 191, 36, 0.14);
+    border: 1px solid rgba(251, 191, 36, 0.35);
+    color: #fde68a;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+    margin-left: 5px;
+    vertical-align: middle;
+  }
+
+  .bal-pill, .lang-pill {
+    background: rgba(13, 21, 38, 0.92) !important;
+    border-color: rgba(251, 191, 36, 0.28) !important;
+  }
+  .bal-plus {
+    background: linear-gradient(135deg, #fde68a, #f59e0b) !important;
+    color: #0b1120 !important;
+    box-shadow: 0 2px 10px rgba(245, 158, 11, 0.35);
+  }
+  .primary-btn {
+    background: linear-gradient(135deg, #fbbf24, #f59e0b 55%, #ea580c) !important;
+    color: #090d16 !important;
+    font-weight: 900 !important;
+    box-shadow: 0 8px 22px rgba(245, 158, 11, 0.28) !important;
+  }
+  .price-pill {
+    background: linear-gradient(135deg, #38bdf8, #0ea5e9) !important;
+    color: #031320 !important;
+  }
+
+  .splash-logo {
+    background: linear-gradient(145deg, #f59e0b, #e11d48 52%, #0f172a) !important;
+    box-shadow: 0 18px 50px rgba(245, 158, 11, 0.35), 0 0 35px rgba(225, 29, 72, 0.24) !important;
+  }
+  .splash-ny-pill {
+    margin-top: 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 14px;
+    border-radius: 999px;
+    background: rgba(251, 191, 36, 0.14);
+    border: 1px solid rgba(251, 191, 36, 0.4);
+    color: #fde68a;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1px;
+  }
+
+  /* ============================================
+     ANIMATED HERO CAROUSEL (Top Sliding Cards)
+     ============================================ */
+  .banner-wrap {
+    padding: 6px 12px 10px !important;
+    position: relative;
+  }
+  .banner-track {
+    display: flex !important;
+    overflow-x: auto !important;
+    scroll-snap-type: x mandatory !important;
+    scrollbar-width: none !important;
+    gap: 10px !important;
+    border-radius: 22px !important;
+    padding: 2px 0 4px !important;
+  }
+  .banner-slide {
+    flex: 0 0 100% !important;
+    scroll-snap-align: center !important;
+    min-height: 122px !important;
+    border-radius: 22px !important;
+    padding: 16px 18px !important;
+    position: relative !important;
+    overflow: hidden !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
+    transform: scale(0.97);
+    opacity: 0.86;
+    transition: transform 0.42s cubic-bezier(.2,.8,.2,1), opacity 0.42s ease, box-shadow 0.42s ease;
+  }
+  .banner-slide.is-active {
+    transform: scale(1);
+    opacity: 1;
+  }
+  .banner-slide:active {
+    transform: scale(0.985) !important;
+  }
+
+  /* Diagonal glossy glass sheen sweep */
+  .banner-slide::before {
+    content: "";
+    position: absolute;
+    top: -40%;
+    left: -60%;
+    width: 45%;
+    height: 180%;
+    background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.22) 50%, transparent 100%);
+    transform: rotate(22deg);
+    pointer-events: none;
+    animation: nySheen 5.2s ease-in-out infinite;
+  }
+  .banner-slide:nth-child(2)::before { animation-delay: 1.1s; }
+  .banner-slide:nth-child(3)::before { animation-delay: 2.2s; }
+  .banner-slide:nth-child(4)::before { animation-delay: 3.3s; }
+  .banner-slide:nth-child(5)::before { animation-delay: 4.1s; }
+  @keyframes nySheen {
+    0% { left: -60%; opacity: 0; }
+    18% { opacity: 1; }
+    42% { left: 135%; opacity: 0; }
+    100% { left: 135%; opacity: 0; }
+  }
+
+  /* Frost rim ornament */
+  .banner-slide::after {
+    content: "";
+    position: absolute;
+    top: -28px;
+    right: -28px;
+    width: 118px;
+    height: 118px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.22), transparent 68%);
+    pointer-events: none;
+  }
+
+  .b-ny-gold {
+    background:
+      radial-gradient(circle at 86% 24%, rgba(253, 224, 71, 0.34), transparent 45%),
+      radial-gradient(circle at 14% 92%, rgba(244, 63, 94, 0.32), transparent 52%),
+      linear-gradient(135deg, #2a1220 0%, #4c1127 42%, #92400e 100%) !important;
+    border-color: rgba(251, 191, 36, 0.42) !important;
+  }
+  .b-ny-emerald {
+    background:
+      radial-gradient(circle at 86% 22%, rgba(52, 211, 153, 0.34), transparent 44%),
+      radial-gradient(circle at 10% 90%, rgba(56, 189, 248, 0.2), transparent 52%),
+      linear-gradient(135deg, #052e23 0%, #065f46 52%, #0e7490 100%) !important;
+    border-color: rgba(52, 211, 153, 0.42) !important;
+  }
+  .b-ny-donat {
+    background:
+      radial-gradient(circle at 86% 24%, rgba(96, 165, 250, 0.36), transparent 46%),
+      radial-gradient(circle at 16% 88%, rgba(245, 158, 11, 0.26), transparent 50%),
+      linear-gradient(135deg, #0b1b3a 0%, #1d4ed8 54%, #0f172a 100%) !important;
+    border-color: rgba(96, 165, 250, 0.42) !important;
+  }
+  .b-ny-stars {
+    background:
+      radial-gradient(circle at 84% 22%, rgba(254, 240, 138, 0.42), transparent 44%),
+      radial-gradient(circle at 12% 88%, rgba(234, 88, 12, 0.28), transparent 50%),
+      linear-gradient(135deg, #271a05 0%, #78350f 48%, #b45309 100%) !important;
+    border-color: rgba(251, 191, 36, 0.48) !important;
+  }
+  .b-ny-vpn {
+    background:
+      radial-gradient(circle at 86% 20%, rgba(56, 189, 248, 0.38), transparent 46%),
+      radial-gradient(circle at 15% 88%, rgba(99, 102, 241, 0.28), transparent 52%),
+      linear-gradient(135deg, #071b36 0%, #0369a1 55%, #1e3a8a 100%) !important;
+    border-color: rgba(56, 189, 248, 0.44) !important;
+  }
+
+  .banner-text {
+    position: relative;
+    z-index: 2;
+    min-width: 0;
+    flex: 1;
+  }
+  .banner-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.32);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    color: #fef3c7;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+  }
+  .banner-text h3 {
+    font-size: 19px !important;
+    font-weight: 900 !important;
+    letter-spacing: -0.3px;
+    line-height: 1.15;
+    margin-bottom: 4px !important;
+    color: #fff;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.35);
+  }
+  .banner-text p {
+    font-size: 12px !important;
+    line-height: 1.32;
+    color: rgba(255, 255, 255, 0.86) !important;
+    max-width: 230px;
+  }
+  .banner-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 8px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    font-size: 11px;
+    font-weight: 800;
+    color: #fff;
+    backdrop-filter: blur(6px);
+  }
+  .banner-icon {
+    position: relative;
+    z-index: 2;
+    width: 68px !important;
+    height: 68px !important;
+    border-radius: 20px !important;
+    background: rgba(255, 255, 255, 0.13) !important;
+    border: 1px solid rgba(255, 255, 255, 0.26) !important;
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    animation: nyFloat 3.6s ease-in-out infinite;
+  }
+  .banner-slide:nth-child(2) .banner-icon { animation-delay: 0.6s; }
+  .banner-slide:nth-child(3) .banner-icon { animation-delay: 1.2s; }
+  .banner-slide:nth-child(4) .banner-icon { animation-delay: 1.8s; }
+  .banner-slide:nth-child(5) .banner-icon { animation-delay: 2.4s; }
+  @keyframes nyFloat {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-6px) rotate(3deg); }
+  }
+  .ny-spark {
+    position: absolute;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #fef08a;
+    box-shadow: 0 0 8px #fde047;
+    pointer-events: none;
+    animation: nySparkPulse 2.4s ease-in-out infinite;
+  }
+  .ny-spark.s1 { top: 14px; right: 92px; animation-delay: 0.2s; }
+  .ny-spark.s2 { bottom: 16px; right: 86px; width: 4px; height: 4px; background: #fff; animation-delay: 1.1s; }
+  .ny-spark.s3 { top: 12px; left: 52%; width: 3.5px; height: 3.5px; animation-delay: 1.7s; }
+  @keyframes nySparkPulse {
+    0%, 100% { opacity: 0.15; transform: scale(0.6); }
+    50% { opacity: 1; transform: scale(1.3); }
+  }
+
+  /* Animated progress-bar dots */
+  .dots-row {
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    gap: 6px !important;
+    margin-top: 8px !important;
+  }
+  .dot {
+    width: 7px !important;
+    height: 5px !important;
+    border-radius: 999px !important;
+    background: rgba(255, 255, 255, 0.2) !important;
+    overflow: hidden;
+    position: relative;
+    cursor: pointer;
+    transition: width 0.32s cubic-bezier(.2,.8,.2,1), background 0.3s ease !important;
+  }
+  .dot.active {
+    width: 28px !important;
+    background: rgba(255, 255, 255, 0.22) !important;
+  }
+  .dot.active::after {
+    content: "";
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 0%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #fde68a, #f59e0b);
+    animation: nyDotProgress 4.6s linear forwards;
+  }
+  @keyframes nyDotProgress {
+    from { width: 0%; }
+    to { width: 100%; }
+  }
+
+  /* Category quick-bar (5 items: Hammasi, Username, Raqam, Gift, Xizmatlar) */
+  .cat-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+    padding: 4px 12px 10px !important;
+  }
+  .cat-box {
+    height: 52px !important;
+    border-radius: 15px !important;
+    background: rgba(13, 21, 38, 0.88) !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  }
+  .cat-item.active .cat-box {
+    border-color: rgba(251, 191, 36, 0.65) !important;
+    background: linear-gradient(145deg, rgba(245, 158, 11, 0.18), rgba(13, 21, 38, 0.96)) !important;
+    color: #fde68a !important;
+    box-shadow: 0 6px 18px rgba(245, 158, 11, 0.18) !important;
+  }
+  .cat-item.cat-svc .cat-box {
+    border-color: rgba(16, 185, 129, 0.35) !important;
+    background: linear-gradient(145deg, rgba(16, 185, 129, 0.16), rgba(13, 21, 38, 0.96)) !important;
+    color: #6ee7b7 !important;
+  }
+  .cat-item span { font-size: 10.5px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+
+  /* Market & Card polish */
+  .nft-card {
+    background: rgba(12, 20, 36, 0.92) !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  }
+  .dock-circle, .dock-pill {
+    background: rgba(10, 16, 30, 0.92) !important;
+    border: 1px solid rgba(251, 191, 36, 0.28) !important;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55) !important;
+  }
+  .dock-tab.active, .dock-circle.active {
+    color: #fde68a !important;
+    background: rgba(251, 191, 36, 0.16) !important;
+  }
+  .panel {
+    background: rgba(13, 21, 38, 0.9) !important;
+    border-color: rgba(255, 255, 255, 0.09) !important;
+  }
+
+  /* ============================================
+     SERVICES HUB (Photos 4 & 5 Match)
+     ============================================ */
+  .svc-hub-bal {
+    background:
+      radial-gradient(circle at 92% 20%, rgba(251, 191, 36, 0.18), transparent 45%),
+      linear-gradient(145deg, rgba(16, 26, 48, 0.95), rgba(8, 13, 25, 0.98)) !important;
+    border: 1px solid rgba(251, 191, 36, 0.28) !important;
+  }
+  .svc-gold-btn {
+    background: linear-gradient(135deg, #fde68a, #f59e0b) !important;
+    color: #0b1120 !important;
+    box-shadow: 0 4px 16px rgba(245, 158, 11, 0.35) !important;
+  }
+
+  /* Donat Hero Banner Card (Photo 5 top card) */
+  .svc-donat-banner {
+    position: relative;
+    overflow: hidden;
+    border-radius: 24px;
+    padding: 20px 18px;
+    margin-bottom: 12px;
+    min-height: 126px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    cursor: pointer;
+    background:
+      radial-gradient(circle at 78% 42%, rgba(56, 189, 248, 0.34), transparent 52%),
+      linear-gradient(135deg, #102a52 0%, #0d2240 55%, #0b172c 100%);
+    border: 1px solid rgba(96, 165, 250, 0.32);
+    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    transition: transform 0.18s ease;
+  }
+  .svc-donat-banner:active { transform: scale(0.98); }
+  .svc-donat-copy { position: relative; z-index: 2; max-width: 58%; }
+  .svc-donat-copy h3 { font-size: 23px; font-weight: 900; color: #fff; margin-bottom: 6px; letter-spacing: -0.3px; }
+  .svc-donat-copy p { font-size: 12.5px; color: rgba(226, 232, 240, 0.85); line-height: 1.38; }
+  .svc-donat-fan {
+    position: relative;
+    width: 126px;
+    height: 84px;
+    flex-shrink: 0;
+  }
+  .donat-fan-card {
+    position: absolute;
+    width: 58px;
+    height: 68px;
+    border-radius: 14px;
+    border: 1.5px solid rgba(255,255,255,0.28);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 10px 20px rgba(0,0,0,0.45);
+    font-size: 9px;
+    font-weight: 900;
+    color: #fff;
+    text-align: center;
+    padding: 4px;
+    transition: transform 0.3s ease;
+  }
+  .donat-fan-card.c1 {
+    left: 0; top: 10px;
+    transform: rotate(-13deg);
+    background: linear-gradient(145deg, #0ea5e9, #1d4ed8);
+    z-index: 1;
+  }
+  .donat-fan-card.c2 {
+    left: 34px; top: 4px;
+    transform: rotate(0deg) scale(1.06);
+    background: linear-gradient(145deg, #f59e0b, #b45309);
+    z-index: 3;
+  }
+  .donat-fan-card.c3 {
+    right: 0; top: 10px;
+    transform: rotate(13deg);
+    background: linear-gradient(145deg, #a855f7, #4f46e5);
+    z-index: 2;
+  }
+
+  /* 2-Column Rich Service Grid (Photos 4 & 5) */
+  .svc-rich-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 11px;
+    margin-bottom: 14px;
+  }
+  .svc-tile {
+    position: relative;
+    overflow: hidden;
+    border-radius: 24px;
+    padding: 18px 13px 16px;
+    min-height: 168px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    cursor: pointer;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 12px 26px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    transition: transform 0.18s ease, box-shadow 0.2s ease;
+  }
+  .svc-tile:active { transform: scale(0.96); }
+  .svc-tile-icon {
+    width: 68px;
+    height: 68px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 10px;
+    filter: drop-shadow(0 8px 16px rgba(0,0,0,0.35));
+  }
+  .svc-tile b {
+    font-size: 18px;
+    font-weight: 900;
+    color: #fff;
+    letter-spacing: -0.2px;
+    margin-bottom: 4px;
+    display: block;
+  }
+  .svc-tile small {
+    font-size: 11.5px;
+    color: rgba(241, 245, 249, 0.78);
+    line-height: 1.32;
+    max-width: 140px;
+  }
+  .svc-tile.t-stars {
+    background: radial-gradient(circle at 50% 24%, rgba(250, 204, 21, 0.42), transparent 56%), linear-gradient(160deg, #6e480a 0%, #2d1e07 75%, #161108 100%);
+    border-color: rgba(250, 204, 21, 0.32);
+  }
+  .svc-tile.t-raqam {
+    background: radial-gradient(circle at 50% 24%, rgba(52, 211, 153, 0.4), transparent 56%), linear-gradient(160deg, #065f46 0%, #053328 75%, #071b16 100%);
+    border-color: rgba(52, 211, 153, 0.32);
+  }
+  .svc-tile.t-vpn {
+    background: radial-gradient(circle at 50% 24%, rgba(56, 189, 248, 0.44), transparent 56%), linear-gradient(160deg, #0d5478 0%, #0d2b52 75%, #0a1426 100%);
+    border-color: rgba(56, 189, 248, 0.34);
+  }
+  .svc-tile.t-ton {
+    background: radial-gradient(circle at 50% 24%, rgba(14, 165, 233, 0.46), transparent 56%), linear-gradient(160deg, #074463 0%, #092438 75%, #07131f 100%);
+    border-color: rgba(56, 189, 248, 0.3);
+  }
+  .svc-tile.t-premium {
+    background: radial-gradient(circle at 50% 24%, rgba(129, 140, 248, 0.48), transparent 56%), linear-gradient(160deg, #3730a3 0%, #1e1b4b 75%, #10102a 100%);
+    border-color: rgba(129, 140, 248, 0.36);
+  }
+  .svc-tile.t-gifts {
+    background: radial-gradient(circle at 50% 24%, rgba(251, 113, 133, 0.44), transparent 56%), linear-gradient(160deg, #881337 0%, #3f0e1f 75%, #1b0a12 100%);
+    border-color: rgba(251, 113, 133, 0.34);
+  }
+  .svc-tile.t-reklama {
+    background: radial-gradient(circle at 50% 24%, rgba(244, 63, 94, 0.44), transparent 56%), linear-gradient(160deg, #7f1d32 0%, #3b101d 75%, #180a10 100%);
+    border-color: rgba(244, 63, 94, 0.32);
+  }
+  .svc-tile.t-pro {
+    background: radial-gradient(circle at 50% 24%, rgba(251, 191, 36, 0.45), transparent 58%), linear-gradient(160deg, #4b3306 0%, #241908 75%, #141008 100%);
+    border-color: rgba(251, 191, 36, 0.42);
+  }
+
+  /* ============================================
+     MODALS & SHEETS FOR VPN / DONAT / RAQAMLAR / TON / REKLAMA / PRO
+     ============================================ */
+  .svc-sheet-modal .modal-sheet {
+    background: #0a0f1e !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.14) !important;
+    border-radius: 26px 26px 0 0 !important;
+    padding: 0 !important;
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .svc-sheet-hero {
+    position: relative;
+    padding: 22px 18px 18px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-shrink: 0;
+  }
+  .svc-sheet-hero.h-vpn { background: linear-gradient(135deg, #1d4ed8 0%, #1e3a8a 45%, #0c1630 100%); }
+  .svc-sheet-hero.h-raqam { background: linear-gradient(135deg, #047857 0%, #064e3b 48%, #0a1420 100%); }
+  .svc-sheet-hero.h-donat { background: linear-gradient(135deg, #1e40af 0%, #0f172a 75%); }
+  .svc-sheet-hero.h-ton { background: linear-gradient(135deg, #0284c7 0%, #0c4a6e 50%, #081224 100%); }
+  .svc-sheet-hero.h-reklama { background: linear-gradient(135deg, #be123c 0%, #4c0519 55%, #0a0f1e 100%); }
+  .svc-sheet-hero.h-pro { background: linear-gradient(135deg, #b45309 0%, #451a03 55%, #0a0f1e 100%); }
+  .svc-sheet-hero h3 { font-size: 24px; font-weight: 900; color: #fff; margin-bottom: 3px; }
+  .svc-sheet-hero p { font-size: 12.5px; color: rgba(241, 245, 249, 0.86); line-height: 1.35; }
+  .svc-sheet-close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.18);
+    background: rgba(8, 12, 22, 0.55);
+    color: #fff;
+    font-size: 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .svc-sheet-scroll {
+    padding: 14px 16px 20px;
+    overflow-y: auto;
+    flex: 1;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .svc-sheet-scroll::-webkit-scrollbar { display: none; }
+  .svc-sheet-footer {
+    padding: 12px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+    background: rgba(7, 11, 20, 0.96);
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+  .svc-foot-price b { display: block; font-size: 19px; font-weight: 900; color: #fff; }
+  .svc-foot-price small { display: block; font-size: 11px; color: #94a3b8; }
+  .svc-cta-pill {
+    flex: 1;
+    max-width: 220px;
+    padding: 14px 18px;
+    border: none;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #38bdf8, #818cf8 55%, #d946ef);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 8px 22px rgba(99, 102, 241, 0.35);
+    transition: transform 0.15s ease, opacity 0.15s;
+  }
+  .svc-cta-pill:active { transform: scale(0.97); }
+  .svc-cta-pill:disabled { opacity: 0.6; }
+
+  /* Pro Promo Banner (Photos 1, 2, 3) */
+  .pro-promo-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 13px 14px;
+    margin-top: 12px;
+    border-radius: 18px;
+    background: linear-gradient(120deg, rgba(161, 98, 7, 0.32), rgba(59, 43, 18, 0.55) 60%, rgba(168, 85, 247, 0.2));
+    border: 1px solid rgba(251, 191, 36, 0.34);
+  }
+  .pro-promo-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .pro-promo-left b { display: block; font-size: 14px; font-weight: 800; color: #fff; }
+  .pro-promo-left small { display: block; font-size: 11.5px; color: #fde68a; line-height: 1.3; opacity: 0.92; }
+  .pro-promo-btn {
+    border: none;
+    border-radius: 999px;
+    padding: 9px 15px;
+    background: linear-gradient(135deg, #fde68a, #f59e0b);
+    color: #0b1120;
+    font-size: 12px;
+    font-weight: 900;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  /* VPN tariff grid (Photo 1) */
+  .vpn-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .vpn-card {
+    border-radius: 18px;
+    padding: 15px 14px;
+    background: rgba(20, 29, 48, 0.85);
+    border: 1.5px solid rgba(255, 255, 255, 0.08);
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s, transform 0.15s;
+  }
+  .vpn-card:active { transform: scale(0.97); }
+  .vpn-card.active {
+    border-color: #818cf8;
+    background: linear-gradient(155deg, rgba(67, 56, 202, 0.35), rgba(30, 41, 72, 0.92));
+    box-shadow: 0 0 0 1px rgba(129, 140, 248, 0.35), 0 8px 20px rgba(67, 56, 202, 0.25);
+  }
+  .vpn-card h4 { font-size: 18px; font-weight: 900; color: #fff; margin-bottom: 3px; }
+  .vpn-card .vpn-traffic { font-size: 12px; color: #94a3b8; margin-bottom: 8px; display: block; }
+  .vpn-card .vpn-price { font-size: 14px; font-weight: 700; color: #e2e8f0; display: block; }
+  .vpn-card .vpn-pro { font-size: 12.5px; font-weight: 800; color: #fcd34d; margin-top: 5px; display: block; }
+
+  /* Donat discount banner & 3-col game grid (Photo 2) */
+  .donat-discount-bar {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 12px 14px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(6, 78, 59, 0.45));
+    border: 1px solid rgba(52, 211, 153, 0.34);
+    margin-bottom: 14px;
+  }
+  .donat-discount-bar b { display: block; font-size: 13.5px; font-weight: 800; color: #6ee7b7; }
+  .donat-discount-bar small { display: block; font-size: 11.5px; color: rgba(236, 253, 245, 0.85); }
+  .donat-game-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .donat-game-card {
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.16s ease;
+  }
+  .donat-game-card:active { transform: scale(0.95); }
+  .donat-game-art {
+    aspect-ratio: 1 / 1;
+    border-radius: 20px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 7px;
+    position: relative;
+    border: 1px solid rgba(255,255,255,0.16);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.38);
+  }
+  .donat-game-art .dg-badge {
+    position: absolute;
+    bottom: 6px;
+    left: 6px;
+    right: 6px;
+    font-size: 9px;
+    font-weight: 900;
+    color: #fff;
+    background: rgba(0, 0, 0, 0.48);
+    backdrop-filter: blur(4px);
+    padding: 2px 4px;
+    border-radius: 7px;
+    letter-spacing: 0.3px;
+  }
+  .donat-game-card b { display: block; font-size: 12.5px; font-weight: 800; color: #f8fafc; line-height: 1.2; }
+  .donat-game-card small { display: block; font-size: 11px; color: #34d399; font-weight: 700; margin-top: 2px; }
+  .donat-pkg-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+    margin: 12px 0;
+  }
+  .donat-pkg-btn {
+    border-radius: 15px;
+    padding: 12px 11px;
+    background: rgba(19, 29, 49, 0.9);
+    border: 1.5px solid rgba(255, 255, 255, 0.09);
+    color: #fff;
+    text-align: left;
+    cursor: pointer;
+  }
+  .donat-pkg-btn.active {
+    border-color: #38bdf8;
+    background: rgba(14, 165, 233, 0.18);
+  }
+  .donat-pkg-btn b { display: block; font-size: 14px; font-weight: 900; }
+  .donat-pkg-btn span { display: block; font-size: 12.5px; color: #e2e8f0; margin-top: 3px; }
+  .donat-pkg-btn small { display: block; font-size: 11px; color: #fcd34d; font-weight: 700; margin-top: 2px; }
+
+  /* Raqamlar / SMS Onay (Photo 3) */
+  .raqam-apps-strip {
+    display: flex;
+    gap: 9px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 2px 0 10px;
+  }
+  .raqam-apps-strip::-webkit-scrollbar { display: none; }
+  .raqam-app-card {
+    flex: 0 0 88px;
+    border-radius: 18px;
+    padding: 11px 7px;
+    background: rgba(19, 28, 46, 0.9);
+    border: 1.5px solid rgba(255,255,255,0.08);
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.2s, transform 0.15s;
+  }
+  .raqam-app-card.active {
+    border-color: #34d399;
+    background: linear-gradient(160deg, rgba(16, 185, 129, 0.22), rgba(15, 23, 42, 0.94));
+  }
+  .raqam-app-logo {
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    margin: 0 auto 7px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 20px;
+    font-weight: 900;
+    box-shadow: 0 6px 14px rgba(0,0,0,0.35);
+  }
+  .raqam-app-card b { display: block; font-size: 12px; font-weight: 800; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .raqam-app-card small { display: block; font-size: 10.5px; color: #34d399; font-weight: 700; margin-top: 2px; }
+  .raqam-search {
+    width: 100%;
+    padding: 11px 14px;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(14, 21, 36, 0.95);
+    color: #fff;
+    font-size: 13px;
+    outline: none;
+    margin-top: 10px;
+  }
+  .raqam-seg {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    padding: 4px;
+    margin: 10px 0 12px;
+    border-radius: 999px;
+    background: rgba(20, 29, 48, 0.9);
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+  .raqam-seg button {
+    border: none;
+    border-radius: 999px;
+    padding: 9px 10px;
+    background: transparent;
+    color: #cbd5e1;
+    font-size: 12.5px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+  }
+  .raqam-seg button.active {
+    background: linear-gradient(135deg, #3b82f6, #60a5fa);
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.35);
+  }
+  .raqam-country-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px;
+    border-radius: 16px;
+    margin-bottom: 8px;
+    background: rgba(18, 27, 45, 0.85);
+    border: 1.5px solid rgba(255,255,255,0.07);
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .raqam-country-row.active {
+    border-color: #34d399;
+    background: rgba(16, 185, 129, 0.14);
+  }
+  .rc-left { display: flex; align-items: center; gap: 11px; min-width: 0; }
+  .rc-flag {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.06);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+  }
+  .rc-left b { display: block; font-size: 14px; font-weight: 800; color: #fff; }
+  .rc-left small { display: block; font-size: 11px; color: #94a3b8; }
+  .rc-left small span { color: #34d399; font-weight: 700; }
+  .rc-right { text-align: right; flex-shrink: 0; }
+  .rc-right b { display: block; font-size: 14px; font-weight: 900; color: #34d399; }
+  .rc-right small { display: block; font-size: 11.5px; color: #fcd34d; font-weight: 700; margin-top: 2px; }
+
+  /* Reklama & Pro & TON */
+  .reklama-card {
+    border-radius: 16px;
+    padding: 13px 14px;
+    margin-bottom: 9px;
+    background: rgba(20, 29, 48, 0.9);
+    border: 1.5px solid rgba(255,255,255,0.08);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    cursor: pointer;
+  }
+  .reklama-card.active {
+    border-color: #fb7185;
+    background: rgba(244, 63, 94, 0.16);
+  }
+  .ton-preset-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 7px;
+    margin-bottom: 12px;
+  }
+  .ton-preset-btn {
+    border-radius: 12px;
+    padding: 10px 4px;
+    border: 1.5px solid rgba(255,255,255,0.1);
+    background: rgba(18, 28, 48, 0.9);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .ton-preset-btn.active {
+    border-color: #38bdf8;
+    background: rgba(14, 165, 233, 0.24);
+    color: #bae6fd;
+  }
+  .pro-benefit-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 14px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(251,191,36,0.18);
+    margin-bottom: 8px;
+    font-size: 12.5px;
+    color: #f1f5f9;
+  }
+  .pro-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, rgba(251,191,36,0.22), rgba(217,119,6,0.32));
+    border: 1px solid rgba(251,191,36,0.55);
+    color: #fde68a;
+    font-size: 11px;
+    font-weight: 800;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ny-bulb, .banner-slide::before, .banner-icon, .ny-spark, .dot.active::after { animation: none !important; }
+    #snowCanvas { display: none !important; }
+  }
+</style>
 </head>
 <body>
+  <canvas id="snowCanvas" aria-hidden="true"></canvas>
+
   <div id="splash">
     <div class="splash-logo">
       <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1628,7 +2633,8 @@ html, body {
     </div>
     <div class="splash-brand">
       <div class="splash-brand-title">FRENT MARKET</div>
-      <div class="splash-brand-sub">GIFT ARENDA • @USERNAME • +888</div>
+      <div class="splash-brand-sub">NFT • DONAT • RAQAMLAR • STARS • VPN</div>
+      <div class="splash-ny-pill">✦ YANGI YIL 2027 ✦</div>
     </div>
     <div class="spinner-dots">
       <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
@@ -1642,11 +2648,12 @@ html, body {
     <div class="user-pill">
       <div class="avatar" id="userAvatar">F</div>
       <div class="user-meta">
-        <small id="helloLabel">SALOM,</small>
+        <small><span id="helloLabel">SALOM,</span><span class="ny-year-chip" id="topProChip">✦ 2027</span></small>
         <strong id="userName">Foydalanuvchi</strong>
       </div>
     </div>
     <div class="top-right">
+      <button type="button" class="snow-toggle-btn" id="snowToggleBtn" onclick="toggleSnow()" title="Qor effekti">❄</button>
       <div class="lang-pill" aria-label="Language switcher">
         <button class="lang-btn active" id="langUzBtn" onclick="setLang('uz')" title="O'zbekcha">🇺🇿</button>
         <button class="lang-btn" id="langRuBtn" onclick="setLang('ru')" title="Русский">🇷🇺</button>
@@ -1658,75 +2665,119 @@ html, body {
     </div>
   </div>
 
+  <div class="ny-garland" aria-hidden="true">
+    <span class="ny-bulb gold"></span><span class="ny-bulb ruby"></span><span class="ny-bulb mint"></span><span class="ny-bulb ice"></span>
+    <span class="ny-bulb gold"></span><span class="ny-bulb ruby"></span><span class="ny-bulb mint"></span><span class="ny-bulb ice"></span>
+    <span class="ny-bulb gold"></span><span class="ny-bulb ruby"></span><span class="ny-bulb mint"></span><span class="ny-bulb ice"></span>
+  </div>
+
   <div id="pageMarket">
     <div class="banner-wrap">
       <div class="banner-track" id="bannerTrack" onscroll="onBannerScroll()">
-        <div class="banner-slide b-purple" onclick="selectCategory('usernames')">
+        <div class="banner-slide b-ny-gold is-active" onclick="selectCategory('usernames')">
+          <span class="ny-spark s1"></span><span class="ny-spark s2"></span><span class="ny-spark s3"></span>
           <div class="banner-text">
-            <h3 id="ban1Title">Username</h3>
-            <p id="ban1Sub">Noyob nomni hoziroq oling</p>
+            <span class="banner-kicker" id="ban1Tag">✦ YANGI YIL 2027</span>
+            <h3 id="ban1Title">NFT Username</h3>
+            <p id="ban1Sub">Noyob nomni bayram narxida oling</p>
+            <span class="banner-cta" id="ban1Cta">Ko'rish →</span>
           </div>
           <div class="banner-icon">
-            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8"/></svg>
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fef08a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8"/></svg>
           </div>
         </div>
-        <div class="banner-slide b-blue" onclick="selectCategory('numbers')">
+
+        <div class="banner-slide b-ny-emerald" onclick="openRaqamModal()">
+          <span class="ny-spark s1"></span><span class="ny-spark s2"></span>
           <div class="banner-text">
-            <h3 id="ban2Title">Anonim raqamlar</h3>
-            <p id="ban2Sub">+888 raqamlar bir bosishda</p>
+            <span class="banner-kicker" id="ban2Tag">⚡ SMS TASDIQ</span>
+            <h3 id="ban2Title">Raqamlar & +888</h3>
+            <p id="ban2Sub">Telegram, Instagram, WhatsApp — 600 so'mdan</p>
+            <span class="banner-cta" id="ban2Cta">Raqam olish →</span>
           </div>
           <div class="banner-icon">
-            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            <svg width="36" height="36" viewBox="0 0 48 48" fill="none"><rect x="10" y="6" width="28" height="36" rx="5" fill="#10b981" stroke="#a7f3d0" stroke-width="2"/><path d="M30 6l8 8" stroke="#a7f3d0" stroke-width="2"/><rect x="17" y="20" width="14" height="14" rx="3" fill="#fbbf24" stroke="#fef08a" stroke-width="1.5"/><path d="M24 20v14M17 27h14" stroke="#92400e" stroke-width="1.5"/></svg>
           </div>
         </div>
-        <div class="banner-slide b-indigo" onclick="selectCategory('gifts')">
+
+        <div class="banner-slide b-ny-donat" onclick="openDonatModal()">
+          <span class="ny-spark s1"></span><span class="ny-spark s3"></span>
           <div class="banner-text">
-            <h3 id="ban3Title">NFT ijarasi</h3>
-            <p id="ban3Sub">Username va raqamlarni vaqtincha oling</p>
+            <span class="banner-kicker" id="ban3Tag">🎮 E-PIN & DONAT</span>
+            <h3 id="ban3Title">O'yin Donat</h3>
+            <p id="ban3Sub">PUBG UC, Free Fire, MLBB, Standoff 2</p>
+            <span class="banner-cta" id="ban3Cta">Tanlash →</span>
           </div>
           <div class="banner-icon">
-            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M6 3h12l4 6-10 13L2 9Z"/><path d="M2 9h20"/></svg>
+            <svg width="36" height="36" viewBox="0 0 48 48" fill="none"><rect x="5" y="14" width="38" height="22" rx="10" fill="rgba(56,189,248,0.3)" stroke="#bae6fd" stroke-width="2.4"/><path d="M16 21v8M12 25h8" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/><circle cx="31" cy="23" r="2.2" fill="#fde047"/><circle cx="35.5" cy="27" r="2.2" fill="#34d399"/></svg>
           </div>
         </div>
-        <div class="banner-slide b-amber" onclick="openPage('services')">
+
+        <div class="banner-slide b-ny-stars" onclick="openPage('services');switchSvcSub('stars')">
+          <span class="ny-spark s1"></span><span class="ny-spark s2"></span>
           <div class="banner-text">
+            <span class="banner-kicker" id="ban4Tag">⭐ TEZKOR</span>
             <h3 id="ban4Title">Stars & Premium</h3>
-            <p id="ban4Sub">Tez va qulay xarid</p>
+            <p id="ban4Sub">O'zingizga yoki do'stingizga bir bosishda</p>
+            <span class="banner-cta" id="ban4Cta">Xarid qilish →</span>
           </div>
           <div class="banner-icon">
-            <svg width="30" height="30" viewBox="0 0 24 24" fill="#facc15" stroke="#facc15" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="#fde047" stroke="#fef9c3" stroke-width="1.2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          </div>
+        </div>
+
+        <div class="banner-slide b-ny-vpn" onclick="openVpnModal()">
+          <span class="ny-spark s2"></span><span class="ny-spark s3"></span>
+          <div class="banner-text">
+            <span class="banner-kicker" id="ban5Tag">🛡 CHEKSIZ</span>
+            <h3 id="ban5Title">VPN & TON</h3>
+            <p id="ban5Sub">Tezkor VPN va hamyonga darhol TON</p>
+            <span class="banner-cta" id="ban5Cta">Ochish →</span>
+          </div>
+          <div class="banner-icon">
+            <svg width="34" height="34" viewBox="0 0 48 48" fill="none"><path d="M24 5L8 12v12c0 10.5 6.8 18.8 16 21 9.2-2.2 16-10.5 16-21V12L24 5z" fill="#38bdf8" stroke="#e0f2fe" stroke-width="2"/><rect x="18" y="22" width="12" height="10" rx="2.5" fill="#fde047"/><path d="M20 22v-3a4 4 0 0 1 8 0v3" stroke="#fef9c3" stroke-width="2.4" stroke-linecap="round"/></svg>
           </div>
         </div>
       </div>
       <div class="dots-row" id="bannerDots">
-        <span class="dot active"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+        <span class="dot active" onclick="goBannerSlide(0)"></span>
+        <span class="dot" onclick="goBannerSlide(1)"></span>
+        <span class="dot" onclick="goBannerSlide(2)"></span>
+        <span class="dot" onclick="goBannerSlide(3)"></span>
+        <span class="dot" onclick="goBannerSlide(4)"></span>
       </div>
     </div>
 
     <div class="cat-grid">
       <div class="cat-item active" id="cat-all" onclick="selectCategory('all')">
         <div class="cat-box">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></svg>
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></svg>
         </div>
         <span id="catAllLabel">Hammasi</span>
       </div>
       <div class="cat-item" id="cat-usernames" onclick="selectCategory('usernames')">
         <div class="cat-box">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8"/></svg>
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8"/></svg>
         </div>
         <span id="catUserLabel">Username</span>
       </div>
       <div class="cat-item" id="cat-numbers" onclick="selectCategory('numbers')">
         <div class="cat-box">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/></svg>
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/></svg>
         </div>
         <span id="catNumLabel">Raqam</span>
       </div>
       <div class="cat-item" id="cat-gifts" onclick="selectCategory('gifts')">
         <div class="cat-box">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12l4 6-10 13L2 9Z"/><path d="M2 9h20"/></svg>
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12l4 6-10 13L2 9Z"/><path d="M2 9h20"/></svg>
         </div>
         <span id="catGiftLabel">Gift</span>
+      </div>
+      <div class="cat-item cat-svc" id="cat-services" onclick="openPage('services')">
+        <div class="cat-box">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.8"/><rect x="14" y="3" width="7" height="7" rx="1.8"/><rect x="3" y="14" width="7" height="7" rx="1.8"/><rect x="14" y="14" width="7" height="7" rx="1.8"/></svg>
+        </div>
+        <span id="catSvcLabel">Xizmatlar</span>
       </div>
     </div>
 
@@ -1812,55 +2863,153 @@ html, body {
   <div id="pageServices" class="page-sec">
     <div id="svcHubView">
       <div class="sec-title" id="svcTitle">Xizmatlar</div>
-      <div class="sec-sub" id="svcSub">Telegram xizmatlari bir joyda</div>
+      <div class="sec-sub" id="svcSub">Barcha xizmatlar bir joyda</div>
 
       <div class="svc-hub-bal">
         <div>
           <small id="svcBalLbl">Balansingiz</small>
           <b id="svcHubBalance">0 so'm</b>
         </div>
-        <button class="svc-gold-btn" id="svcTopupBtn" onclick="openPage('balance')">To'ldirish</button>
-      </div>
-
-      <div class="svc-gifts-banner" onclick="switchSvcSub('gifts')">
-        <div class="svc-gifts-art">
-          <span style="font-size:52px;transform:rotate(8deg);filter:drop-shadow(0 8px 16px rgba(236,72,153,0.45));">💝</span>
-          <span style="font-size:38px;position:absolute;left:4px;bottom:6px;filter:drop-shadow(0 6px 12px rgba(0,0,0,0.45));">🧸</span>
-        </div>
-        <h3 id="svcHeroTitle">Telegram giftlar</h3>
-        <p id="svcHeroSub">Katalogdan tanlang va bir bosishda yuboring. To'lov balansdan.</p>
-        <div class="svc-gifts-actions" onclick="event.stopPropagation()">
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="svc-glass-pill" id="svcHeroBtn" onclick="switchSvcSub('gifts')">Katalog</button>
-            <button class="svc-glass-pill" id="svcFriendGiftBtn" onclick="switchSvcSub('gifts')">Do'stga sovg'a</button>
-          </div>
-          <span style="width:34px;height:34px;border-radius:999px;background:rgba(10,14,24,0.58);border:1px solid rgba(255,255,255,0.18);display:inline-flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer;" onclick="switchSvcSub('gifts')">›</span>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span id="svcProBadge" class="pro-status-pill" style="display:none;">👑 PRO</span>
+          <button class="svc-gold-btn" id="svcTopupBtn" onclick="openPage('balance')">To'ldirish</button>
         </div>
       </div>
 
-      <div class="svc-two-tiles">
-        <div class="svc-card-gold" onclick="switchSvcSub('stars')">
-          <div class="svc-icon-box">⭐</div>
-          <div>
-            <b style="font-size:15px;font-weight:800;display:block;margin-bottom:4px;">Telegram Stars</b>
-            <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:6px;">
-              <small id="tileStarsSub" style="font-size:11.5px;color:#94a3b8;line-height:1.3;">O'zingizga yoki do'stingizga</small>
-              <span style="width:28px;height:28px;border-radius:999px;background:rgba(255,255,255,0.07);display:inline-flex;align-items:center;justify-content:center;color:#e2e8f0;flex-shrink:0;">›</span>
-            </div>
-          </div>
+      <!-- Full-width Donat / E-Pin Banner (Photo 5) -->
+      <div class="svc-donat-banner" onclick="openDonatModal()">
+        <div class="svc-donat-copy">
+          <h3 id="tileDonatTitle">Donat</h3>
+          <p id="tileDonatSub">PUBG Mobile, Free Fire, Mobile Legends va boshqa o'yinlar</p>
         </div>
-
-        <div class="svc-card-purple" onclick="switchSvcSub('premium')">
-          <div class="svc-icon-box" style="color:#c084fc;font-size:20px;">💎</div>
-          <div>
-            <b style="font-size:15px;font-weight:800;display:block;margin-bottom:4px;">Telegram Premium</b>
-            <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:6px;">
-              <small id="tilePremSub" style="font-size:11.5px;color:#94a3b8;line-height:1.3;">Bir necha daqiqada ulanadi</small>
-              <span style="width:28px;height:28px;border-radius:999px;background:rgba(255,255,255,0.07);display:inline-flex;align-items:center;justify-content:center;color:#e2e8f0;flex-shrink:0;">›</span>
-            </div>
+        <div class="svc-donat-fan" aria-hidden="true">
+          <div class="donat-fan-card c1">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M12 2L4 7v6c0 5 3.5 9 8 10 4.5-1 8-5 8-10V7l-8-5z"/></svg>
+            <span>FF</span>
+          </div>
+          <div class="donat-fan-card c2">
+            <svg width="28" height="28" viewBox="0 0 48 48" fill="none"><path d="M12 22c0-7 5-12 12-12s12 5 12 12v8l-4 4H16l-4-4v-8z" fill="#e2e8f0" stroke="#0f172a" stroke-width="2.5"/><rect x="16" y="20" width="16" height="6" rx="2" fill="#0f172a"/><rect x="18" y="22" width="12" height="2" fill="#38bdf8"/></svg>
+            <span>PUBG</span>
+          </div>
+          <div class="donat-fan-card c3">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><polygon points="12 2 15 9 22 9 16.5 14 18.5 21 12 17 5.5 21 7.5 14 2 9 9 9 12 2"/></svg>
+            <span>MLBB</span>
           </div>
         </div>
       </div>
+
+      <!-- 2-Column Rich Service Grid (Photos 4 & 5) -->
+      <div class="svc-rich-grid">
+        <div class="svc-tile t-stars" onclick="switchSvcSub('stars')">
+          <div class="svc-tile-icon">
+            <svg width="62" height="62" viewBox="0 0 64 64" fill="none">
+              <defs><linearGradient id="gStar" x1="12" y1="8" x2="52" y2="56"><stop stop-color="#fef08a"/><stop offset="0.55" stop-color="#f59e0b"/><stop offset="1" stop-color="#b45309"/></linearGradient></defs>
+              <circle cx="14" cy="18" r="2.2" fill="#fff" opacity="0.9"/><circle cx="50" cy="46" r="2" fill="#fef08a" opacity="0.85"/><path d="M18 46l1.5 3.5L23 51l-3.5 1.5L18 56l-1.5-3.5L13 51l3.5-1.5L18 46z" fill="#fff" opacity="0.9"/>
+              <path d="M32 7l7.5 15.2 16.8 2.4-12.1 11.8 2.8 16.7L32 45.2 17 53.1l2.8-16.7L7.7 24.6l16.8-2.4L32 7z" fill="url(#gStar)" stroke="#fef9c3" stroke-width="2" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <b id="tileStarsTitle">Stars</b>
+          <small id="tileStarsSub">Telegram Stars sotib olish</small>
+        </div>
+
+        <div class="svc-tile t-raqam" onclick="openRaqamModal()">
+          <div class="svc-tile-icon">
+            <svg width="58" height="62" viewBox="0 0 60 64" fill="none">
+              <defs><linearGradient id="gSim" x1="10" y1="6" x2="50" y2="58"><stop stop-color="#6ee7b7"/><stop offset="1" stop-color="#059669"/></linearGradient></defs>
+              <path d="M16 6h22l12 12v34a6 6 0 0 1-6 6H16a6 6 0 0 1-6-6V12a6 6 0 0 1 6-6z" fill="url(#gSim)" stroke="#a7f3d0" stroke-width="2.5"/>
+              <rect x="20" y="25" width="20" height="22" rx="4" fill="#fde047" stroke="#fef9c3" stroke-width="2"/>
+              <path d="M30 25v22M20 36h20M25 25v11M35 36v11" stroke="#b45309" stroke-width="1.8"/>
+            </svg>
+          </div>
+          <b id="tileRaqamTitle">Raqamlar</b>
+          <small id="tileRaqamSub">Telegram, Instagram, WhatsApp ochish uchun</small>
+        </div>
+
+        <div class="svc-tile t-vpn" onclick="openVpnModal()">
+          <div class="svc-tile-icon">
+            <svg width="60" height="62" viewBox="0 0 60 64" fill="none">
+              <defs><linearGradient id="gVpn" x1="12" y1="6" x2="48" y2="58"><stop stop-color="#60a5fa"/><stop offset="1" stop-color="#3730a3"/></linearGradient></defs>
+              <path d="M30 6L10 14v16c0 13.5 8.5 24 20 28 11.5-4 20-14.5 20-28V14L30 6z" fill="url(#gVpn)" stroke="#bae6fd" stroke-width="2.5"/>
+              <path d="M23 29v-5a7 7 0 0 1 14 0v5" stroke="#fef9c3" stroke-width="3.2" stroke-linecap="round"/>
+              <rect x="20" y="28" width="20" height="16" rx="4" fill="#fde047"/>
+              <circle cx="30" cy="36" r="2.2" fill="#92400e"/>
+            </svg>
+          </div>
+          <b id="tileVpnTitle">VPN</b>
+          <small id="tileVpnSub">Tez va xavfsiz internet</small>
+        </div>
+
+        <div class="svc-tile t-ton" onclick="openTonModal()">
+          <div class="svc-tile-icon">
+            <svg width="62" height="62" viewBox="0 0 64 64" fill="none">
+              <defs><linearGradient id="gTon" x1="10" y1="8" x2="54" y2="56"><stop stop-color="#38bdf8"/><stop offset="1" stop-color="#0284c7"/></linearGradient></defs>
+              <circle cx="32" cy="32" r="25" fill="url(#gTon)" stroke="#bae6fd" stroke-width="2.6"/>
+              <path d="M20 23h24c1.8 0 2.9 1.9 2 3.4L34.1 45.6a2.4 2.4 0 0 1-4.2 0L18 26.4c-.9-1.5.2-3.4 2-3.4z" fill="none" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/>
+              <path d="M32 23v23" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <b id="tileTonTitle">TON</b>
+          <small id="tileTonSub">Hamyoningizga darhol yuboriladi</small>
+        </div>
+
+        <div class="svc-tile t-premium" onclick="switchSvcSub('premium')">
+          <div class="svc-tile-icon">
+            <svg width="62" height="62" viewBox="0 0 64 64" fill="none">
+              <defs><linearGradient id="gPrem" x1="10" y1="10" x2="54" y2="54"><stop stop-color="#c4b5fd"/><stop offset="0.5" stop-color="#818cf8"/><stop offset="1" stop-color="#4f46e5"/></linearGradient></defs>
+              <path d="M18 14h28l10 14L32 54 8 28l10-14z" fill="url(#gPrem)" stroke="#e0e7ff" stroke-width="2.2" stroke-linejoin="round"/>
+              <path d="M8 28h48M22 14l-4 14 14 26 14-26-4-14" stroke="#eef2ff" stroke-width="1.8" opacity="0.8"/>
+              <circle cx="48" cy="14" r="2.2" fill="#fff"/>
+            </svg>
+          </div>
+          <b id="tilePremTitle">Premium</b>
+          <small id="tilePremSub">Telegram Premium obuna</small>
+        </div>
+
+        <div class="svc-tile t-gifts" onclick="switchSvcSub('gifts')">
+          <div class="svc-tile-icon">
+            <svg width="62" height="62" viewBox="0 0 64 64" fill="none">
+              <defs><linearGradient id="gGift" x1="12" y1="16" x2="52" y2="56"><stop stop-color="#fb7185"/><stop offset="1" stop-color="#be123c"/></linearGradient></defs>
+              <rect x="12" y="28" width="40" height="26" rx="5" fill="url(#gGift)" stroke="#fecdd3" stroke-width="2"/>
+              <rect x="9" y="19" width="46" height="11" rx="3.5" fill="#fb7185" stroke="#ffe4e6" stroke-width="2"/>
+              <rect x="28" y="19" width="8" height="35" fill="#fde047"/>
+              <path d="M32 19c-4-9-14-9-14-3 0 3 6 3 14 3zm0 0c4-9 14-9 14-3 0 3-6 3-14 3z" stroke="#fde047" stroke-width="3" stroke-linecap="round" fill="none"/>
+            </svg>
+          </div>
+          <b id="tileGiftTitle">Sovg'alar</b>
+          <small id="tileGiftSub">Oddiy Telegram sovg'alari — avtomatik</small>
+        </div>
+
+        <div class="svc-tile t-reklama" onclick="openReklamaModal()">
+          <div class="svc-tile-icon">
+            <svg width="60" height="60" viewBox="0 0 64 64" fill="none">
+              <defs><linearGradient id="gAd" x1="10" y1="12" x2="52" y2="50"><stop stop-color="#fda4af"/><stop offset="1" stop-color="#e11d48"/></linearGradient></defs>
+              <path d="M16 26l28-12v32L16 34v-8z" fill="url(#gAd)" stroke="#ffe4e6" stroke-width="2.2" stroke-linejoin="round"/>
+              <rect x="10" y="25" width="7" height="10" rx="2.5" fill="#fb7185"/>
+              <path d="M19 35l4 13a3 3 0 0 0 5.6-1.8L25 36" fill="#be123c" stroke="#fecdd3" stroke-width="1.6"/>
+              <path d="M49 23c3 3 3 11 0 14M53 19c5 6 5 16 0 22" stroke="#fde047" stroke-width="2.8" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <b id="tileReklamaTitle">Reklama</b>
+          <small id="tileReklamaSub">Kanal, bot yoki do'koningizni tanitish</small>
+        </div>
+
+        <div class="svc-tile t-pro" onclick="openProModal()">
+          <div class="svc-tile-icon">
+            <svg width="62" height="62" viewBox="0 0 64 64" fill="none">
+              <defs><linearGradient id="gPro" x1="10" y1="12" x2="54" y2="52"><stop stop-color="#fef08a"/><stop offset="0.55" stop-color="#f59e0b"/><stop offset="1" stop-color="#b45309"/></linearGradient></defs>
+              <path d="M10 46L14 20l12 11 6-17 6 17 12-11 4 26H10z" fill="url(#gPro)" stroke="#fef9c3" stroke-width="2.2" stroke-linejoin="round"/>
+              <rect x="11" y="47" width="42" height="6" rx="3" fill="#fde68a"/>
+            </svg>
+          </div>
+          <b id="tileProTitle">FRENT Pro</b>
+          <small id="tileProSub">Donat, VPN va raqamlarda chegirmalar</small>
+        </div>
+      </div>
+
+      <span id="svcHeroTitle" style="display:none;"></span>
+      <span id="svcHeroSub" style="display:none;"></span>
+      <span id="svcHeroBtn" style="display:none;"></span>
+      <span id="svcFriendGiftBtn" style="display:none;"></span>
     </div>
 
     <div id="svcStarsView" style="display:none;">
@@ -2239,6 +3388,272 @@ html, body {
       <button type="button" class="guide-video-btn" id="dgVideoBtn" onclick="openDisplayGuideVideo()">
         <span>▶</span> <span id="dgVideoBtnText">Video qo'llanmani ochish (Telegram)</span>
       </button>
+    </div>
+  </div>
+
+  <!-- VPN Modal (Photo 1) -->
+  <div class="modal-bg svc-sheet-modal" id="vpnModal" onclick="if(event.target===this) closeSvcModal('vpnModal')">
+    <div class="modal-sheet">
+      <div class="svc-sheet-hero h-vpn">
+        <svg width="56" height="58" viewBox="0 0 60 64" fill="none" style="flex-shrink:0;">
+          <defs><linearGradient id="mVpn" x1="12" y1="6" x2="48" y2="58"><stop stop-color="#60a5fa"/><stop offset="1" stop-color="#3730a3"/></linearGradient></defs>
+          <path d="M30 6L10 14v16c0 13.5 8.5 24 20 28 11.5-4 20-14.5 20-28V14L30 6z" fill="url(#mVpn)" stroke="#bae6fd" stroke-width="2.4"/>
+          <path d="M23 29v-5a7 7 0 0 1 14 0v5" stroke="#fef9c3" stroke-width="3.2" stroke-linecap="round"/>
+          <rect x="20" y="28" width="20" height="16" rx="4" fill="#fde047"/>
+          <circle cx="30" cy="36" r="2.2" fill="#92400e"/>
+        </svg>
+        <div style="padding-right:34px;">
+          <h3 id="vpnMTitle">VPN</h3>
+          <p id="vpnMSub">Tarifni tanlang. Havola to'lovdan keyin shu yerda va botda chiqadi.</p>
+        </div>
+        <button type="button" class="svc-sheet-close" onclick="closeSvcModal('vpnModal')">✕</button>
+      </div>
+      <div class="svc-sheet-scroll">
+        <div class="vpn-grid" id="vpnPlanGrid"></div>
+        <div class="pro-promo-bar" id="vpnProBanner">
+          <div class="pro-promo-left">
+            <span style="font-size:22px;color:#fcd34d;">👑</span>
+            <div>
+              <b id="vpnProTitle">Pro bilan 10 300 so'm</b>
+              <small id="vpnProSub">Shu paketda 4 550 so'm tejaysiz</small>
+            </div>
+          </div>
+          <button type="button" class="pro-promo-btn" id="vpnProBtn" onclick="openProModal()">Pro olish</button>
+        </div>
+        <div style="margin-top:14px;">
+          <label id="vpnTargetLbl" style="display:block;font-size:12px;font-weight:700;color:#cbd5e1;margin-bottom:6px;">Telegram @username yoki qurilma nomi (ixtiyoriy)</label>
+          <input id="vpnTargetInput" class="input" placeholder="@username (masalan: @ali_vpn)" style="margin-bottom:6px;" />
+          <div class="refund-badge" id="vpnNote">✅ Buyurtma qabul qilingach VPN kalit/havola Telegram botingizga yuboriladi.</div>
+        </div>
+      </div>
+      <div class="svc-sheet-footer">
+        <div class="svc-foot-price">
+          <b id="vpnFootPrice">14 850 so'm</b>
+          <small id="vpnFootSub">VPN • 30 kun</small>
+        </div>
+        <button type="button" class="svc-cta-pill" id="vpnSubmitBtn" onclick="submitVpnOrder()">Sotib olish</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Game Donat / E-Pin Modal (Photo 2) -->
+  <div class="modal-bg svc-sheet-modal" id="donatModal" onclick="if(event.target===this) closeSvcModal('donatModal')">
+    <div class="modal-sheet">
+      <div class="svc-sheet-hero h-donat">
+        <button type="button" id="donatBackBtn" class="svc-back-btn" style="display:none;margin-right:2px;" onclick="showDonatGameList()">‹</button>
+        <div style="padding-right:34px;">
+          <h3 id="donatMTitle">Donat (E-Pin)</h3>
+          <p id="donatMSub">O'yinni tanlang. Faqat o'yindagi ID kerak, parol so'ralmaydi.</p>
+        </div>
+        <button type="button" class="svc-sheet-close" onclick="closeSvcModal('donatModal')">✕</button>
+      </div>
+      <div class="svc-sheet-scroll">
+        <div id="donatListView">
+          <div class="donat-discount-bar">
+            <span style="font-size:24px;">🎁</span>
+            <div>
+              <b id="donatDiscTitle">Birinchi donatga chegirma</b>
+              <small id="donatDiscSub">Narxlarda hisoblangan, bir marta beriladi</small>
+            </div>
+          </div>
+          <div class="donat-game-grid" id="donatGameGrid"></div>
+          <div class="pro-promo-bar">
+            <div class="pro-promo-left">
+              <span style="font-size:22px;color:#fcd34d;">👑</span>
+              <div>
+                <b id="donatProTitle">Pro bilan donat arzonroq</b>
+                <small id="donatProSub">Bitta paketda 3 000 so'mgacha tejaysiz</small>
+              </div>
+            </div>
+            <button type="button" class="pro-promo-btn" id="donatProBtn" onclick="openProModal()">Pro olish</button>
+          </div>
+        </div>
+
+        <div id="donatDetailView" style="display:none;">
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
+            <div id="donatSelArt" style="width:50px;height:50px;border-radius:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0;"></div>
+            <div>
+              <b id="donatSelName" style="font-size:18px;font-weight:900;color:#fff;display:block;">PUBG Mobile</b>
+              <small id="donatSelHint" style="font-size:11.5px;color:#94a3b8;">Faqat o'yindagi Player ID kerak, parol so'ralmaydi.</small>
+            </div>
+          </div>
+          <div class="donat-pkg-grid" id="donatPkgGrid"></div>
+          <label id="donatIdLbl" style="display:block;font-size:12px;font-weight:700;color:#cbd5e1;margin:8px 0 5px;">O'yinchi ID raqami</label>
+          <input id="donatPlayerId" class="input" placeholder="Player ID" style="margin-bottom:8px;" />
+          <div id="donatServerWrap" style="display:none;">
+            <label id="donatServerLbl" style="display:block;font-size:12px;font-weight:700;color:#cbd5e1;margin-bottom:5px;">Server / Zone ID</label>
+            <input id="donatServerId" class="input" placeholder="Masalan: 1234 / Europe" style="margin-bottom:8px;" />
+          </div>
+          <div class="refund-badge" id="donatRefund">⚠️ ID raqamingizni tekshirib kiriting. Noto'g'ri ID ga yuborilgan donat qaytarilmaydi.</div>
+        </div>
+      </div>
+      <div class="svc-sheet-footer" id="donatFooter" style="display:none;">
+        <div class="svc-foot-price">
+          <b id="donatFootPrice">0 so'm</b>
+          <small id="donatFootSub">Donat</small>
+        </div>
+        <button type="button" class="svc-cta-pill" id="donatSubmitBtn" onclick="submitDonatOrder()">Buyurtma berish</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Virtual Raqamlar / SMS Onay Modal (Photo 3) -->
+  <div class="modal-bg svc-sheet-modal" id="raqamModal" onclick="if(event.target===this) closeSvcModal('raqamModal')">
+    <div class="modal-sheet">
+      <div class="svc-sheet-hero h-raqam">
+        <svg width="54" height="58" viewBox="0 0 60 64" fill="none" style="flex-shrink:0;">
+          <defs><linearGradient id="mSim" x1="10" y1="6" x2="50" y2="58"><stop stop-color="#6ee7b7"/><stop offset="1" stop-color="#059669"/></linearGradient></defs>
+          <path d="M16 6h22l12 12v34a6 6 0 0 1-6 6H16a6 6 0 0 1-6-6V12a6 6 0 0 1 6-6z" fill="url(#mSim)" stroke="#a7f3d0" stroke-width="2.5"/>
+          <rect x="20" y="25" width="20" height="22" rx="4" fill="#fde047" stroke="#fef9c3" stroke-width="2"/>
+          <path d="M30 25v22M20 36h20M25 25v11M35 36v11" stroke="#b45309" stroke-width="1.8"/>
+        </svg>
+        <div style="padding-right:34px;">
+          <h3 id="raqamMTitle">Raqamlar</h3>
+          <p id="raqamMSub">Yangi akkaunt ochish uchun. Kod kelmasa pul qaytadi.</p>
+        </div>
+        <button type="button" class="svc-sheet-close" onclick="closeSvcModal('raqamModal')">✕</button>
+      </div>
+      <div class="svc-sheet-scroll">
+        <div class="raqam-apps-strip" id="raqamAppsStrip"></div>
+        <input id="raqamAppSearch" class="raqam-search" placeholder="Boshqa ilovani qidirish..." oninput="renderRaqamApps()" style="margin-top:2px;" />
+        <div class="pro-promo-bar">
+          <div class="pro-promo-left">
+            <span style="font-size:22px;color:#fcd34d;">👑</span>
+            <div>
+              <b id="raqamProTitle">Pro bilan arzonroq</b>
+              <small id="raqamProSub">O'zbekiston: <s>27 700</s> 21 200 so'm</small>
+            </div>
+          </div>
+          <button type="button" class="pro-promo-btn" id="raqamProBtn" onclick="openProModal()">Pro olish</button>
+        </div>
+        <input id="raqamCountrySearch" class="raqam-search" placeholder="Davlat nomi" oninput="renderRaqamCountries()" />
+        <div class="raqam-seg">
+          <button type="button" id="raqamTabCheap" class="active" onclick="setRaqamTab('cheap')">Eng arzoni</button>
+          <button type="button" id="raqamTabPop" onclick="setRaqamTab('popular')">Ommabop davlatlar</button>
+        </div>
+        <div id="raqamCountryList"></div>
+      </div>
+      <div class="svc-sheet-footer">
+        <div class="svc-foot-price">
+          <b id="raqamFootPrice">3 900 so'm</b>
+          <small id="raqamFootSub">Telegram • Indoneziya</small>
+        </div>
+        <button type="button" class="svc-cta-pill" id="raqamSubmitBtn" onclick="submitRaqamOrder()">Raqam olish</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TON Modal (Photo 4/5) -->
+  <div class="modal-bg svc-sheet-modal" id="tonModal" onclick="if(event.target===this) closeSvcModal('tonModal')">
+    <div class="modal-sheet">
+      <div class="svc-sheet-hero h-ton">
+        <svg width="54" height="54" viewBox="0 0 64 64" fill="none" style="flex-shrink:0;">
+          <circle cx="32" cy="32" r="25" fill="#0ea5e9" stroke="#bae6fd" stroke-width="2.5"/>
+          <path d="M20 23h24c1.8 0 2.9 1.9 2 3.4L34.1 45.6a2.4 2.4 0 0 1-4.2 0L18 26.4c-.9-1.5.2-3.4 2-3.4z" fill="none" stroke="#fff" stroke-width="3.4" stroke-linejoin="round"/>
+          <path d="M32 23v23" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+        <div style="padding-right:34px;">
+          <h3 id="tonMTitle">TON sotib olish</h3>
+          <p id="tonMSub">Hamyoningizga darhol yuboriladi. Summani so'mda to'lang.</p>
+        </div>
+        <button type="button" class="svc-sheet-close" onclick="closeSvcModal('tonModal')">✕</button>
+      </div>
+      <div class="svc-sheet-scroll">
+        <div class="ton-preset-grid" id="tonPresetGrid">
+          <button type="button" class="ton-preset-btn" onclick="pickTonPreset(0.5, this)">0.5</button>
+          <button type="button" class="ton-preset-btn active" onclick="pickTonPreset(1, this)">1</button>
+          <button type="button" class="ton-preset-btn" onclick="pickTonPreset(2, this)">2</button>
+          <button type="button" class="ton-preset-btn" onclick="pickTonPreset(5, this)">5</button>
+          <button type="button" class="ton-preset-btn" onclick="pickTonPreset(10, this)">10</button>
+        </div>
+        <label id="tonAmtLbl" style="display:block;font-size:12px;font-weight:700;color:#cbd5e1;margin-bottom:5px;">TON miqdori</label>
+        <input id="tonAmountInput" type="number" step="0.1" min="0.5" max="100" value="1" class="input" oninput="updateTonCalc()" style="margin-bottom:10px;font-weight:800;" />
+        <label id="tonWalletLbl" style="display:block;font-size:12px;font-weight:700;color:#cbd5e1;margin-bottom:5px;">TON hamyon manzili (Tonkeeper / Wallet)</label>
+        <input id="tonWalletInput" class="input" placeholder="UQ... yoki EQ..." style="margin-bottom:8px;" />
+        <div class="calc-box">
+          <div class="calc-row"><span id="tonRateLbl">Kurs (1 TON):</span><b id="tonRateVal">57 750 so'm</b></div>
+          <div class="calc-row"><span id="tonTotalLbl">To'lanadigan summa:</span><b id="tonTotalVal" style="color:#7dd3fc;">57 750 so'm</b></div>
+        </div>
+        <div class="refund-badge" id="tonNote">⚠️ Hamyon manzilini aniq kiriting. Tasdiqlangach o'tkazma bekor qilinmaydi.</div>
+      </div>
+      <div class="svc-sheet-footer">
+        <div class="svc-foot-price">
+          <b id="tonFootPrice">57 750 so'm</b>
+          <small id="tonFootSub">1 TON</small>
+        </div>
+        <button type="button" class="svc-cta-pill" id="tonSubmitBtn" onclick="submitTonOrder()">Sotib olish</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reklama Modal (Photo 4) -->
+  <div class="modal-bg svc-sheet-modal" id="reklamaModal" onclick="if(event.target===this) closeSvcModal('reklamaModal')">
+    <div class="modal-sheet">
+      <div class="svc-sheet-hero h-reklama">
+        <svg width="52" height="52" viewBox="0 0 64 64" fill="none" style="flex-shrink:0;">
+          <path d="M16 26l28-12v32L16 34v-8z" fill="#fb7185" stroke="#ffe4e6" stroke-width="2.2" stroke-linejoin="round"/>
+          <rect x="10" y="25" width="7" height="10" rx="2.5" fill="#fda4af"/>
+          <path d="M19 35l4 13a3 3 0 0 0 5.6-1.8L25 36" fill="#be123c"/>
+          <path d="M49 23c3 3 3 11 0 14" stroke="#fde047" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+        <div style="padding-right:34px;">
+          <h3 id="adMTitle">Reklama</h3>
+          <p id="adMSub">Kanal, bot yoki do'koningizni minglab foydalanuvchiga taniting.</p>
+        </div>
+        <button type="button" class="svc-sheet-close" onclick="closeSvcModal('reklamaModal')">✕</button>
+      </div>
+      <div class="svc-sheet-scroll">
+        <div id="reklamaPlanList"></div>
+        <label id="adLinkLbl" style="display:block;font-size:12px;font-weight:700;color:#cbd5e1;margin:10px 0 5px;">Kanal / bot havolasi</label>
+        <input id="adLinkInput" class="input" placeholder="@kanal yoki https://t.me/..." style="margin-bottom:8px;" />
+        <label id="adNoteLbl" style="display:block;font-size:12px;font-weight:700;color:#cbd5e1;margin-bottom:5px;">Qisqa izoh / reklama matni (ixtiyoriy)</label>
+        <input id="adNoteInput" class="input" placeholder="Masalan: YANGI YIL aksiyasi" style="margin-bottom:8px;" />
+      </div>
+      <div class="svc-sheet-footer">
+        <div class="svc-foot-price">
+          <b id="adFootPrice">35 000 so'm</b>
+          <small id="adFootSub">Post (24 soat)</small>
+        </div>
+        <button type="button" class="svc-cta-pill" id="adSubmitBtn" onclick="submitReklamaOrder()">Buyurtma berish</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FRENT Pro Modal -->
+  <div class="modal-bg svc-sheet-modal" id="proModal" onclick="if(event.target===this) closeSvcModal('proModal')">
+    <div class="modal-sheet">
+      <div class="svc-sheet-hero h-pro">
+        <svg width="56" height="56" viewBox="0 0 64 64" fill="none" style="flex-shrink:0;">
+          <path d="M10 46L14 20l12 11 6-17 6 17 12-11 4 26H10z" fill="#fbbf24" stroke="#fef9c3" stroke-width="2.2" stroke-linejoin="round"/>
+          <rect x="11" y="47" width="42" height="6" rx="3" fill="#fde68a"/>
+        </svg>
+        <div style="padding-right:34px;">
+          <h3 id="proMTitle">FRENT Pro</h3>
+          <p id="proMSub">VPN, O'yin Donat va Virtual Raqamlarda katta chegirmalar!</p>
+        </div>
+        <button type="button" class="svc-sheet-close" onclick="closeSvcModal('proModal')">✕</button>
+      </div>
+      <div class="svc-sheet-scroll">
+        <div id="proActiveBox" class="donat-discount-bar" style="display:none;">
+          <span style="font-size:22px;">👑</span>
+          <div>
+            <b id="proActiveTitle">Pro obunangiz faol!</b>
+            <small id="proActiveSub">Barcha chegirmalar avtomatik qo'llanmoqda.</small>
+          </div>
+        </div>
+        <div class="pro-benefit-item"><span>🛡</span><span id="proBen1">VPN tariflarida <b>30% gacha</b> chegirma (10 300 so'mdan)</span></div>
+        <div class="pro-benefit-item"><span>🎮</span><span id="proBen2">PUBG, Free Fire, MLBB donatlarida maxsus Pro narxlar</span></div>
+        <div class="pro-benefit-item"><span>📱</span><span id="proBen3">Virtual raqamlarda (O'zbekiston, Indoneziya va b.) arzon narx</span></div>
+        <div class="pro-benefit-item"><span>✦</span><span id="proBen4">Profil yonida oltin <b>👑 PRO</b> belgisi</span></div>
+        <div class="vpn-grid" id="proPlanGrid" style="margin-top:12px;"></div>
+      </div>
+      <div class="svc-sheet-footer">
+        <div class="svc-foot-price">
+          <b id="proFootPrice">29 000 so'm</b>
+          <small id="proFootSub">FRENT Pro • 30 kun</small>
+        </div>
+        <button type="button" class="svc-cta-pill" id="proSubmitBtn" style="background:linear-gradient(135deg,#fde68a,#f59e0b);color:#0b1120;" onclick="submitProOrder()">Faollashtirish</button>
+      </div>
     </div>
   </div>
 
@@ -2730,6 +4145,13 @@ html, body {
         if (Array.isArray(cfg.giftCatalog) && cfg.giftCatalog.length > 0) {
           SLEEK_GIFTS = cfg.giftCatalog;
         }
+        if (Array.isArray(cfg.proPlans) && cfg.proPlans.length > 0) PRO_PLANS = cfg.proPlans;
+        if (Array.isArray(cfg.vpnPlans) && cfg.vpnPlans.length > 0) VPN_PLANS = cfg.vpnPlans;
+        if (Array.isArray(cfg.donatGames) && cfg.donatGames.length > 0) DONAT_GAMES = cfg.donatGames;
+        if (Array.isArray(cfg.virtualNumApps) && cfg.virtualNumApps.length > 0) VIRTUAL_NUM_APPS = cfg.virtualNumApps;
+        if (Array.isArray(cfg.virtualNumCountries) && cfg.virtualNumCountries.length > 0) VIRTUAL_NUM_COUNTRIES = cfg.virtualNumCountries;
+        if (Array.isArray(cfg.reklamaPlans) && cfg.reklamaPlans.length > 0) REKLAMA_PLANS = cfg.reklamaPlans;
+        if (cfg.tonService) TON_SERVICE = cfg.tonService;
 
         const topupInp = document.getElementById('topupAmount');
         if (topupInp) topupInp.min = String(minTopupUzs);
@@ -3008,17 +4430,50 @@ html, body {
     }
 
     let bannerIdx = 0;
+    const BANNER_COUNT = 5;
+    let bannerTimer = null;
+    function syncBannerVisuals(idx) {
+      bannerIdx = Math.max(0, Math.min(BANNER_COUNT - 1, idx));
+      document.querySelectorAll('#bannerTrack .banner-slide').forEach((s, i) => {
+        s.classList.toggle('is-active', i === bannerIdx);
+      });
+      document.querySelectorAll('#bannerDots .dot').forEach((d, i) => {
+        if (i === bannerIdx) {
+          d.classList.remove('active');
+          void d.offsetWidth;
+          d.classList.add('active');
+        } else {
+          d.classList.remove('active');
+        }
+      });
+    }
+    function goBannerSlide(idx) {
+      const track = document.getElementById('bannerTrack');
+      if (!track) return;
+      const target = ((idx % BANNER_COUNT) + BANNER_COUNT) % BANNER_COUNT;
+      track.scrollTo({ left: target * (track.clientWidth + 10), behavior: 'smooth' });
+      syncBannerVisuals(target);
+      restartBannerAuto();
+    }
     function onBannerScroll() {
       const track = document.getElementById('bannerTrack');
-      const idx = Math.round(track.scrollLeft / (track.clientWidth || 1));
-      document.querySelectorAll('#bannerDots .dot').forEach((d, i) => d.classList.toggle('active', i === idx));
+      if (!track) return;
+      const idx = Math.round(track.scrollLeft / ((track.clientWidth || 1) + 10));
+      if (idx !== bannerIdx) syncBannerVisuals(idx);
     }
-    setInterval(() => {
-      if (document.getElementById('pageMarket').style.display === 'none') return;
-      const track = document.getElementById('bannerTrack');
-      bannerIdx = (bannerIdx + 1) % 4;
-      track.scrollTo({ left: bannerIdx * (track.clientWidth + 10), behavior: 'smooth' });
-    }, 4200);
+    function restartBannerAuto() {
+      if (bannerTimer) clearInterval(bannerTimer);
+      bannerTimer = setInterval(() => {
+        const pm = document.getElementById('pageMarket');
+        if (!pm || pm.style.display === 'none') return;
+        const track = document.getElementById('bannerTrack');
+        if (!track) return;
+        const next = (bannerIdx + 1) % BANNER_COUNT;
+        track.scrollTo({ left: next * (track.clientWidth + 10), behavior: 'smooth' });
+        syncBannerVisuals(next);
+      }, 4600);
+    }
+    restartBannerAuto();
 
     let sleekGiftFilter = 'all';
     let SLEEK_GIFTS = [
@@ -3986,6 +5441,9 @@ html, body {
       }
 
       userBalance = nextBal;
+      userIsPro = Boolean(data.isPro || (uObj && uObj.isPro) || Number(data.proUntil || uObj.proUntil || 0) > Date.now());
+      userProUntil = Number(data.proUntil || uObj.proUntil || 0);
+      syncProBadges();
       if (data.serviceFeeUzs !== undefined) serviceFeeUzs = Number(data.serviceFeeUzs);
       if (data.minTopupUzs) minTopupUzs = Number(data.minTopupUzs);
       if (data.maxTopupUzs) maxTopupUzs = Number(data.maxTopupUzs);
@@ -4484,6 +5942,858 @@ html, body {
         : (currentLang === 'ru' ? 'Открыть инструкцию (изображение)' : "Qo'llanma rasmini ochish");
     }
 
+    /* ============================================
+       NEW YEAR 2027 SNOW CANVAS + NEW SERVICES JS
+       ============================================ */
+    let snowEnabled = safeStorage.get('frent_snow', '1') !== '0';
+    let snowRafId = null;
+
+    function initSnowCanvas() {
+      const canvas = document.getElementById('snowCanvas');
+      if (!canvas) return;
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        canvas.style.display = 'none';
+        return;
+      }
+      const btn = document.getElementById('snowToggleBtn');
+      document.body.classList.toggle('snow-off', !snowEnabled);
+      if (btn) btn.classList.toggle('off', !snowEnabled);
+
+      const ctx = canvas.getContext('2d');
+      let w = 0, h = 0;
+      const flakes = [];
+      const FLAKES_COUNT = 38;
+
+      function resize() {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      }
+      resize();
+      window.addEventListener('resize', resize);
+
+      for (let i = 0; i < FLAKES_COUNT; i++) {
+        flakes.push({
+          x: Math.random() * (w || 390),
+          y: Math.random() * (h || 844),
+          r: Math.random() * 2.1 + 0.8,
+          vy: Math.random() * 0.85 + 0.35,
+          vx: Math.random() * 0.45 - 0.225,
+          wobble: Math.random() * Math.PI * 2,
+          alpha: Math.random() * 0.55 + 0.25,
+          gold: Math.random() < 0.14
+        });
+      }
+
+      function tick() {
+        if (!snowEnabled) {
+          ctx.clearRect(0, 0, w, h);
+          snowRafId = null;
+          return;
+        }
+        ctx.clearRect(0, 0, w, h);
+        for (const f of flakes) {
+          f.wobble += 0.014;
+          f.y += f.vy;
+          f.x += f.vx + Math.sin(f.wobble) * 0.28;
+          if (f.y > h + 8) { f.y = -8; f.x = Math.random() * w; }
+          if (f.x > w + 8) f.x = -8;
+          if (f.x < -8) f.x = w + 8;
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fillStyle = f.gold
+            ? `rgba(253, 230, 138, ${f.alpha})`
+            : `rgba(241, 245, 249, ${f.alpha})`;
+          ctx.fill();
+        }
+        snowRafId = requestAnimationFrame(tick);
+      }
+      if (snowEnabled) tick();
+      window._restartSnowTick = () => { if (!snowRafId && snowEnabled) tick(); };
+    }
+
+    function toggleSnow() {
+      snowEnabled = !snowEnabled;
+      safeStorage.set('frent_snow', snowEnabled ? '1' : '0');
+      document.body.classList.toggle('snow-off', !snowEnabled);
+      const btn = document.getElementById('snowToggleBtn');
+      if (btn) btn.classList.toggle('off', !snowEnabled);
+      if (snowEnabled && window._restartSnowTick) window._restartSnowTick();
+      showToast(currentLang === 'ru'
+        ? (snowEnabled ? '❄ Снег включён' : 'Снег выключен')
+        : (snowEnabled ? '❄ Qor effekti yoqildi' : "Qor effekti o'chirildi"));
+    }
+
+    // Pro & New Services State (synced with /api/config and /api/user)
+    let userIsPro = false;
+    let userProUntil = 0;
+
+    let PRO_PLANS = [
+      { key: 'pro_30', label: '30 kun', days: 30, price: 29000 },
+      { key: 'pro_90', label: '90 kun', days: 90, price: 69000 }
+    ];
+
+    let VPN_PLANS = [
+      { key: 'vpn_30', label: '30 kun', days: 30, traffic: 'Cheksiz trafik', price: 14850, proPrice: 10300 },
+      { key: 'vpn_60', label: '60 kun', days: 60, traffic: 'Cheksiz trafik', price: 24900, proPrice: 17400 },
+      { key: 'vpn_90', label: '90 kun', days: 90, traffic: 'Cheksiz trafik', price: 33750, proPrice: 23600 }
+    ];
+
+    let DONAT_GAMES = [
+      {
+        id: 'pubg', name: 'PUBG Mobile', unit: 'UC',
+        idPlaceholder: 'Player ID (masalan: 5123456789)',
+        idHint: "Faqat o'yindagi Player ID kerak, parol so'ralmaydi.",
+        needsServer: false,
+        packages: [
+          { id: 'pubg_60', label: '60 UC', price: 10800, proPrice: 9500 },
+          { id: 'pubg_325', label: '325 UC', price: 54000, proPrice: 51000 },
+          { id: 'pubg_660', label: '660 UC', price: 108000, proPrice: 105000 },
+          { id: 'pubg_1800', label: '1800 UC', price: 279000, proPrice: 272000 },
+          { id: 'pubg_3850', label: '3850 UC', price: 555000, proPrice: 542000 },
+          { id: 'pubg_8100', label: '8100 UC', price: 1099000, proPrice: 1075000 }
+        ]
+      },
+      {
+        id: 'freefire', name: 'Free Fire', unit: 'Olmos',
+        idPlaceholder: 'Player UID (masalan: 1928374650)',
+        idHint: "Faqat Free Fire UID kiriting, parol so'ralmaydi.",
+        needsServer: false,
+        packages: [
+          { id: 'ff_100', label: '100 Olmos', price: 12600, proPrice: 11200 },
+          { id: 'ff_310', label: '310 Olmos', price: 36900, proPrice: 34500 },
+          { id: 'ff_520', label: '520 Olmos', price: 61500, proPrice: 58500 },
+          { id: 'ff_1060', label: '1060 Olmos', price: 122000, proPrice: 118000 }
+        ]
+      },
+      {
+        id: 'mlbb', name: 'Mobile Legends', unit: 'Diamonds',
+        idPlaceholder: 'User ID (masalan: 123456789)',
+        idHint: 'User ID va Server (Zone) ID kiriting.',
+        needsServer: true,
+        packages: [
+          { id: 'ml_86', label: '86 Diamonds', price: 15700, proPrice: 14200 },
+          { id: 'ml_172', label: '172 Diamonds', price: 30900, proPrice: 28900 },
+          { id: 'ml_257', label: '257 Diamonds', price: 46500, proPrice: 43900 },
+          { id: 'ml_706', label: '706 Diamonds', price: 124000, proPrice: 119000 },
+          { id: 'ml_wp', label: 'Weekly Pass', price: 24900, proPrice: 22900 }
+        ]
+      },
+      {
+        id: 'standoff2', name: 'Standoff 2', unit: 'Gold',
+        idPlaceholder: "O'yinchi ID (masalan: 45678912)",
+        idHint: 'Standoff 2 profilingizdagi ID raqamini kiriting.',
+        needsServer: false,
+        packages: [
+          { id: 'so_100', label: '100 Gold', price: 21600, proPrice: 19500 },
+          { id: 'so_500', label: '500 Gold', price: 89000, proPrice: 84000 },
+          { id: 'so_1000', label: '1000 Gold', price: 169000, proPrice: 161000 }
+        ]
+      },
+      {
+        id: 'codm', name: 'Call of Duty Mobile', unit: 'CP',
+        idPlaceholder: 'UID (masalan: 6742891032)',
+        idHint: 'Faqat Call of Duty Mobile UID kerak.',
+        needsServer: false,
+        packages: [
+          { id: 'cod_80', label: '80 CP', price: 12600, proPrice: 11200 },
+          { id: 'cod_420', label: '420 CP', price: 59000, proPrice: 55500 },
+          { id: 'cod_880', label: '880 CP', price: 118000, proPrice: 112000 }
+        ]
+      },
+      {
+        id: 'genshin', name: 'Genshin Impact', unit: 'Genesis',
+        idPlaceholder: 'UID (masalan: 712345678)',
+        idHint: 'UID va Server regionini kiriting (Europe / Asia / America).',
+        needsServer: true,
+        packages: [
+          { id: 'gi_60', label: '60 Genesis', price: 12600, proPrice: 11200 },
+          { id: 'gi_300', label: '300+30 Genesis', price: 59000, proPrice: 55500 },
+          { id: 'gi_welkin', label: 'Welkin Moon', price: 59000, proPrice: 55000 }
+        ]
+      }
+    ];
+
+    let VIRTUAL_NUM_APPS = [
+      { id: 'telegram', name: 'Telegram', baseMin: 3900, proMin: 3000, multiplier: 1.0, iconBg: '#0ea5e9' },
+      { id: 'instagram', name: 'Instagram', baseMin: 600, proMin: 450, multiplier: 0.25, iconBg: '#e1306c' },
+      { id: 'whatsapp', name: 'WhatsApp', baseMin: 4100, proMin: 3100, multiplier: 1.05, iconBg: '#22c55e' },
+      { id: 'google', name: 'Google', baseMin: 600, proMin: 450, multiplier: 0.25, iconBg: '#3b82f6' },
+      { id: 'tiktok', name: 'TikTok', baseMin: 1200, proMin: 900, multiplier: 0.4, iconBg: '#1e293b' },
+      { id: 'facebook', name: 'Facebook', baseMin: 1500, proMin: 1100, multiplier: 0.45, iconBg: '#2563eb' },
+      { id: 'openai', name: 'ChatGPT / OpenAI', baseMin: 4500, proMin: 3400, multiplier: 1.15, iconBg: '#10b981' },
+      { id: 'discord', name: 'Discord', baseMin: 1800, proMin: 1350, multiplier: 0.55, iconBg: '#6366f1' }
+    ];
+
+    let VIRTUAL_NUM_COUNTRIES = [
+      { id: 'id', name: 'Indoneziya', nameRu: 'Индонезия', flag: '🇮🇩', tgPrice: 3900, tgProPrice: 3000, stock: 100194, popular: true, cheapest: true },
+      { id: 'ca', name: 'Kanada (virtual)', nameRu: 'Канада (вирт.)', flag: '🇨🇦', tgPrice: 4100, tgProPrice: 3100, stock: 48220, popular: true, cheapest: true },
+      { id: 'uz', name: "O'zbekiston", nameRu: 'Узбекистан', flag: '🇺🇿', tgPrice: 27700, tgProPrice: 21200, stock: 1240, popular: true, cheapest: false },
+      { id: 'tr', name: 'Turkiya', nameRu: 'Турция', flag: '🇹🇷', tgPrice: 11500, tgProPrice: 8900, stock: 8420, popular: true, cheapest: false },
+      { id: 'kz', name: "Qozog'iston", nameRu: 'Казахстан', flag: '🇰🇿', tgPrice: 14900, tgProPrice: 11500, stock: 5130, popular: true, cheapest: false },
+      { id: 'ru', name: 'Rossiya', nameRu: 'Россия', flag: '🇷🇺', tgPrice: 16200, tgProPrice: 12600, stock: 18400, popular: true, cheapest: false },
+      { id: 'us', name: 'AQSH (USA)', nameRu: 'США (USA)', flag: '🇺🇸', tgPrice: 8900, tgProPrice: 6900, stock: 31200, popular: true, cheapest: true },
+      { id: 'gb', name: 'Buyuk Britaniya', nameRu: 'Великобритания', flag: '🇬🇧', tgPrice: 12800, tgProPrice: 9900, stock: 14650, popular: false, cheapest: false },
+      { id: 'de', name: 'Germaniya', nameRu: 'Германия', flag: '🇩🇪', tgPrice: 18500, tgProPrice: 14300, stock: 6320, popular: false, cheapest: false },
+      { id: 'in', name: 'Hindiston', nameRu: 'Индия', flag: '🇮🇳', tgPrice: 5400, tgProPrice: 4200, stock: 62100, popular: false, cheapest: true },
+      { id: 'ph', name: 'Filippin', nameRu: 'Филиппины', flag: '🇵🇭', tgPrice: 4900, tgProPrice: 3800, stock: 41800, popular: false, cheapest: true },
+      { id: 'my', name: 'Malayziya', nameRu: 'Малайзия', flag: '🇲🇾', tgPrice: 6800, tgProPrice: 5300, stock: 19300, popular: false, cheapest: true }
+    ];
+
+    let REKLAMA_PLANS = [
+      { key: 'ad_post', label: 'Post (24 soat)', desc: 'Kanalda 1 ta reklama posti, 24 soat saqlanadi', price: 35000 },
+      { key: 'ad_bot', label: 'Bot xabarnoma', desc: 'Bot foydalanuvchilariga umumiy xabar yuborish', price: 75000 },
+      { key: 'ad_pin', label: 'Pin + 48 soat', desc: 'Kanalda 48 soat qadalgan (pin) reklama posti', price: 120000 },
+      { key: 'ad_banner', label: 'Haftalik banner', desc: 'Mini App bosh sahifasida 7 kun banner', price: 250000 }
+    ];
+
+    let TON_SERVICE = { min: 0.5, max: 100, markupPct: 5, unitRateUzs: 57750 };
+
+    // Selected states
+    let selVpnKey = 'vpn_30';
+    let selDonatGameId = '';
+    let selDonatPkgId = '';
+    let selRaqamAppId = 'telegram';
+    let selRaqamCountryId = 'id';
+    let raqamTab = 'cheap';
+    let selReklamaKey = 'ad_post';
+    let selProKey = 'pro_30';
+
+    function closeSvcModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('open');
+    }
+
+    function syncProBadges() {
+      const chip = document.getElementById('topProChip');
+      const hubBadge = document.getElementById('svcProBadge');
+      if (chip) chip.textContent = userIsPro ? '👑 PRO' : '✦ 2027';
+      if (hubBadge) hubBadge.style.display = userIsPro ? 'inline-flex' : 'none';
+      const proBox = document.getElementById('proActiveBox');
+      if (proBox) {
+        proBox.style.display = userIsPro ? 'flex' : 'none';
+        if (userIsPro && userProUntil > 0) {
+          const dt = new Date(userProUntil).toLocaleDateString();
+          const sub = document.getElementById('proActiveSub');
+          if (sub) sub.textContent = (currentLang === 'ru' ? 'Активно до: ' : 'Amal qilish muddati: ') + dt;
+        }
+      }
+    }
+
+    function getClientVirtualNumPrice(appObj, cObj, usePro) {
+      const base = usePro ? cObj.tgProPrice : cObj.tgPrice;
+      if (appObj.id === 'telegram') return base;
+      const raw = Math.round((base * appObj.multiplier) / 100) * 100;
+      return Math.max(usePro ? appObj.proMin : appObj.baseMin, raw);
+    }
+
+    function gameArtMarkup(gameId) {
+      const styles = {
+        pubg: {
+          bg: 'linear-gradient(145deg,#334155 0%,#0ea5e9 45%,#78350f 100%)',
+          badge: 'PUBG',
+          svg: '<svg width="48" height="48" viewBox="0 0 48 48" fill="none"><path d="M12 22c0-7 5-12 12-12s12 5 12 12v8l-4 4H16l-4-4v-8z" fill="#e2e8f0" stroke="#0f172a" stroke-width="2.5"/><rect x="16" y="20" width="16" height="6" rx="2" fill="#0f172a"/><rect x="18" y="22" width="12" height="2" fill="#38bdf8"/></svg>'
+        },
+        freefire: {
+          bg: 'linear-gradient(145deg,#0284c7 0%,#1d4ed8 55%,#0f172a 100%)',
+          badge: 'FREE FIRE',
+          svg: '<svg width="48" height="48" viewBox="0 0 48 48" fill="none"><path d="M25 6c3 8-4 11-1 19 3-4 6-7 6-12 6 6 8 15 2 23-4 5-11 7-17 3-6-4-7-13-2-20 3-4 6-7 6-13 2 3 4 4 6 0z" fill="#7dd3fc" stroke="#fff" stroke-width="1.8"/><path d="M24 22c2 4-1 7 1 11 4-2 5-8 1-13" fill="#fef08a"/></svg>'
+        },
+        mlbb: {
+          bg: 'linear-gradient(145deg,#4f46e5 0%,#0ea5e9 52%,#f59e0b 100%)',
+          badge: 'MLBB',
+          svg: '<svg width="48" height="48" viewBox="0 0 48 48" fill="none"><path d="M24 6l12 8-4 18-8 10-8-10-4-18 12-8z" fill="#c7d2fe" stroke="#fff" stroke-width="2"/><path d="M24 12v24M16 19l8 6 8-6" stroke="#4338ca" stroke-width="2.4" stroke-linecap="round"/></svg>'
+        },
+        standoff2: {
+          bg: 'linear-gradient(145deg,#c026d3 0%,#4f46e5 52%,#0f172a 100%)',
+          badge: 'SO2',
+          svg: '<svg width="48" height="48" viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="14" stroke="#f0abfc" stroke-width="2.6"/><path d="M24 7v8M24 33v8M7 24h8M33 24h8" stroke="#fde047" stroke-width="2.6" stroke-linecap="round"/><circle cx="24" cy="24" r="3.5" fill="#fb7185"/></svg>'
+        },
+        codm: {
+          bg: 'linear-gradient(145deg,#7f1d1d 0%,#1f2937 58%,#09090b 100%)',
+          badge: 'CODM',
+          svg: '<svg width="48" height="48" viewBox="0 0 48 48" fill="none"><path d="M24 8l13 7v11c0 8-5.5 13-13 16-7.5-3-13-8-13-16V15l13-7z" fill="#374151" stroke="#fca5a5" stroke-width="2"/><circle cx="19" cy="22" r="2.6" fill="#fff"/><circle cx="29" cy="22" r="2.6" fill="#fff"/><path d="M21 30h6" stroke="#f87171" stroke-width="2.6" stroke-linecap="round"/></svg>'
+        },
+        genshin: {
+          bg: 'linear-gradient(145deg,#fef08a 0%,#38bdf8 55%,#4338ca 100%)',
+          badge: 'GENSHIN',
+          svg: '<svg width="48" height="48" viewBox="0 0 48 48" fill="none"><path d="M24 5l4.2 14.8L43 24l-14.8 4.2L24 43l-4.2-14.8L5 24l14.8-4.2L24 5z" fill="#fff" stroke="#fde047" stroke-width="2"/><circle cx="24" cy="24" r="4" fill="#38bdf8"/></svg>'
+        }
+      };
+      return styles[gameId] || { bg: 'linear-gradient(135deg,#2563eb,#0f172a)', badge: 'GAME', svg: '<span style="font-size:32px;">🎮</span>' };
+    }
+
+    function appLogoMarkup(appObj) {
+      const id = appObj.id;
+      if (id === 'telegram') return '<svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><path d="M21.5 4.2L2.8 11.4c-.9.4-.9 1.6 0 1.9l4.7 1.5 1.8 5.4c.3.8 1.3 1 1.9.4l2.7-2.6 4.9 3.6c.7.5 1.7.1 1.9-.7l3-15c.2-.9-.7-1.7-1.6-1.3z"/></svg>';
+      if (id === 'instagram') return '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="#fff"/></svg>';
+      if (id === 'whatsapp') return '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1"><path d="M21 11.5a8.5 8.5 0 0 1-12.5 7.5L3 21l2-5.5A8.5 8.5 0 1 1 21 11.5z"/></svg>';
+      if (id === 'google') return '<span style="font-family:Plus Jakarta Sans,sans-serif;font-weight:900;font-size:21px;">G</span>';
+      if (id === 'tiktok') return '<span style="font-size:19px;">♪</span>';
+      if (id === 'facebook') return '<span style="font-family:Plus Jakarta Sans,sans-serif;font-weight:900;font-size:22px;">f</span>';
+      if (id === 'openai') return '<span style="font-size:18px;">✦</span>';
+      return '<span style="font-size:18px;">' + escapeHtml((appObj.name || 'A')[0]) + '</span>';
+    }
+
+    function submitBtnState(btn, busy, idleText) {
+      if (!btn) return;
+      btn.disabled = busy;
+      if (busy) btn.innerHTML = '<span class="btn-spinner"></span>' + (currentLang === 'ru' ? 'Отправка...' : 'Yuborilmoqda...');
+      else btn.textContent = idleText;
+    }
+
+    function postGenericServiceOrder({ type, target, amountLabel, meta, costUzs, btnId, modalId, successMsg }) {
+      if (userBalance < costUzs) {
+        closeSvcModal(modalId);
+        goTopupWithAlert(costUzs);
+        return;
+      }
+      const btn = document.getElementById(btnId);
+      const prev = btn ? btn.textContent : '';
+      submitBtnState(btn, true, prev);
+      apiFetch('/api/service-order', {
+        method: 'POST',
+        body: JSON.stringify({ userId, type, target, amountLabel, meta })
+      }).then(async (res) => {
+        const data = await res.json().catch(() => ({}));
+        if (!data || !data.ok) {
+          showToast((data && data.error) || t().serverErrToast);
+          return;
+        }
+        if (data.user) {
+          if (typeof data.user.balance === 'number') {
+            userBalance = data.user.balance;
+            document.getElementById('userBalance').textContent = fmtNum(userBalance);
+          }
+          if (data.user.isPro !== undefined) {
+            userIsPro = Boolean(data.user.isPro);
+            userProUntil = Number(data.user.proUntil || userProUntil);
+            syncProBadges();
+          }
+        }
+        if (data.order) {
+          serverOrdersCache.unshift(data.order);
+          renderServiceOrders('stars');
+          renderServiceOrders('prem');
+        }
+        syncServiceBalances();
+        refreshAlerts();
+        closeSvcModal(modalId);
+        showToast(successMsg);
+      }).catch(() => {
+        showToast(t().serverErrToast);
+      }).finally(() => {
+        submitBtnState(btn, false, prev);
+      });
+    }
+
+    // --- VPN MODAL ---
+    function openVpnModal() {
+      renderVpnModal();
+      document.getElementById('vpnModal').classList.add('open');
+    }
+    function renderVpnModal() {
+      const isRu = currentLang === 'ru';
+      const grid = document.getElementById('vpnPlanGrid');
+      if (!grid) return;
+      grid.innerHTML = VPN_PLANS.map(p => {
+        const active = p.key === selVpnKey;
+        const lbl = isRu ? `${p.days} дней` : p.label;
+        const traf = isRu ? 'Безлимитный трафик' : p.traffic;
+        return `
+          <div class="vpn-card ${active ? 'active' : ''}" onclick="pickVpnPlan('${p.key}')">
+            <h4>${escapeHtml(lbl)}</h4>
+            <span class="vpn-traffic">${escapeHtml(traf)}</span>
+            <span class="vpn-price">${userIsPro ? `<s>${fmtUzs(p.price)}</s>` : fmtUzs(p.price)}</span>
+            <span class="vpn-pro">👑 ${fmtUzs(p.proPrice)}</span>
+          </div>`;
+      }).join('');
+      const sel = VPN_PLANS.find(p => p.key === selVpnKey) || VPN_PLANS[0];
+      if (!sel) return;
+      const payPrice = userIsPro ? sel.proPrice : sel.price;
+      const saveAmt = Math.max(0, sel.price - sel.proPrice);
+      document.getElementById('vpnFootPrice').textContent = fmtUzs(payPrice);
+      document.getElementById('vpnFootSub').textContent = 'VPN • ' + (isRu ? `${sel.days} дней` : sel.label) + (userIsPro ? ' (Pro)' : '');
+      document.getElementById('vpnProTitle').textContent = isRu ? `С Pro — ${fmtUzs(sel.proPrice)}` : `Pro bilan ${fmtUzs(sel.proPrice)}`;
+      document.getElementById('vpnProSub').textContent = isRu ? `Экономия ${fmtUzs(saveAmt)} на этом тарифе` : `Shu paketda ${fmtUzs(saveAmt)} tejaysiz`;
+      document.getElementById('vpnSubmitBtn').textContent = userBalance < payPrice
+        ? (isRu ? 'Пополнить баланс' : "Balansni to'ldirish")
+        : (isRu ? 'Купить VPN' : 'Sotib olish');
+    }
+    function pickVpnPlan(key) {
+      selVpnKey = key;
+      renderVpnModal();
+    }
+    function submitVpnOrder() {
+      const sel = VPN_PLANS.find(p => p.key === selVpnKey) || VPN_PLANS[0];
+      if (!sel) return;
+      const costUzs = userIsPro ? sel.proPrice : sel.price;
+      const rawTarget = (document.getElementById('vpnTargetInput').value || '').trim();
+      const target = rawTarget || userUsername || getUserName() || ('ID:' + userId);
+      postGenericServiceOrder({
+        type: 'VPN',
+        target,
+        amountLabel: sel.label,
+        meta: { planKey: sel.key },
+        costUzs,
+        btnId: 'vpnSubmitBtn',
+        modalId: 'vpnModal',
+        successMsg: currentLang === 'ru'
+          ? `🛡 Заказ VPN (${sel.days} дн.) принят! Ссылка придёт в бот.`
+          : `🛡 VPN (${sel.label}) buyurtmasi qabul qilindi! Havola botga yuboriladi.`
+      });
+    }
+
+    // --- DONAT / E-PIN MODAL ---
+    function openDonatModal() {
+      showDonatGameList();
+      document.getElementById('donatModal').classList.add('open');
+    }
+    function showDonatGameList() {
+      document.getElementById('donatListView').style.display = 'block';
+      document.getElementById('donatDetailView').style.display = 'none';
+      document.getElementById('donatBackBtn').style.display = 'none';
+      document.getElementById('donatFooter').style.display = 'none';
+      renderDonatGameGrid();
+    }
+    function renderDonatGameGrid() {
+      const grid = document.getElementById('donatGameGrid');
+      if (!grid) return;
+      const isRu = currentLang === 'ru';
+      grid.innerHTML = DONAT_GAMES.map(g => {
+        const art = gameArtMarkup(g.id);
+        const minP = Math.min(...g.packages.map(p => userIsPro ? p.proPrice : p.price));
+        return `
+          <div class="donat-game-card" onclick="openDonatGame('${g.id}')">
+            <div class="donat-game-art" style="background:${art.bg};">
+              ${art.svg}
+              <span class="dg-badge">${art.badge}</span>
+            </div>
+            <b>${escapeHtml(g.name)}</b>
+            <small>${isRu ? `от ${fmtUzs(minP)}` : `${fmtUzs(minP)}dan`}</small>
+          </div>`;
+      }).join('');
+    }
+    function openDonatGame(gameId) {
+      const g = DONAT_GAMES.find(x => x.id === gameId);
+      if (!g) return;
+      selDonatGameId = g.id;
+      selDonatPkgId = (g.packages[0] && g.packages[0].id) || '';
+      const art = gameArtMarkup(g.id);
+      document.getElementById('donatListView').style.display = 'none';
+      document.getElementById('donatDetailView').style.display = 'block';
+      document.getElementById('donatBackBtn').style.display = 'flex';
+      document.getElementById('donatFooter').style.display = 'flex';
+      const artBox = document.getElementById('donatSelArt');
+      artBox.style.background = art.bg;
+      artBox.innerHTML = art.svg.replace('width="48" height="48"', 'width="32" height="32"');
+      document.getElementById('donatSelName').textContent = g.name;
+      document.getElementById('donatSelHint').textContent = g.idHint || '';
+      document.getElementById('donatPlayerId').placeholder = g.idPlaceholder || 'Player ID';
+      document.getElementById('donatServerWrap').style.display = g.needsServer ? 'block' : 'none';
+      renderDonatPackages();
+    }
+    function renderDonatPackages() {
+      const g = DONAT_GAMES.find(x => x.id === selDonatGameId);
+      if (!g) return;
+      const isRu = currentLang === 'ru';
+      const grid = document.getElementById('donatPkgGrid');
+      grid.innerHTML = g.packages.map(p => {
+        const active = p.id === selDonatPkgId;
+        return `
+          <button type="button" class="donat-pkg-btn ${active ? 'active' : ''}" onclick="pickDonatPkg('${p.id}')">
+            <b>${escapeHtml(p.label)}</b>
+            <span>${userIsPro ? `<s>${fmtUzs(p.price)}</s>` : fmtUzs(p.price)}</span>
+            <small>👑 ${fmtUzs(p.proPrice)}</small>
+          </button>`;
+      }).join('');
+      const selPkg = g.packages.find(p => p.id === selDonatPkgId) || g.packages[0];
+      if (!selPkg) return;
+      const payPrice = userIsPro ? selPkg.proPrice : selPkg.price;
+      document.getElementById('donatFootPrice').textContent = fmtUzs(payPrice);
+      document.getElementById('donatFootSub').textContent = g.name + ' • ' + selPkg.label;
+      document.getElementById('donatSubmitBtn').textContent = userBalance < payPrice
+        ? (isRu ? 'Пополнить баланс' : "Balansni to'ldirish")
+        : (isRu ? 'Заказать' : 'Buyurtma berish');
+    }
+    function pickDonatPkg(pkgId) {
+      selDonatPkgId = pkgId;
+      renderDonatPackages();
+    }
+    function submitDonatOrder() {
+      const g = DONAT_GAMES.find(x => x.id === selDonatGameId);
+      const pkg = g && g.packages.find(p => p.id === selDonatPkgId);
+      if (!g || !pkg) return;
+      const pid = (document.getElementById('donatPlayerId').value || '').trim();
+      if (!pid) {
+        return showToast(currentLang === 'ru' ? 'Введите игровой ID' : "O'yindagi ID raqamini kiriting");
+      }
+      const sid = (document.getElementById('donatServerId').value || '').trim();
+      const target = g.needsServer && sid ? `${pid} (${sid})` : pid;
+      const costUzs = userIsPro ? pkg.proPrice : pkg.price;
+      postGenericServiceOrder({
+        type: 'Game Donat',
+        target,
+        amountLabel: pkg.label,
+        meta: { gameId: g.id, gameName: g.name, packageId: pkg.id },
+        costUzs,
+        btnId: 'donatSubmitBtn',
+        modalId: 'donatModal',
+        successMsg: currentLang === 'ru'
+          ? `🎮 Заказ ${g.name} (${pkg.label}) принят!`
+          : `🎮 ${g.name} (${pkg.label}) buyurtmasi qabul qilindi!`
+      });
+    }
+
+    // --- VIRTUAL RAQAMLAR / SMS ONAY MODAL ---
+    function openRaqamModal() {
+      renderRaqamApps();
+      renderRaqamCountries();
+      document.getElementById('raqamModal').classList.add('open');
+    }
+    function renderRaqamApps() {
+      const strip = document.getElementById('raqamAppsStrip');
+      if (!strip) return;
+      const q = (document.getElementById('raqamAppSearch')?.value || '').trim().toLowerCase();
+      const isRu = currentLang === 'ru';
+      const list = VIRTUAL_NUM_APPS.filter(a => !q || a.name.toLowerCase().includes(q));
+      strip.innerHTML = list.map(a => {
+        const active = a.id === selRaqamAppId;
+        const minPrice = userIsPro ? a.proMin : a.baseMin;
+        return `
+          <div class="raqam-app-card ${active ? 'active' : ''}" onclick="pickRaqamApp('${a.id}')">
+            <div class="raqam-app-logo" style="background:${a.iconBg};">${appLogoMarkup(a)}</div>
+            <b>${escapeHtml(a.name)}</b>
+            <small>${isRu ? `от ${fmtNum(minPrice)}` : `${fmtNum(minPrice)} dan`}</small>
+          </div>`;
+      }).join('');
+    }
+    function pickRaqamApp(appId) {
+      selRaqamAppId = appId;
+      renderRaqamApps();
+      renderRaqamCountries();
+    }
+    function setRaqamTab(tab) {
+      raqamTab = tab;
+      document.getElementById('raqamTabCheap').classList.toggle('active', tab === 'cheap');
+      document.getElementById('raqamTabPop').classList.toggle('active', tab === 'popular');
+      renderRaqamCountries();
+    }
+    function renderRaqamCountries() {
+      const wrap = document.getElementById('raqamCountryList');
+      if (!wrap) return;
+      const isRu = currentLang === 'ru';
+      const appObj = VIRTUAL_NUM_APPS.find(a => a.id === selRaqamAppId) || VIRTUAL_NUM_APPS[0];
+      const q = (document.getElementById('raqamCountrySearch')?.value || '').trim().toLowerCase();
+      let list = VIRTUAL_NUM_COUNTRIES.filter(c => {
+        if (q) return c.name.toLowerCase().includes(q) || (c.nameRu || '').toLowerCase().includes(q);
+        return raqamTab === 'popular' ? c.popular : true;
+      });
+      list.sort((a, b) => raqamTab === 'cheap'
+        ? getClientVirtualNumPrice(appObj, a, false) - getClientVirtualNumPrice(appObj, b, false)
+        : (b.popular - a.popular) || (b.stock - a.stock));
+
+      const uzC = VIRTUAL_NUM_COUNTRIES.find(c => c.id === 'uz');
+      if (uzC) {
+        const uzReg = getClientVirtualNumPrice(appObj, uzC, false);
+        const uzPro = getClientVirtualNumPrice(appObj, uzC, true);
+        const subEl = document.getElementById('raqamProSub');
+        if (subEl) subEl.innerHTML = `${isRu ? 'Узбекистан' : "O'zbekiston"}: <s>${fmtNum(uzReg)}</s> ${fmtUzs(uzPro)}`;
+      }
+
+      wrap.innerHTML = list.map((c, idx) => {
+        const active = c.id === selRaqamCountryId;
+        const reg = getClientVirtualNumPrice(appObj, c, false);
+        const pro = getClientVirtualNumPrice(appObj, c, true);
+        const cName = isRu ? (c.nameRu || c.name) : c.name;
+        const tag = idx === 0 && raqamTab === 'cheap' && !q ? (isRu ? '<span>Дешевле всех</span> ' : '<span>Eng arzon</span> ') : '';
+        return `
+          <div class="raqam-country-row ${active ? 'active' : ''}" onclick="pickRaqamCountry('${c.id}')">
+            <div class="rc-left">
+              <div class="rc-flag">${c.flag}</div>
+              <div>
+                <b>${escapeHtml(cName)}</b>
+                <small>${tag}${fmtNum(c.stock)} ${isRu ? 'шт. в наличии' : 'ta bor'}</small>
+              </div>
+            </div>
+            <div class="rc-right">
+              <b>${userIsPro ? `<s>${fmtUzs(reg)}</s>` : fmtUzs(reg)}</b>
+              <small>👑 ${fmtUzs(pro)}</small>
+            </div>
+          </div>`;
+      }).join('');
+
+      const selC = VIRTUAL_NUM_COUNTRIES.find(c => c.id === selRaqamCountryId) || list[0] || VIRTUAL_NUM_COUNTRIES[0];
+      if (!selC) return;
+      const payPrice = getClientVirtualNumPrice(appObj, selC, userIsPro);
+      document.getElementById('raqamFootPrice').textContent = fmtUzs(payPrice);
+      document.getElementById('raqamFootSub').textContent = appObj.name + ' • ' + (isRu ? (selC.nameRu || selC.name) : selC.name);
+      document.getElementById('raqamSubmitBtn').textContent = userBalance < payPrice
+        ? (isRu ? 'Пополнить баланс' : "Balansni to'ldirish")
+        : (isRu ? 'Получить номер' : 'Raqam olish');
+    }
+    function pickRaqamCountry(cId) {
+      selRaqamCountryId = cId;
+      renderRaqamCountries();
+    }
+    function submitRaqamOrder() {
+      const appObj = VIRTUAL_NUM_APPS.find(a => a.id === selRaqamAppId) || VIRTUAL_NUM_APPS[0];
+      const cObj = VIRTUAL_NUM_COUNTRIES.find(c => c.id === selRaqamCountryId) || VIRTUAL_NUM_COUNTRIES[0];
+      if (!appObj || !cObj) return;
+      const costUzs = getClientVirtualNumPrice(appObj, cObj, userIsPro);
+      const target = userUsername || getUserName() || ('ID:' + userId);
+      postGenericServiceOrder({
+        type: 'Virtual Number',
+        target,
+        amountLabel: `${appObj.name} — ${cObj.name}`,
+        meta: { appId: appObj.id, countryId: cObj.id },
+        costUzs,
+        btnId: 'raqamSubmitBtn',
+        modalId: 'raqamModal',
+        successMsg: currentLang === 'ru'
+          ? `📱 Заказ номера ${appObj.name} (${cObj.nameRu}) принят! Номер и SMS-код придут в бот.`
+          : `📱 ${appObj.name} (${cObj.name}) raqam buyurtmasi qabul qilindi! Kod botga yuboriladi.`
+      });
+    }
+
+    // --- TON MODAL ---
+    function openTonModal() {
+      updateTonCalc();
+      document.getElementById('tonModal').classList.add('open');
+    }
+    function pickTonPreset(val, btn) {
+      document.getElementById('tonAmountInput').value = val;
+      document.querySelectorAll('#tonPresetGrid .ton-preset-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      updateTonCalc();
+    }
+    function updateTonCalc() {
+      const rate = Number(TON_SERVICE.unitRateUzs || 57750);
+      const amt = Math.max(Number(TON_SERVICE.min || 0.5), Math.min(Number(TON_SERVICE.max || 100), Number(document.getElementById('tonAmountInput').value || 1)));
+      const total = Math.round(amt * rate);
+      document.getElementById('tonRateVal').textContent = fmtUzs(rate);
+      document.getElementById('tonTotalVal').textContent = fmtUzs(total);
+      document.getElementById('tonFootPrice').textContent = fmtUzs(total);
+      document.getElementById('tonFootSub').textContent = amt + ' TON';
+      document.getElementById('tonSubmitBtn').textContent = userBalance < total
+        ? (currentLang === 'ru' ? 'Пополнить баланс' : "Balansni to'ldirish")
+        : (currentLang === 'ru' ? 'Купить TON' : 'Sotib olish');
+    }
+    function submitTonOrder() {
+      const rate = Number(TON_SERVICE.unitRateUzs || 57750);
+      const amt = Math.round(Number(document.getElementById('tonAmountInput').value || 0) * 100) / 100;
+      if (!amt || amt < Number(TON_SERVICE.min || 0.5) || amt > Number(TON_SERVICE.max || 100)) {
+        return showToast(currentLang === 'ru' ? `Введите от ${TON_SERVICE.min} до ${TON_SERVICE.max} TON` : `${TON_SERVICE.min} dan ${TON_SERVICE.max} gacha TON kiriting`);
+      }
+      const wallet = (document.getElementById('tonWalletInput').value || '').trim();
+      if (!wallet || wallet.length < 20) {
+        return showToast(currentLang === 'ru' ? 'Введите корректный TON-адрес (UQ.../EQ...)' : "To'g'ri TON hamyon manzilini kiriting (UQ.../EQ...)");
+      }
+      const total = Math.round(amt * rate);
+      postGenericServiceOrder({
+        type: 'TON',
+        target: wallet,
+        amountLabel: amt + ' TON',
+        meta: { tonAmount: amt },
+        costUzs: total,
+        btnId: 'tonSubmitBtn',
+        modalId: 'tonModal',
+        successMsg: currentLang === 'ru'
+          ? `💎 Заказ на ${amt} TON принят! Скоро отправим на ваш кошелёк.`
+          : `💎 ${amt} TON buyurtmasi qabul qilindi! Tez orada hamyoningizga yuboriladi.`
+      });
+    }
+
+    // --- REKLAMA MODAL ---
+    function openReklamaModal() {
+      renderReklamaModal();
+      document.getElementById('reklamaModal').classList.add('open');
+    }
+    function renderReklamaModal() {
+      const wrap = document.getElementById('reklamaPlanList');
+      if (!wrap) return;
+      const isRu = currentLang === 'ru';
+      wrap.innerHTML = REKLAMA_PLANS.map(p => `
+        <div class="reklama-card ${p.key === selReklamaKey ? 'active' : ''}" onclick="pickReklamaPlan('${p.key}')">
+          <div style="min-width:0;flex:1;">
+            <b style="display:block;font-size:14px;color:#fff;">${escapeHtml(p.label)}</b>
+            <small style="display:block;font-size:11.5px;color:#94a3b8;margin-top:2px;">${escapeHtml(p.desc)}</small>
+          </div>
+          <b style="font-size:13.5px;color:#fda4af;white-space:nowrap;">${fmtUzs(p.price)}</b>
+        </div>`).join('');
+      const sel = REKLAMA_PLANS.find(p => p.key === selReklamaKey) || REKLAMA_PLANS[0];
+      if (!sel) return;
+      document.getElementById('adFootPrice').textContent = fmtUzs(sel.price);
+      document.getElementById('adFootSub').textContent = sel.label;
+      document.getElementById('adSubmitBtn').textContent = userBalance < sel.price
+        ? (isRu ? 'Пополнить баланс' : "Balansni to'ldirish")
+        : (isRu ? 'Заказать рекламу' : 'Buyurtma berish');
+    }
+    function pickReklamaPlan(key) {
+      selReklamaKey = key;
+      renderReklamaModal();
+    }
+    function submitReklamaOrder() {
+      const sel = REKLAMA_PLANS.find(p => p.key === selReklamaKey) || REKLAMA_PLANS[0];
+      if (!sel) return;
+      const link = (document.getElementById('adLinkInput').value || '').trim();
+      if (!link) {
+        return showToast(currentLang === 'ru' ? 'Укажите ссылку на канал или бота' : 'Kanal yoki bot havolasini kiriting');
+      }
+      const note = (document.getElementById('adNoteInput').value || '').trim();
+      postGenericServiceOrder({
+        type: 'Reklama',
+        target: link,
+        amountLabel: sel.label,
+        meta: { planKey: sel.key, note },
+        costUzs: sel.price,
+        btnId: 'adSubmitBtn',
+        modalId: 'reklamaModal',
+        successMsg: currentLang === 'ru'
+          ? `📢 Заявка на рекламу (${sel.label}) отправлена!`
+          : `📢 Reklama (${sel.label}) buyurtmasi yuborildi!`
+      });
+    }
+
+    // --- FRENT PRO MODAL ---
+    function openProModal() {
+      renderProModal();
+      document.getElementById('proModal').classList.add('open');
+    }
+    function renderProModal() {
+      const isRu = currentLang === 'ru';
+      syncProBadges();
+      const grid = document.getElementById('proPlanGrid');
+      if (!grid) return;
+      grid.innerHTML = PRO_PLANS.map(p => `
+        <div class="vpn-card ${p.key === selProKey ? 'active' : ''}" onclick="pickProPlan('${p.key}')">
+          <h4>${isRu ? `${p.days} дней` : p.label}</h4>
+          <span class="vpn-traffic">${isRu ? 'Все Pro-скидки' : 'Barcha Pro chegirmalar'}</span>
+          <span class="vpn-pro" style="font-size:15px;">${fmtUzs(p.price)}</span>
+        </div>`).join('');
+      const sel = PRO_PLANS.find(p => p.key === selProKey) || PRO_PLANS[0];
+      if (!sel) return;
+      document.getElementById('proFootPrice').textContent = fmtUzs(sel.price);
+      document.getElementById('proFootSub').textContent = 'FRENT Pro • ' + (isRu ? `${sel.days} дней` : sel.label);
+      document.getElementById('proSubmitBtn').textContent = userBalance < sel.price
+        ? (isRu ? 'Пополнить баланс' : "Balansni to'ldirish")
+        : (userIsPro ? (isRu ? 'Продлить Pro' : 'Uzaytirish') : (isRu ? 'Активировать' : 'Faollashtirish'));
+    }
+    function pickProPlan(key) {
+      selProKey = key;
+      renderProModal();
+    }
+    function submitProOrder() {
+      const sel = PRO_PLANS.find(p => p.key === selProKey) || PRO_PLANS[0];
+      if (!sel) return;
+      postGenericServiceOrder({
+        type: 'FRENT Pro',
+        target: userUsername || ('ID:' + userId),
+        amountLabel: sel.label,
+        meta: { planKey: sel.key },
+        costUzs: sel.price,
+        btnId: 'proSubmitBtn',
+        modalId: 'proModal',
+        successMsg: currentLang === 'ru'
+          ? `👑 FRENT Pro (${sel.days} дн.) активирован! Скидки уже действуют.`
+          : `👑 FRENT Pro (${sel.label}) faollashtirildi! Chegirmalar ishlayapti.`
+      });
+    }
+
+    // --- UZ / RU Translations for New Year Banners & All New Services ---
+    function applyNewServicesI18n() {
+      const isRu = currentLang === 'ru';
+      const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+      const setPh = (id, val) => { const el = document.getElementById(id); if (el) el.placeholder = val; };
+
+      // Animated Hero Carousel (5 slides)
+      document.title = isRu ? 'FRENT Market — Аренда NFT и сервисы' : 'FRENT Market — NFT Ijara va xizmatlar';
+      setTxt('ban1Tag', isRu ? '✦ НОВЫЙ ГОД 2027' : '✦ YANGI YIL 2027');
+      setTxt('ban1Title', 'NFT Username');
+      setTxt('ban1Sub', isRu ? 'Редкое имя по праздничной цене' : 'Noyob nomni bayram narxida oling');
+      setTxt('ban1Cta', isRu ? 'Смотреть →' : "Ko'rish →");
+
+      setTxt('ban2Tag', isRu ? '⚡ SMS АКТИВАЦИЯ' : '⚡ SMS TASDIQ');
+      setTxt('ban2Title', isRu ? 'Номера и +888' : 'Raqamlar & +888');
+      setTxt('ban2Sub', isRu ? 'Telegram, Instagram, WhatsApp — от 600 сум' : "Telegram, Instagram, WhatsApp — 600 so'mdan");
+      setTxt('ban2Cta', isRu ? 'Получить номер →' : 'Raqam olish →');
+
+      setTxt('ban3Tag', isRu ? '🎮 E-PIN И ДОНАТ' : '🎮 E-PIN & DONAT');
+      setTxt('ban3Title', isRu ? 'Игровой Донат' : "O'yin Donat");
+      setTxt('ban3Sub', 'PUBG UC, Free Fire, MLBB, Standoff 2');
+      setTxt('ban3Cta', isRu ? 'Выбрать →' : 'Tanlash →');
+
+      setTxt('ban4Tag', isRu ? '⭐ МОМЕНТАЛЬНО' : '⭐ TEZKOR');
+      setTxt('ban4Title', 'Stars & Premium');
+      setTxt('ban4Sub', isRu ? 'Себе или другу в один клик' : "O'zingizga yoki do'stingizga bir bosishda");
+      setTxt('ban4Cta', isRu ? 'Купить →' : 'Xarid qilish →');
+
+      setTxt('ban5Tag', isRu ? '🛡 БЕЗЛИМИТ' : '🛡 CHEKSIZ');
+      setTxt('ban5Title', 'VPN & TON');
+      setTxt('ban5Sub', isRu ? 'Быстрый VPN и мгновенный TON на кошелёк' : 'Tezkor VPN va hamyonga darhol TON');
+      setTxt('ban5Cta', isRu ? 'Открыть →' : 'Ochish →');
+
+      setTxt('catSvcLabel', isRu ? 'Сервисы' : 'Xizmatlar');
+      setTxt('svcSub', isRu ? 'Все сервисы в одном месте' : 'Barcha xizmatlar bir joyda');
+
+      // Services Hub Tiles (Photos 4 & 5)
+      setTxt('tileDonatTitle', isRu ? 'Донат' : 'Donat');
+      setTxt('tileDonatSub', isRu ? 'PUBG Mobile, Free Fire, Mobile Legends и другие игры' : "PUBG Mobile, Free Fire, Mobile Legends va boshqa o'yinlar");
+      setTxt('tileStarsSub', isRu ? 'Купить Telegram Stars' : 'Telegram Stars sotib olish');
+      setTxt('tileRaqamTitle', isRu ? 'Номера' : 'Raqamlar');
+      setTxt('tileRaqamSub', isRu ? 'Для Telegram, Instagram, WhatsApp' : 'Telegram, Instagram, WhatsApp ochish uchun');
+      setTxt('tileVpnSub', isRu ? 'Быстрый и безопасный интернет' : 'Tez va xavfsiz internet');
+      setTxt('tileTonSub', isRu ? 'Мгновенно на ваш кошелёк' : 'Hamyoningizga darhol yuboriladi');
+      setTxt('tilePremSub', isRu ? 'Подписка Telegram Premium' : 'Telegram Premium obuna');
+      setTxt('tileGiftTitle', isRu ? 'Подарки' : "Sovg'alar");
+      setTxt('tileGiftSub', isRu ? 'Обычные подарки Telegram — авто' : "Oddiy Telegram sovg'alari — avtomatik");
+      setTxt('tileReklamaTitle', isRu ? 'Реклама' : 'Reklama');
+      setTxt('tileReklamaSub', isRu ? 'Продвижение канала, бота или магазина' : "Kanal, bot yoki do'koningizni tanitish");
+      setTxt('tileProSub', isRu ? 'Скидки на донат, VPN и номера' : 'Donat, VPN va raqamlarda chegirmalar');
+
+      // Modals
+      setTxt('vpnMSub', isRu ? 'Выберите тариф. Ссылка появится здесь и в боте после оплаты.' : "Tarifni tanlang. Havola to'lovdan keyin shu yerda va botda chiqadi.");
+      setTxt('vpnProBtn', isRu ? 'Взять Pro' : 'Pro olish');
+      setTxt('donatMTitle', isRu ? 'Донат (E-Pin)' : 'Donat (E-Pin)');
+      setTxt('donatMSub', isRu ? 'Выберите игру. Нужен только ID, пароль не требуется.' : "O'yinni tanlang. Faqat o'yindagi ID kerak, parol so'ralmaydi.");
+      setTxt('donatDiscTitle', isRu ? 'Скидка на первый донат' : 'Birinchi donatga chegirma');
+      setTxt('donatDiscSub', isRu ? 'Уже учтена в ценах, один раз' : 'Narxlarda hisoblangan, bir marta beriladi');
+      setTxt('donatProTitle', isRu ? 'С Pro донат дешевле' : 'Pro bilan donat arzonroq');
+      setTxt('donatProSub', isRu ? 'Экономия до 3 000 сум на пакете' : "Bitta paketda 3 000 so'mgacha tejaysiz");
+      setTxt('donatProBtn', isRu ? 'Взять Pro' : 'Pro olish');
+
+      setTxt('raqamMTitle', isRu ? 'Номера' : 'Raqamlar');
+      setTxt('raqamMSub', isRu ? 'Для новых аккаунтов. Если код не придёт — возврат.' : 'Yangi akkaunt ochish uchun. Kod kelmasa pul qaytadi.');
+      setPh('raqamAppSearch', isRu ? 'Найти другое приложение...' : 'Boshqa ilovani qidirish...');
+      setTxt('raqamProTitle', isRu ? 'С Pro дешевле' : 'Pro bilan arzonroq');
+      setTxt('raqamProBtn', isRu ? 'Взять Pro' : 'Pro olish');
+      setPh('raqamCountrySearch', isRu ? 'Название страны' : 'Davlat nomi');
+      setTxt('raqamTabCheap', isRu ? 'Самые дешёвые' : 'Eng arzoni');
+      setTxt('raqamTabPop', isRu ? 'Популярные страны' : 'Ommabop davlatlar');
+
+      setTxt('tonMTitle', isRu ? 'Купить TON' : 'TON sotib olish');
+      setTxt('tonMSub', isRu ? 'Мгновенная отправка на кошелёк. Оплата в сумах.' : "Hamyoningizga darhol yuboriladi. Summani so'mda to'lang.");
+      setTxt('adMTitle', isRu ? 'Реклама' : 'Reklama');
+      setTxt('adMSub', isRu ? 'Расскажите о канале, боте или магазине тысячам пользователей.' : "Kanal, bot yoki do'koningizni minglab foydalanuvchiga taniting.");
+      setTxt('proMSub', isRu ? 'Большие скидки на VPN, игровой донат и виртуальные номера!' : "VPN, O'yin Donat va Virtual Raqamlarda katta chegirmalar!");
+
+      syncProBadges();
+      if (document.getElementById('vpnModal')?.classList.contains('open')) renderVpnModal();
+      if (document.getElementById('donatModal')?.classList.contains('open')) {
+        if (selDonatGameId && document.getElementById('donatDetailView').style.display !== 'none') renderDonatPackages();
+        else renderDonatGameGrid();
+      }
+      if (document.getElementById('raqamModal')?.classList.contains('open')) { renderRaqamApps(); renderRaqamCountries(); }
+      if (document.getElementById('reklamaModal')?.classList.contains('open')) renderReklamaModal();
+      if (document.getElementById('proModal')?.classList.contains('open')) renderProModal();
+    }
+
+    const _origApplyTranslations = applyTranslations;
+    applyTranslations = function() {
+      _origApplyTranslations();
+      applyNewServicesI18n();
+    };
+
+    initSnowCanvas();
     applyTranslations();
     loadConfig();
     loadCatalog();
