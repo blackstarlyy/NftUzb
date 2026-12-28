@@ -240,12 +240,12 @@ const GIFT_SUPPLIER_COST_UZS = Object.fromEntries(GIFT_CATALOG.map((g) => [g.nam
 const SERVICE_PRICES = {
   stars: {
     '15 Stars': Number(process.env.STARS_15_UZS || 15000),
-    '50 Stars': Number(process.env.STARS_50_UZS || 45000),
-    '100 Stars': Number(process.env.STARS_100_UZS || 85000),
-    '500 Stars': Number(process.env.STARS_500_UZS || 390000),
-    '1000 Stars': Number(process.env.STARS_1000_UZS || 750000),
-    '2500 Stars': Number(process.env.STARS_2500_UZS || 1800000),
-    '5000 Stars': Number(process.env.STARS_5000_UZS || 3500000)
+    '50 Stars': Number(process.env.STARS_50_UZS || 20000),
+    '100 Stars': Number(process.env.STARS_100_UZS || 39000),
+    '500 Stars': Number(process.env.STARS_500_UZS || 190000),
+    '1000 Stars': Number(process.env.STARS_1000_UZS || 370000),
+    '2500 Stars': Number(process.env.STARS_2500_UZS || 900000),
+    '5000 Stars': Number(process.env.STARS_5000_UZS || 1750000)
   },
   premium: {
     '1 oy': Number(process.env.PREM_1M_UZS || 55000),
