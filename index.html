@@ -2522,6 +2522,28 @@ img,.donat-fan-card,.hero-float,.splash-logo{animation:none!important}
 .svc-tile-v2 b,.svc-tile-v2 small{position:relative!important;z-index:2;text-shadow:0 2px 8px #000}
 .hero-art-media{left:auto!important;width:52%!important}
 .hero-art-slide:after{background:linear-gradient(90deg,rgba(4,10,22,.96),rgba(4,10,22,.75) 45%,transparent 75%)!important}
+</style><style id="frent-v6">
+#themeBtn{width:34px;height:34px;border-radius:999px;border:1px solid rgba(56,189,248,.45);background:rgba(9,19,36,.95);font-size:16px;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.svc-donat-copy{position:relative!important;z-index:5!important;max-width:64%!important}
+.svc-donat-copy h3{font-size:30px!important;text-shadow:0 3px 14px #000,0 0 22px rgba(56,189,248,.55)}
+.svc-donat-copy p{font-size:13px!important;font-weight:700;text-shadow:0 2px 10px #000}
+.donat-fan{z-index:0!important}
+html[data-theme="day"] body{background:linear-gradient(180deg,#eaf6ff,#f8fbff)!important;color:#0f172a!important}
+html[data-theme="day"] .topbar{background:rgba(255,255,255,.92)!important;border-bottom:1px solid #dbeafe!important}
+html[data-theme="day"] .lang-pill,html[data-theme="day"] .bal-pill,html[data-theme="day"] #themeBtn{background:#fff!important;border-color:#bfdbfe!important;color:#0f172a!important}
+html[data-theme="day"] .bal-pill b,html[data-theme="day"] .user-meta strong,html[data-theme="day"] .sec-title{color:#0f172a!important}
+html[data-theme="day"] .sec-sub,html[data-theme="day"] .user-meta small{color:#64748b!important}
+html[data-theme="day"] .panel,html[data-theme="day"] .nft-card,html[data-theme="day"] .cat-box,html[data-theme="day"] .search-box,html[data-theme="day"] .sel-wrap select,html[data-theme="day"] .svc-hub-bal,html[data-theme="day"] .top-row,html[data-theme="day"] .podium-card,html[data-theme="day"] .rental-card-sleek{background:#fff!important;border-color:#dbeafe!important;color:#0f172a!important;box-shadow:0 8px 22px rgba(37,99,235,.10)!important}
+html[data-theme="day"] .svc-hub-bal b,html[data-theme="day"] .nft-title,html[data-theme="day"] .rc-title,html[data-theme="day"] .cat-item span{color:#0f172a!important}
+html[data-theme="day"] .svc-hub-bal small,html[data-theme="day"] .nft-sub{color:#64748b!important}
+html[data-theme="day"] .dock-circle,html[data-theme="day"] .dock-pill{background:rgba(255,255,255,.95)!important;border-color:#bfdbfe!important;color:#334155!important}
+html[data-theme="day"] .modal-sheet,html[data-theme="day"] .svc-sheet{background:#f8fbff!important;color:#0f172a!important}
+html[data-theme="day"] .search-box input{color:#0f172a!important}
+html[data-theme="blue"] body{background:radial-gradient(circle at 50% 0%,#1d6fe0,#07306e 55%,#041c44)!important;color:#eff6ff!important}
+html[data-theme="blue"] .topbar{background:rgba(6,42,107,.92)!important}
+html[data-theme="blue"] .panel,html[data-theme="blue"] .nft-card,html[data-theme="blue"] .cat-box,html[data-theme="blue"] .search-box,html[data-theme="blue"] .sel-wrap select,html[data-theme="blue"] .svc-hub-bal,html[data-theme="blue"] .top-row,html[data-theme="blue"] .podium-card,html[data-theme="blue"] .rental-card-sleek,html[data-theme="blue"] .lang-pill,html[data-theme="blue"] .bal-pill{background:rgba(11,61,145,.92)!important;border-color:rgba(125,211,252,.55)!important}
+html[data-theme="blue"] .dock-circle,html[data-theme="blue"] .dock-pill{background:rgba(8,47,110,.95)!important;border-color:rgba(125,211,252,.5)!important}
+html[data-theme="blue"] .modal-sheet,html[data-theme="blue"] .svc-sheet{background:#062a6b!important}
 </style></head>
 <body>
   <canvas id="xmasSnowCanvas" aria-hidden="true"></canvas>
@@ -2552,6 +2574,7 @@ img,.donat-fan-card,.hero-float,.splash-logo{animation:none!important}
       </div>
     </div>
     <div class="top-right">
+      <button id="themeBtn" onclick="cycleTheme()" title="Tema">🌙</button>
       <div class="lang-pill" aria-label="Language switcher">
         <button class="lang-btn active" id="langUzBtn" onclick="setLang('uz')" title="O'zbekcha"><img class="flag3d" src="https://flagcdn.com/w80/uz.png" alt="UZ"></button>
         <button class="lang-btn" id="langRuBtn" onclick="setLang('ru')" title="Русский"><img class="flag3d" src="https://flagcdn.com/w80/ru.png" alt="RU"></button>
@@ -6549,5 +6572,10 @@ img,.donat-fan-card,.hero-float,.splash-logo{animation:none!important}
     else if (initialTab === 'top') openPage('top');
     else if (initialTab === 'friends') openPage('friends');
   </script>
-</body>
+<script>
+(function(){var order=['night','day','blue'],icons={night:'🌙',day:'☀️',blue:'🔵'};
+function apply(t){if(t==='night')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',t);var b=document.getElementById('themeBtn');if(b)b.textContent=icons[t];try{localStorage.setItem('frentTheme',t)}catch(e){}}
+window.cycleTheme=function(){var cur=document.documentElement.getAttribute('data-theme')||'night';apply(order[(order.indexOf(cur)+1)%3])};
+var saved='night';try{saved=localStorage.getItem('frentTheme')||'night'}catch(e){}apply(order.includes(saved)?saved:'night');})();
+</script></body>
 </html>
