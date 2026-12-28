@@ -318,7 +318,7 @@ const DONAT_CATALOG = [
   {
     id: 'pubg',
     name: 'PUBG Mobile',
-    img: '/public/assets/game-pubg.jpg',
+    img: 'https://gamerpapers.com/wp-content/uploads/2023/12/pubg-242.jpg',
     currency: 'UC',
     idPlaceholderUz: 'PUBG Player ID (masalan: 5123456789)',
     idPlaceholderRu: 'PUBG Player ID (например: 5123456789)',
@@ -334,7 +334,7 @@ const DONAT_CATALOG = [
   {
     id: 'freefire',
     name: 'Free Fire',
-    img: '/public/assets/game-freefire.jpg',
+    img: 'https://images.wallpapersden.com/image/download/free-fire-gaming-2023_bmZpbmWUmZqaraWkpJRmZ21lrWxnZQ.jpg',
     currency: 'Diamond',
     idPlaceholderUz: 'Free Fire ID (UID)',
     idPlaceholderRu: 'Free Fire ID (UID)',
@@ -349,7 +349,7 @@ const DONAT_CATALOG = [
   {
     id: 'mlbb',
     name: 'Mobile Legends',
-    img: '/public/assets/game-mlbb.jpg',
+    img: 'https://file.gamejus.com/resources/ProductBanner_UID%20-%20Mobile%20Legends.webp',
     currency: 'Diamond',
     idPlaceholderUz: 'User ID (Zone ID), masalan: 123456789 (1234)',
     idPlaceholderRu: 'User ID (Zone ID), например: 123456789 (1234)',
@@ -364,7 +364,7 @@ const DONAT_CATALOG = [
   {
     id: 'standoff',
     name: 'Standoff 2',
-    img: '/public/assets/game-standoff.jpg',
+    img: 'https://img.hhcdn.ru/ichameleon/537212.jpg',
     currency: 'Gold',
     idPlaceholderUz: 'Standoff 2 ID',
     idPlaceholderRu: 'Standoff 2 ID',
@@ -378,7 +378,7 @@ const DONAT_CATALOG = [
   {
     id: 'codm',
     name: 'Call of Duty Mobile',
-    img: '/public/assets/game-codm.jpg',
+    img: 'https://cdn.mettlestate.com/WIROQB0K0B_cm058puwakvk70h42ghmk4f5p_1724328867137',
     currency: 'CP',
     idPlaceholderUz: 'CODM OpenID / Player ID',
     idPlaceholderRu: 'CODM OpenID / Player ID',
@@ -392,7 +392,7 @@ const DONAT_CATALOG = [
   {
     id: 'genshin',
     name: 'Genshin Impact',
-    img: '/public/assets/game-genshin.jpg',
+    img: 'https://upload-os-bbs.hoyolab.com/upload/2025/04/27/110319125/bd5a6af35edb706b017f92a90a00ede3_4738301233431402120.jpg',
     currency: 'Crystals',
     idPlaceholderUz: 'UID + Server (masalan: 712345678 EU)',
     idPlaceholderRu: 'UID + Сервер (например: 712345678 EU)',
