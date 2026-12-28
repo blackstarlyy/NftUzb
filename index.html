@@ -2603,6 +2603,10 @@ html,body{background-color:#050d1a!important;background-image:radial-gradient(ci
 .home-donat{background:transparent!important;border:none!important;box-shadow:none!important;padding:6px 14px 10px!important;margin:4px 0 6px!important}
 .santa-hat{width:30px;top:-13px;right:-9px}
 .donat-hat{width:46px;top:-20px;left:70px}
+</style><style id="frent-v12">
+.xmas-top{position:relative!important;height:56px!important;z-index:1;margin-bottom:-6px;-webkit-mask-image:linear-gradient(180deg,#000 55%,transparent);mask-image:linear-gradient(180deg,#000 55%,transparent)}
+.xmas-top img{object-position:top center;animation:none!important;filter:none!important}
+.topbar{background:#050d1a!important;padding-top:10px!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 </style></head>
 <body>
   <canvas id="xmasSnowCanvas" aria-hidden="true"></canvas>
@@ -6583,12 +6587,15 @@ html,body{background-color:#050d1a!important;background-image:radial-gradient(ci
     else if (initialTab === 'friends') openPage('friends');
   </script>
 <script>
-(function(){var c=document.getElementById('snowCanvas');if(!c)return;var x=c.getContext('2d'),W,H,flakes=[];
+(function(){var c=document.getElementById('snowCanvas');if(!c)return;var x=c.getContext('2d'),W,H,flakes=[],run=true;
 function rs(){W=c.width=innerWidth;H=c.height=innerHeight}rs();addEventListener('resize',rs);
-for(var i=0;i<130;i++)flakes.push({x:Math.random()*2000,y:Math.random()*2000,r:.8+Math.random()*2.6,s:.35+Math.random()*1.1,ph:Math.random()*6.28,sw:.3+Math.random()*.9});
-(function loop(t){x.clearRect(0,0,W,H);x.fillStyle='rgba(255,255,255,.9)';
-flakes.forEach(function(f){f.y+=f.s;f.x+=Math.sin(t/900+f.ph)*f.sw*.4;if(f.y>H+6){f.y=-6;f.x=Math.random()*W}if(f.x>W+6)f.x=-6;
-x.globalAlpha=.35+((f.r-.8)/2.6)*.6;x.beginPath();x.arc(f.x% (W+12),f.y,f.r,0,6.29);x.fill()});
-x.globalAlpha=1;requestAnimationFrame(loop)})(0)})();
+document.addEventListener('visibilitychange',function(){run=!document.hidden;if(run)requestAnimationFrame(loop)});
+for(var i=0;i<42;i++)flakes.push({x:Math.random()*1200,y:Math.random()*1200,r:.6+Math.random()*1.1,s:.25+Math.random()*.55,ph:Math.random()*6.28});
+function loop(t){if(!run)return;x.clearRect(0,0,W,H);x.fillStyle='#fff';
+for(var i=0;i<flakes.length;i++){var f=flakes[i];f.y+=f.s;f.x+=Math.sin(t/1400+f.ph)*.18;
+if(f.y>H+4){f.y=-4;f.x=Math.random()*W}
+x.globalAlpha=.22+f.r*.22;x.beginPath();x.arc(f.x%(W+8),f.y,f.r,0,6.29);x.fill()}
+x.globalAlpha=1;requestAnimationFrame(loop)}
+requestAnimationFrame(loop)})();
 </script></body>
 </html>
